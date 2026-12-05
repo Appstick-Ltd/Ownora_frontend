@@ -79,7 +79,7 @@ export function AdminLayout() {
   const handleLogout = async () => {
     await logout();
     toast.info('Signed out of Ownora Admin.');
-    navigate('/admin/login', { replace: true });
+    navigate('/mc-portal/auth', { replace: true });
   };
 
   const handlePasswordSubmit = async (e: FormEvent) => {
@@ -285,7 +285,7 @@ export function AdminLayout() {
         open={passwordModalOpen}
         onClose={() => setPasswordModalOpen(false)}
         title="Change Admin Password"
-        subtitle="Update credentials used on /api/auth/admin/login"
+        subtitle="Update your administrator account password"
         maxWidth="max-w-md"
       >
         <form onSubmit={handlePasswordSubmit} className="space-y-4">

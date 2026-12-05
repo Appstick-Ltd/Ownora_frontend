@@ -244,7 +244,7 @@ export function NotificationsPage() {
                 Compose Push &amp; In-App Notification
               </h2>
               <p className="text-xs text-slate-500">
-                Delivered via FCM and added to user notification inbox (/api/admin/notifications)
+                Delivered as a push alert and added to the user notification inbox.
               </p>
             </div>
           </div>

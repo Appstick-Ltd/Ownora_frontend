@@ -73,8 +73,7 @@ export function AdminLoginPage() {
               Sign in to Admin Console
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Authenticate with your Ownora administrator account
-              (<code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">/api/auth/admin/login</code>).
+              Sign in with your Ownora administrator account to continue.
             </p>
           </div>
 
@@ -156,7 +155,7 @@ export function AdminLoginPage() {
       </div>
 
       <div className="relative z-10 text-center py-5 text-xs text-slate-500">
-        Ownora Platform Administration • Protected by Bearer JWT &amp; Role Guard
+        © 2026 Ownora Platform Administration
       </div>
     </div>
   );

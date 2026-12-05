@@ -18,9 +18,10 @@ npm run build
 
 ## Routes
 
-- `/` — Public Landing Page (Features, Workflow, Pro Plans & Admin Portal entry)
-- `/privacy`, `/terms`, `/license` — Public Legal Pages
-- `/admin/login` — Admin Sign-In (`POST /api/auth/admin/login`)
+- `/` — Public Landing Page (`Home`, `Features`, `How It Works`, `Blog & Guides` preview, `Download`)
+- `/guides` — Blog & Ownership Guides Hub (with interactive Resale & Warranty Estimator)
+- `/privacy-policy`, `/terms-condition`, `/license` — Public Legal Pages (with `/privacy` and `/terms` aliases)
+- `/mc-portal/auth` — Admin Sign-In (`POST /api/auth/admin/login`)
 - `/admin/dashboard` — Platform Analytics (`GET /api/admin/dashboard`)
 - `/admin/users` — Users, Details Drawer, Status Toggle & Assign Plan (`GET/PATCH /api/admin/users/*`)
 - `/admin/plans` — Subscription Plans CRUD (`POST/GET/PATCH/DELETE /api/admin/subscription-plans`)

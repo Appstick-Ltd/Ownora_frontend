@@ -12,6 +12,7 @@ import { PolicyLicensePage } from './pages/admin/PolicyLicensePage';
 import { ReferralsPage } from './pages/admin/ReferralsPage';
 import { SubscriptionsPage } from './pages/admin/SubscriptionsPage';
 import { UsersPage } from './pages/admin/UsersPage';
+import { GuidesPage } from './pages/landing/GuidesPage';
 import { LandingPage } from './pages/landing/LandingPage';
 import { LegalPage } from './pages/landing/LegalPage';
 
@@ -30,7 +31,7 @@ function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/mc-portal/auth" replace />;
   }
 
   return <>{children}</>;
@@ -42,14 +43,23 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Public Landing & Legal Routes */}
+            {/* Public Landing, Guides & Legal Routes */}
             <Route path="/" element={<LandingPage />} />
+            <Route path="/guides" element={<GuidesPage />} />
             <Route path="/privacy" element={<LegalPage section="privacy" />} />
+            <Route
+              path="/privacy-policy"
+              element={<LegalPage section="privacy" />}
+            />
             <Route path="/terms" element={<LegalPage section="terms" />} />
+            <Route
+              path="/terms-condition"
+              element={<LegalPage section="terms" />}
+            />
             <Route path="/license" element={<LegalPage section="license" />} />
 
             {/* Admin Auth */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/mc-portal/auth" element={<AdminLoginPage />} />
 
             {/* Protected Admin Console */}
             <Route
