@@ -1,0 +1,795 @@
+import { API_BASE_URL, STORAGE_KEYS } from './config';
+import {
+  asBool,
+  asRecord,
+  asString,
+  extractPaginated,
+  parseAdminNotificationsResult,
+  parseAdminReferralSettings,
+  parseAdminReferralsResult,
+  parseAdminUser,
+  parseAdminUserDetails,
+  parseCatalogItem,
+  parseDashboardCharts,
+  parseDashboardStats,
+  parseMonitorAsset,
+  parseMonitorPurchase,
+  parseMonitorWarranty,
+  parsePolicyLicense,
+  parseSubscriptionPlan,
+  parseSubscriptionTransaction,
+} from './format';
+import type {
+  AdminAssignSubscriptionPayload,
+  AdminDashboardCharts,
+  AdminDashboardStats,
+  AdminNotificationsResult,
+  AdminReferralSettings,
+  AdminReferralsResult,
+  AdminSendNotificationPayload,
+  AdminUserDetails,
+  AdminUserItem,
+  AuthUser,
+  BaseResponse,
+  CatalogItem,
+  DashboardChartRange,
+  LoginPayload,
+  MonitorAssetItem,
+  MonitorPurchaseItem,
+  MonitorWarrantyItem,
+  PaginatedResult,
+  PolicyLicenseData,
+  SubscriptionPlanItem,
+  SubscriptionTransactionItem,
+  UpsertSubscriptionPlanPayload,
+} from './types';
+
+export class ApiError extends Error {
+  statusCode?: number;
+  data?: unknown;
+
+  constructor(message: string, statusCode?: number, data?: unknown) {
+    super(message);
+    this.name = 'ApiError';
+    this.statusCode = statusCode;
+    this.data = data;
+  }
+}
+
+export const sessionStore = {
+  getRememberMe(): boolean {
+    return localStorage.getItem(STORAGE_KEYS.rememberMe) === 'true';
+  },
+  getAccessToken(): string | null {
+    return (
+      localStorage.getItem(STORAGE_KEYS.accessToken) ||
+      sessionStorage.getItem(STORAGE_KEYS.accessToken)
+    );
+  },
+  getRefreshToken(): string | null {
+    return (
+      localStorage.getItem(STORAGE_KEYS.refreshToken) ||
+      sessionStorage.getItem(STORAGE_KEYS.refreshToken)
+    );
+  },
+  getUser(): AuthUser | null {
+    const raw =
+      localStorage.getItem(STORAGE_KEYS.user) ||
+      sessionStorage.getItem(STORAGE_KEYS.user);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as AuthUser;
+    } catch {
+      return null;
+    }
+  },
+  saveSession(params: {
+    accessToken: string;
+    refreshToken?: string | null;
+    user: AuthUser;
+    rememberMe: boolean;
+  }) {
+    this.clear();
+    const target = params.rememberMe ? localStorage : sessionStorage;
+    localStorage.setItem(
+      STORAGE_KEYS.rememberMe,
+      params.rememberMe ? 'true' : 'false',
+    );
+    target.setItem(STORAGE_KEYS.accessToken, params.accessToken);
+    if (params.refreshToken) {
+      target.setItem(STORAGE_KEYS.refreshToken, params.refreshToken);
+    }
+    target.setItem(STORAGE_KEYS.user, JSON.stringify(params.user));
+  },
+  updateTokens(accessToken: string, refreshToken?: string | null) {
+    const useLocal =
+      localStorage.getItem(STORAGE_KEYS.accessToken) !== null ||
+      this.getRememberMe();
+    const target = useLocal ? localStorage : sessionStorage;
+    target.setItem(STORAGE_KEYS.accessToken, accessToken);
+    if (refreshToken) {
+      target.setItem(STORAGE_KEYS.refreshToken, refreshToken);
+    }
+  },
+  updateUser(user: AuthUser) {
+    const useLocal =
+      localStorage.getItem(STORAGE_KEYS.accessToken) !== null ||
+      this.getRememberMe();
+    const target = useLocal ? localStorage : sessionStorage;
+    target.setItem(STORAGE_KEYS.user, JSON.stringify(user));
+  },
+  clear() {
+    for (const key of Object.values(STORAGE_KEYS)) {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    }
+  },
+};
+
+let refreshPromise: Promise<boolean> | null = null;
+
+async function refreshAccessToken(): Promise<boolean> {
+  const refreshToken = sessionStore.getRefreshToken();
+  if (!refreshToken) return false;
+
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/refresh-token`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ refreshToken }),
+        });
+        if (!res.ok) return false;
+        const json = (await res.json()) as BaseResponse<Record<string, unknown>>;
+        if (json.error || !json.data) return false;
+        const access = asString(json.data.accessToken);
+        const refresh = asString(json.data.refreshToken);
+        if (!access) return false;
+        sessionStore.updateTokens(access, refresh || refreshToken);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+
+  return refreshPromise;
+}
+
+function buildUrl(
+  path: string,
+  query?: Record<string, string | number | boolean | undefined | null>,
+): string {
+  const url = new URL(`${API_BASE_URL}${path}`);
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== null && value !== '') {
+        url.searchParams.set(key, String(value));
+      }
+    }
+  }
+  return url.toString();
+}
+
+function parseErrorMessage(body: unknown, status: number): string {
+  const map = asRecord(body);
+  if (map) {
+    const raw = map.msg ?? map.message ?? map.error;
+    if (typeof raw === 'string' && raw.trim()) return raw.trim();
+    if (Array.isArray(raw) && raw.length > 0) return String(raw[0]);
+  }
+  if (status === 401) return 'Session expired or invalid credentials.';
+  if (status === 403) return 'Admin privileges are required.';
+  if (status === 404) return 'Requested endpoint or resource was not found.';
+  return `Request failed (${status}). Please try again.`;
+}
+
+async function request<T>(
+  path: string,
+  options: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    query?: Record<string, string | number | boolean | undefined | null>;
+    requiresAuth?: boolean;
+    retried?: boolean;
+  } = {},
+): Promise<BaseResponse<T>> {
+  const {
+    method = 'GET',
+    body,
+    query,
+    requiresAuth = true,
+    retried = false,
+  } = options;
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  };
+
+  if (requiresAuth) {
+    const token = sessionStore.getAccessToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  }
+
+  const response = await fetch(buildUrl(path, query), {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  if (
+    response.status === 401 &&
+    requiresAuth &&
+    !retried &&
+    path !== '/api/auth/admin/login' &&
+    path !== '/api/auth/refresh-token'
+  ) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      return request<T>(path, { ...options, retried: true });
+    }
+    sessionStore.clear();
+  }
+
+  let json: unknown = null;
+  const text = await response.text();
+  if (text) {
+    try {
+      json = JSON.parse(text);
+    } catch {
+      json = { error: !response.ok, msg: text, data: null };
+    }
+  }
+
+  const parsed = asRecord(json);
+  if (!response.ok || parsed?.error === true) {
+    throw new ApiError(
+      parseErrorMessage(json, response.status),
+      response.status,
+      json,
+    );
+  }
+
+  return (parsed as unknown as BaseResponse<T>) ?? {
+    error: false,
+    msg: 'OK',
+    data: null as T,
+  };
+}
+
+function normalizeAuthUser(raw: Record<string, unknown>): AuthUser {
+  return {
+    id: asString(raw._id ?? raw.id),
+    name: asString(raw.name, 'Admin'),
+    email: asString(raw.email),
+    role: asString(raw.role, 'user').toLowerCase(),
+    avatar: asString(raw.avatar ?? raw.image) || null,
+    isActive: asBool(raw.isActive, true),
+    isEmailVerified: asBool(raw.isEmailVerified, true),
+    currency: asString(raw.currency, 'USD').toUpperCase(),
+    createdAt: asString(raw.createdAt) || undefined,
+  };
+}
+
+export const adminApi = {
+  async adminLogin(payload: LoginPayload): Promise<{
+    user: AuthUser;
+    accessToken: string;
+    refreshToken?: string;
+  }> {
+    const res = await request<Record<string, unknown>>('/api/auth/admin/login', {
+      method: 'POST',
+      body: payload,
+      requiresAuth: false,
+    });
+    const data = asRecord(res.data) ?? {};
+    const rawUser = asRecord(data.user ?? data.admin) ?? {};
+    const user = normalizeAuthUser(rawUser);
+    const accessToken = asString(data.accessToken ?? data.token);
+    const refreshToken = asString(data.refreshToken) || undefined;
+    if (!accessToken) {
+      throw new ApiError('Invalid authentication response from server.');
+    }
+    return { user, accessToken, refreshToken };
+  },
+
+  async getMe(): Promise<AuthUser> {
+    const res = await request<Record<string, unknown>>('/api/auth/me');
+    const raw = asRecord(res.data?.user ?? res.data) ?? {};
+    return normalizeAuthUser(raw);
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await request('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session regardless of network response.
+    } finally {
+      sessionStore.clear();
+    }
+  },
+
+  async getDashboard(): Promise<AdminDashboardStats> {
+    const res = await request<unknown>('/api/admin/dashboard');
+    return parseDashboardStats(res.data);
+  },
+
+  async getDashboardCharts(
+    range: DashboardChartRange = '6m',
+  ): Promise<AdminDashboardCharts> {
+    const res = await request<unknown>('/api/admin/dashboard/charts', {
+      query: { range },
+    });
+    return parseDashboardCharts(res.data, range);
+  },
+
+  async changeAdminPassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }): Promise<string> {
+    const res = await request<unknown>('/api/admin/change-password', {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'Admin password updated successfully';
+  },
+
+  async listUsers(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    role?: string;
+    isActive?: string;
+    isEmailVerified?: string;
+    plan?: string;
+  }): Promise<PaginatedResult<AdminUserItem>> {
+    const res = await request<unknown>('/api/admin/users', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 10,
+        search: params.search,
+        role: params.role,
+        isActive: params.isActive,
+        isEmailVerified: params.isEmailVerified,
+        plan: params.plan,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      ['users', 'docs', 'items'],
+      parseAdminUser,
+      params.page ?? 1,
+      params.limit ?? 10,
+    );
+  },
+
+  async getUserDetails(id: string): Promise<AdminUserDetails> {
+    const res = await request<unknown>(`/api/admin/users/${id}`);
+    return parseAdminUserDetails(res.data);
+  },
+
+  async updateUserStatus(id: string, isActive: boolean): Promise<string> {
+    const res = await request<unknown>(`/api/admin/users/${id}/status`, {
+      method: 'PATCH',
+      body: { isActive },
+    });
+    return res.msg || (isActive ? 'User activated' : 'User suspended');
+  },
+
+  async deleteUser(id: string): Promise<string> {
+    const res = await request<unknown>(`/api/admin/users/${id}`, {
+      method: 'DELETE',
+    });
+    return res.msg || 'User account permanently deleted';
+  },
+
+  async assignUserSubscription(
+    id: string,
+    payload: AdminAssignSubscriptionPayload,
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/users/${id}/subscription`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'User subscription updated';
+  },
+
+  async listSubscriptionPlans(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    isActive?: string;
+    billingCycle?: string;
+  }): Promise<PaginatedResult<SubscriptionPlanItem>> {
+    const res = await request<unknown>('/api/admin/subscription-plans', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 20,
+        search: params.search,
+        isActive: params.isActive,
+        billingCycle: params.billingCycle,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      ['plans', 'docs', 'items'],
+      parseSubscriptionPlan,
+      params.page ?? 1,
+      params.limit ?? 20,
+    );
+  },
+
+  async getSubscriptionPlan(id: string): Promise<SubscriptionPlanItem> {
+    const res = await request<Record<string, unknown>>(
+      `/api/admin/subscription-plans/${id}`,
+    );
+    const map = asRecord(res.data?.plan ?? res.data) ?? {};
+    return parseSubscriptionPlan(map);
+  },
+
+  async createSubscriptionPlan(
+    payload: UpsertSubscriptionPlanPayload,
+  ): Promise<string> {
+    const res = await request<unknown>('/api/admin/subscription-plans', {
+      method: 'POST',
+      body: payload,
+    });
+    return res.msg || 'Subscription plan created';
+  },
+
+  async updateSubscriptionPlan(
+    id: string,
+    payload: Partial<UpsertSubscriptionPlanPayload>,
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/subscription-plans/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'Subscription plan updated';
+  },
+
+  async deleteSubscriptionPlan(id: string): Promise<string> {
+    const res = await request<unknown>(`/api/admin/subscription-plans/${id}`, {
+      method: 'DELETE',
+    });
+    return res.msg || 'Subscription plan deleted';
+  },
+
+  async listSubscriptions(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    event?: string;
+    planSlug?: string;
+    isTrial?: string;
+  }): Promise<PaginatedResult<SubscriptionTransactionItem>> {
+    const res = await request<unknown>('/api/admin/subscriptions', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 15,
+        search: params.search,
+        event: params.event,
+        planSlug: params.planSlug,
+        isTrial: params.isTrial,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      ['subscriptions', 'transactions', 'history', 'docs', 'items'],
+      parseSubscriptionTransaction,
+      params.page ?? 1,
+      params.limit ?? 15,
+    );
+  },
+
+  async getPolicyLicense(): Promise<PolicyLicenseData> {
+    const res = await request<unknown>('/api/admin/policy-license');
+    return parsePolicyLicense(res.data);
+  },
+
+  async updatePolicyLicense(payload: {
+    version: string;
+    privacyPolicy: PolicyLicenseData['privacyPolicy'];
+    termsOfService: PolicyLicenseData['termsOfService'];
+    license: PolicyLicenseData['license'];
+  }): Promise<{ data: PolicyLicenseData; msg: string }> {
+    const res = await request<unknown>('/api/admin/policy-license', {
+      method: 'PUT',
+      body: payload,
+    });
+    return {
+      data: parsePolicyLicense(res.data ?? payload),
+      msg: res.msg || 'Policy & License updated',
+    };
+  },
+
+  async listAdminNotifications(params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    type?: string;
+  }): Promise<AdminNotificationsResult> {
+    const res = await request<unknown>('/api/admin/notifications', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 20,
+        status: params.status,
+        type: params.type,
+      },
+    });
+    return parseAdminNotificationsResult(
+      res.data,
+      params.page ?? 1,
+      params.limit ?? 20,
+    );
+  },
+
+  async getAdminNotificationUnreadCount(): Promise<number> {
+    const res = await request<unknown>('/api/admin/notifications/unread-count');
+    const map = asRecord(res.data);
+    return Number(map?.unreadCount ?? map?.count ?? 0) || 0;
+  },
+
+  async markAdminNotificationRead(id: string): Promise<void> {
+    await request(`/api/admin/notifications/${id}/read`, { method: 'PATCH' });
+  },
+
+  async markAllAdminNotificationsRead(): Promise<string> {
+    const res = await request<unknown>('/api/admin/notifications/read-all', {
+      method: 'PATCH',
+    });
+    return res.msg || 'All notifications marked as read';
+  },
+
+  async deleteAdminNotification(id: string): Promise<string> {
+    const res = await request<unknown>(`/api/admin/notifications/${id}`, {
+      method: 'DELETE',
+    });
+    return res.msg || 'Notification deleted';
+  },
+
+  async sendAdminNotification(
+    payload: AdminSendNotificationPayload,
+  ): Promise<string> {
+    const res = await request<unknown>('/api/admin/notifications', {
+      method: 'POST',
+      body: payload,
+    });
+    return res.msg || 'Push notification queued for delivery';
+  },
+
+  async listAdminNotificationHistory(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    type?: string;
+  }): Promise<AdminNotificationsResult> {
+    const res = await request<unknown>('/api/admin/notifications/history', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 15,
+        search: params.search,
+        type: params.type,
+      },
+    });
+    return parseAdminNotificationsResult(
+      res.data,
+      params.page ?? 1,
+      params.limit ?? 15,
+    );
+  },
+
+  async listAdminReferrals(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: string;
+  }): Promise<AdminReferralsResult> {
+    const res = await request<unknown>('/api/admin/referrals', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 15,
+        search: params.search,
+        status: params.status,
+      },
+    });
+    return parseAdminReferralsResult(
+      res.data,
+      params.page ?? 1,
+      params.limit ?? 15,
+    );
+  },
+
+  async getReferralSettings(): Promise<AdminReferralSettings> {
+    const res = await request<unknown>('/api/admin/referrals/settings');
+    return parseAdminReferralSettings(res.data);
+  },
+
+  async updateReferralSettings(
+    payload: AdminReferralSettings,
+  ): Promise<{ data: AdminReferralSettings; msg: string }> {
+    const res = await request<unknown>('/api/admin/referrals/settings', {
+      method: 'PUT',
+      body: payload,
+    });
+    return {
+      data: parseAdminReferralSettings(res.data ?? payload),
+      msg: res.msg || 'Referral settings updated',
+    };
+  },
+
+  async updateReferralStatus(
+    id: string,
+    payload: { status: 'pending' | 'rewarded' | 'rejected'; adminNote?: string },
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/referrals/${id}/status`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'Referral status updated';
+  },
+
+  async listAdminCatalog(
+    kind: 'categories' | 'brands' | 'taxes',
+    params: { page?: number; limit?: number; search?: string; isActive?: string },
+  ): Promise<PaginatedResult<CatalogItem>> {
+    const res = await request<unknown>(`/api/admin/${kind}`, {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 20,
+        search: params.search,
+        isActive: params.isActive,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      [kind, 'items', 'docs'],
+      parseCatalogItem,
+      params.page ?? 1,
+      params.limit ?? 20,
+    );
+  },
+
+  async createAdminCatalogItem(
+    kind: 'categories' | 'brands' | 'taxes',
+    payload: Record<string, unknown>,
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/${kind}`, {
+      method: 'POST',
+      body: payload,
+    });
+    return res.msg || 'Created successfully';
+  },
+
+  async updateAdminCatalogItem(
+    kind: 'categories' | 'brands' | 'taxes',
+    id: string,
+    payload: Record<string, unknown>,
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/${kind}/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'Updated successfully';
+  },
+
+  async deleteAdminCatalogItem(
+    kind: 'categories' | 'brands' | 'taxes',
+    id: string,
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/${kind}/${id}`, {
+      method: 'DELETE',
+    });
+    return res.msg || 'Deleted successfully';
+  },
+
+  async listAdminPurchases(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    purchaseType?: string;
+  }): Promise<PaginatedResult<MonitorPurchaseItem>> {
+    const res = await request<unknown>('/api/admin/purchases', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 15,
+        search: params.search,
+        purchaseType: params.purchaseType,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      ['purchases', 'items', 'docs'],
+      parseMonitorPurchase,
+      params.page ?? 1,
+      params.limit ?? 15,
+    );
+  },
+
+  async listAdminAssets(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    warrantyStatus?: string;
+  }): Promise<PaginatedResult<MonitorAssetItem>> {
+    const res = await request<unknown>('/api/admin/assets', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 15,
+        search: params.search,
+        warrantyStatus: params.warrantyStatus,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      ['assets', 'items', 'docs'],
+      parseMonitorAsset,
+      params.page ?? 1,
+      params.limit ?? 15,
+    );
+  },
+
+  async listAdminWarranties(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: string;
+    expireSoonDays?: number;
+  }): Promise<PaginatedResult<MonitorWarrantyItem>> {
+    const res = await request<unknown>('/api/admin/warranties', {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 15,
+        search: params.search,
+        status: params.status,
+        expireSoonDays: params.expireSoonDays,
+      },
+    });
+    return extractPaginated(
+      res.data,
+      ['warranties', 'items', 'docs'],
+      parseMonitorWarranty,
+      params.page ?? 1,
+      params.limit ?? 15,
+    );
+  },
+
+  async tryFetchPublicPlansWithSession(): Promise<SubscriptionPlanItem[] | null> {
+    if (!sessionStore.getAccessToken()) return null;
+    try {
+      const res = await request<unknown>('/api/subscriptions/plans');
+      const map = asRecord(res.data);
+      const list = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(map?.plans)
+          ? (map.plans as unknown[])
+          : [];
+      return list
+        .map((x) => asRecord(x))
+        .filter((r): r is Record<string, unknown> => r !== null)
+        .map(parseSubscriptionPlan);
+    } catch {
+      return null;
+    }
+  },
+
+  async tryFetchPolicyWithSession(): Promise<PolicyLicenseData | null> {
+    if (!sessionStore.getAccessToken()) return null;
+    try {
+      const res = await request<unknown>('/api/settings/policy-license');
+      return parsePolicyLicense(res.data);
+    } catch {
+      return null;
+    }
+  },
+};

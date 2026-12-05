@@ -1,0 +1,316 @@
+export interface BaseResponse<T = unknown> {
+  error: boolean;
+  msg: string;
+  data: T;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedResult<T> extends PaginationMeta {
+  items: T[];
+}
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  avatar?: string | null;
+  isActive: boolean;
+  isEmailVerified: boolean;
+  currency?: string;
+  createdAt?: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
+
+export interface AdminDashboardStats {
+  usersTotal: number;
+  usersActive: number;
+  usersVerified: number;
+  usersNewThisMonth: number;
+  purchasesTotal: number;
+  purchasesSpendTotal: number;
+  assetsTotal: number;
+  assetsTotalValue: number;
+  warrantiesActive: number;
+  warrantiesExpiringSoon: number;
+  warrantiesExpired: number;
+  subscriptionsActive: number;
+  subscriptionsTrialing: number;
+  subscriptionsCancelled: number;
+  revenueTotal: number;
+  currency: string;
+  recentUsers: AdminUserItem[];
+  recentTransactions: SubscriptionTransactionItem[];
+  raw: Record<string, unknown>;
+}
+
+export interface UserSubscriptionSummary {
+  id?: string;
+  planId?: string;
+  planName?: string;
+  planSlug?: string;
+  status: string;
+  isTrial: boolean;
+  autoRenew: boolean;
+  startDate?: string;
+  endDate?: string;
+  trialEndsAt?: string;
+  note?: string;
+}
+
+export interface AdminUserItem {
+  id: string;
+  name: string;
+  email: string;
+  role: 'user' | 'admin' | string;
+  avatar?: string;
+  isActive: boolean;
+  isEmailVerified: boolean;
+  currency: string;
+  createdAt?: string;
+  lastLoginAt?: string;
+  purchasesCount: number;
+  assetsCount: number;
+  totalAssetsValue: number;
+  subscription?: UserSubscriptionSummary | null;
+}
+
+export interface AdminUserDetails extends AdminUserItem {
+  totalPurchasesAmount: number;
+  warrantiesActive: number;
+  warrantiesExpiringSoon: number;
+  warrantiesExpired: number;
+  subscriptionHistory: SubscriptionTransactionItem[];
+}
+
+export interface AdminAssignSubscriptionPayload {
+  planId: string;
+  status: 'trialing' | 'active' | 'cancelled' | 'expired';
+  durationDays?: number;
+  isTrial: boolean;
+  autoRenew: boolean;
+  note?: string;
+}
+
+export type BillingCycle = 'free' | 'monthly' | 'yearly' | 'lifetime';
+
+export interface SubscriptionPlanItem {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  currency: string;
+  billingCycle: BillingCycle | string;
+  durationDays: number;
+  trialDays: number;
+  features: string[];
+  maxAssets: number | null;
+  isPopular: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt?: string;
+}
+
+export interface UpsertSubscriptionPlanPayload {
+  name: string;
+  slug?: string;
+  description?: string;
+  price: number;
+  currency: string;
+  billingCycle: BillingCycle;
+  durationDays: number;
+  trialDays: number;
+  features: string[];
+  maxAssets: number | null;
+  isPopular: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export type SubscriptionEvent =
+  | 'trial_started'
+  | 'subscribed'
+  | 'renewed'
+  | 'cancelled'
+  | 'admin_assigned';
+
+export interface SubscriptionTransactionItem {
+  id: string;
+  event: SubscriptionEvent | string;
+  userName: string;
+  userEmail: string;
+  planName: string;
+  planSlug: string;
+  amount: number;
+  currency: string;
+  isTrial: boolean;
+  status: string;
+  paymentMethod?: string;
+  transactionId?: string;
+  note?: string;
+  createdAt?: string;
+}
+
+export interface PolicySection {
+  title: string;
+  summary: string;
+  highlights: string[];
+}
+
+export interface LicenseSection {
+  title: string;
+  licenseType: string;
+  copyright: string;
+}
+
+export interface PolicyLicenseData {
+  version: string;
+  updatedAt?: string;
+  privacyPolicy: PolicySection;
+  termsOfService: PolicySection;
+  license: LicenseSection;
+}
+
+export type DashboardChartRange = '7d' | '30d' | '6m' | '1y';
+
+export interface DashboardChartPoint {
+  label: string;
+  users: number;
+  revenue: number;
+  purchases: number;
+  assets: number;
+}
+
+export interface AdminDashboardCharts {
+  range: DashboardChartRange | string;
+  currency: string;
+  points: DashboardChartPoint[];
+  raw: Record<string, unknown>;
+}
+
+export interface AdminNotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  type: 'warranty' | 'service' | 'purchase' | 'account' | string;
+  isRead: boolean;
+  userName?: string;
+  userEmail?: string;
+  targetAudience?: string;
+  planSlug?: string;
+  recipientCount?: number;
+  createdAt?: string;
+}
+
+export interface AdminNotificationsResult extends PaginatedResult<AdminNotificationItem> {
+  unreadCount: number;
+  allCount: number;
+}
+
+export interface AdminSendNotificationPayload {
+  title: string;
+  message: string;
+  type: 'warranty' | 'service' | 'purchase' | 'account';
+  planSlug?: string;
+  userIds?: string[];
+  forceDeliver?: boolean;
+}
+
+export interface AdminReferralItem {
+  id: string;
+  referralCode: string;
+  referrerName: string;
+  referrerEmail?: string;
+  refereeName: string;
+  refereeEmail?: string;
+  status: 'pending' | 'rewarded' | 'rejected' | string;
+  rewardDays?: number;
+  adminNote?: string;
+  createdAt?: string;
+}
+
+export interface AdminReferralsResult extends PaginatedResult<AdminReferralItem> {
+  totalReferrals: number;
+  rewardedCount: number;
+  pendingCount: number;
+  topReferrers: {
+    userId: string;
+    name: string;
+    email?: string;
+    referralCode?: string;
+    count: number;
+  }[];
+}
+
+export interface AdminReferralSettings {
+  isEnabled: boolean;
+  rewardPlanSlug: string;
+  rewardProDaysPerReferral: number;
+  refereeBonusDays: number;
+  maxReferralsPerUser: number;
+}
+
+export interface CatalogItem {
+  id: string;
+  name: string;
+  description?: string;
+  image?: string;
+  rate?: number;
+  isDefault?: boolean;
+  isGlobal?: boolean;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface MonitorPurchaseItem {
+  id: string;
+  productName: string;
+  userName: string;
+  userEmail?: string;
+  categoryName?: string;
+  brandName?: string;
+  purchaseType: string;
+  amount: number;
+  currency: string;
+  addToAsset: boolean;
+  purchaseDate?: string;
+  createdAt?: string;
+}
+
+export interface MonitorAssetItem {
+  id: string;
+  assetName: string;
+  userName: string;
+  userEmail?: string;
+  categoryName?: string;
+  purchaseValue: number;
+  currentValue: number;
+  currency: string;
+  warrantyStatus?: string;
+  warrantyEndDate?: string;
+  createdAt?: string;
+}
+
+export interface MonitorWarrantyItem {
+  id: string;
+  itemName: string;
+  userName: string;
+  userEmail?: string;
+  status: string;
+  warrantyEndDate?: string;
+  returnEndDate?: string;
+  daysRemaining?: number;
+  provider?: string;
+}
