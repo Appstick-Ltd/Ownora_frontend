@@ -18,8 +18,7 @@ npm run build
 
 ## Routes
 
-- `/` — Public Landing Page (`Home`, `Features`, `How It Works`, `Blog & Guides` preview, `Download`)
-- `/guides` — Blog & Ownership Guides Hub (with interactive Resale & Warranty Estimator)
+- `/` — Public Landing Page (`Home`, `Features`, `How It Works`, `Blog & Guides`, `Download`)
 - `/privacy-policy`, `/terms-condition`, `/license` — Public Legal Pages (with `/privacy` and `/terms` aliases)
 - `/mc-portal/auth` — Admin Sign-In (`POST /api/auth/admin/login`)
 - `/admin/dashboard` — Platform Analytics (`GET /api/admin/dashboard`)

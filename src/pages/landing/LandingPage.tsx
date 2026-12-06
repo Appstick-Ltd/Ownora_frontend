@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   BellRing,
   BookOpen,
+  Calculator,
   CalendarClock,
   Check,
   FileCheck2,
@@ -19,6 +20,10 @@ import {
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { useToast } from '../../components/Toast';
+import { formatMoney } from '../../lib/format';
+import { scrollToLandingSection } from '../../lib/scroll';
+
+type SupportedCurrency = 'USD' | 'EUR' | 'GBP' | 'BDT';
 
 const FEATURE_ITEMS = [
   {
@@ -89,21 +94,48 @@ const WORKFLOW_STEPS = [
   },
 ];
 
-const GUIDE_PREVIEWS = [
+const GUIDE_ARTICLES = [
   {
+    id: 'receipts',
     tag: 'Receipts Playbook',
+    readTime: '3 min read',
     title: 'Build a Fade-Proof Digital Receipt Vault',
-    desc: 'Why thermal paper receipts disappear fast and what essential fields to record right at checkout.',
+    desc: 'Why thermal paper receipts disappear within months and which key fields to capture right at checkout.',
+    body: 'Paper store receipts lose legibility quickly from heat and friction, often right when a hardware claim is needed. Recording purchase date, seller name, serial number, and a PDF/photo copy inside Ownora gives you permanent, searchable proof of ownership.',
+    checklist: [
+      'Snap or attach the full invoice PDF before discarding packaging',
+      'Always log the device serial number & SKU for manufacturer support',
+      'Include tax, discount, and shipping breakdown for insurance records',
+      'Tag purchases by Category & Brand for instant filtering later',
+    ],
   },
   {
+    id: 'valuation',
     tag: 'Valuation Strategy',
+    readTime: '4 min read',
     title: 'Time Your Tech Upgrades Using Depreciation',
     desc: 'Learn how tracking annual resale estimates helps you sell or trade in devices at peak value.',
+    body: 'High-value laptops, cameras, and phones depreciate fastest in years one and three. Tracking estimated resale value alongside original purchase price lets you spot the best upgrade window before next-generation releases drop market value.',
+    checklist: [
+      'Convert major purchases into tracked assets with baseline value',
+      'Update resale estimates every 6–12 months to build a timeline',
+      'Log servicing or accessory upgrades that preserve resale appeal',
+      'Review multi-currency portfolio totals in USD, EUR, GBP, or BDT',
+    ],
   },
   {
+    id: 'warranties',
     tag: 'Warranty Protection',
+    readTime: '3 min read',
     title: '5 Return & Warranty Mistakes Costing You Money',
     desc: 'Simple reminder habits to catch 14-day return windows and multi-year manufacturer coverage early.',
+    body: 'Most consumers miss out on free repairs or replacements simply because return windows expire unnoticed or proof of purchase is scattered across email threads. Proactive countdown reminders eliminate last-minute guesswork.',
+    checklist: [
+      'Set return-window cutoffs on day one for online & retail deliveries',
+      'Separate retailer return periods from manufacturer warranty terms',
+      'Check active warranty status 30 days before expiry for final inspections',
+      'Keep serial numbers and receipt attachments linked in one entry',
+    ],
   },
 ];
 
@@ -111,15 +143,51 @@ export function LandingPage() {
   const { hash } = useLocation();
   const toast = useToast();
 
+  const [guideMode, setGuideMode] = useState<'articles' | 'estimator'>('articles');
+  const [selectedGuideId, setSelectedGuideId] = useState<string>('receipts');
+  const [purchasePrice, setPurchasePrice] = useState<number>(1500);
+  const [currency, setCurrency] = useState<SupportedCurrency>('USD');
+  const [yearsOwned, setYearsOwned] = useState<number>(2);
+  const [depreciationRate, setDepreciationRate] = useState<number>(15);
+  const [warrantyMonths, setWarrantyMonths] = useState<number>(24);
+
   useEffect(() => {
     if (hash) {
-      document
-        .getElementById(hash.slice(1))
-        ?.scrollIntoView({ behavior: 'smooth' });
+      const target = hash.slice(1);
+      requestAnimationFrame(() => scrollToLandingSection(target, true));
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [hash]);
+
+  const activeGuide =
+    GUIDE_ARTICLES.find((g) => g.id === selectedGuideId) ?? GUIDE_ARTICLES[0];
+
+  const estimate = useMemo(() => {
+    const safePrice = Math.max(
+      0,
+      Number.isFinite(purchasePrice) ? purchasePrice : 0,
+    );
+    const safeYears = Math.max(0, Math.min(15, yearsOwned));
+    const safeRate = Math.max(0, Math.min(50, depreciationRate)) / 100;
+    const retainedFactor = Math.pow(1 - safeRate, safeYears);
+    const currentValue = Math.round(safePrice * retainedFactor * 100) / 100;
+    const valueLost = Math.max(
+      0,
+      Math.round((safePrice - currentValue) * 100) / 100,
+    );
+    const remainingWarrantyMonths = Math.max(0, warrantyMonths - safeYears * 12);
+    return { currentValue, valueLost, remainingWarrantyMonths };
+  }, [purchasePrice, yearsOwned, depreciationRate, warrantyMonths]);
+
+  const handleInPageJump = (
+    e: MouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+  ) => {
+    e.preventDefault();
+    window.history.replaceState(null, '', `/#${sectionId}`);
+    scrollToLandingSection(sectionId, true);
+  };
 
   const handleStoreClick = (platform: 'Google Play' | 'App Store') => {
     toast.info(`Ownora ${platform} release link will be available shortly.`);
@@ -160,6 +228,7 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-3.5">
               <a
                 href="#download"
+                onClick={(e) => handleInPageJump(e, 'download')}
                 className="inline-flex items-center gap-2.5 rounded-xl ownora-blue-gradient px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-600/30 transition-all"
               >
                 <Smartphone className="h-4 w-4" />
@@ -167,6 +236,7 @@ export function LandingPage() {
               </a>
               <a
                 href="#workflow"
+                onClick={(e) => handleInPageJump(e, 'workflow')}
                 className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-6 py-3.5 text-sm font-bold text-slate-800 hover:border-blue-300 hover:text-blue-600 transition-colors shadow-xs"
               >
                 <span>See How It Works</span>
@@ -318,13 +388,13 @@ export function LandingPage() {
       {/* Features Bento Grid */}
       <section
         id="features"
-        className="py-20 bg-white border-y border-slate-200/80"
+        className="scroll-mt-20 py-20 bg-white border-y border-slate-200/80"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold uppercase tracking-[1.5px] text-blue-600">
-                Built For Smart Owners
+                Features
               </p>
               <h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
                 Everything you need from purchase to resale
@@ -334,13 +404,14 @@ export function LandingPage() {
                 cloud sync, clean valuation timelines, and proactive reminders.
               </p>
             </div>
-            <Link
-              to="/guides"
+            <a
+              href="#blog-guides"
+              onClick={(e) => handleInPageJump(e, 'blog-guides')}
               className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 shrink-0"
             >
               <span>Read Ownership Guides</span>
               <ArrowRight className="h-4 w-4" />
-            </Link>
+            </a>
           </div>
 
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -373,7 +444,7 @@ export function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="workflow" className="py-20 bg-slate-50">
+      <section id="workflow" className="scroll-mt-20 py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
             <p className="text-xs font-extrabold uppercase tracking-[1.5px] text-blue-600">
@@ -424,8 +495,11 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Blog & Guides Spotlight */}
-      <section className="py-20 bg-white border-t border-slate-200/80">
+      {/* Blog & Guides Section (Self-contained on Landing Page) */}
+      <section
+        id="blog-guides"
+        className="scroll-mt-20 py-20 bg-white border-t border-slate-200/80"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div className="max-w-2xl">
@@ -436,54 +510,262 @@ export function LandingPage() {
                 Smart Ownership Playbooks &amp; Guides
               </h2>
               <p className="mt-2.5 text-slate-600">
-                Practical checklists and interactive tools to help you protect
-                warranties, calculate asset resale value, and organize proof of
-                purchase.
+                Explore practical guides for organizing receipts, maximizing
+                resale value, and keeping warranties protected—all right here.
               </p>
             </div>
-            <Link
-              to="/guides"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-bold text-slate-900 hover:border-blue-400 hover:text-blue-600 transition-colors shrink-0 self-start md:self-auto"
-            >
-              <BookOpen className="h-4 w-4 text-blue-600" />
-              <span>View All Guides</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {GUIDE_PREVIEWS.map((guide) => (
-              <Link
-                key={guide.title}
-                to="/guides"
-                className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-6 hover:bg-white hover:border-blue-400 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-600/8 transition-all flex flex-col justify-between"
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 self-start md:self-auto">
+              <button
+                type="button"
+                onClick={() => setGuideMode('articles')}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  guideMode === 'articles'
+                    ? 'ownora-blue-gradient text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-950'
+                }`}
               >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Playbooks</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setGuideMode('estimator')}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  guideMode === 'estimator'
+                    ? 'ownora-blue-gradient text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-950'
+                }`}
+              >
+                <Calculator className="h-3.5 w-3.5" />
+                <span>Value Estimator</span>
+              </button>
+            </div>
+          </div>
+
+          {guideMode === 'articles' ? (
+            <div className="space-y-6">
+              <div className="grid md:grid-cols-3 gap-6">
+                {GUIDE_ARTICLES.map((guide) => {
+                  const isSelected = guide.id === activeGuide.id;
+                  return (
+                    <button
+                      key={guide.id}
+                      type="button"
+                      onClick={() => setSelectedGuideId(guide.id)}
+                      className={`text-left rounded-2xl border p-6 transition-all flex flex-col justify-between cursor-pointer ${
+                        isSelected
+                          ? 'bg-white border-blue-500 ring-2 ring-blue-500/15 shadow-lg shadow-blue-600/8'
+                          : 'bg-slate-50/60 border-slate-200 hover:bg-white hover:border-blue-300'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
+                            {guide.tag}
+                          </span>
+                          <span className="text-[11px] font-semibold text-slate-400">
+                            {guide.readTime}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-lg font-extrabold text-slate-950">
+                          {guide.title}
+                        </h3>
+                        <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                          {guide.desc}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 pt-4 border-t border-slate-200/70 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600">
+                        <span>
+                          {isSelected ? 'Currently reading' : 'Read playbook'}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Playbook Reader Panel */}
+              <div className="rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-9">
+                <div className="grid lg:grid-cols-12 gap-8 items-start">
+                  <div className="lg:col-span-6 space-y-3">
+                    <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
+                      {activeGuide.tag} • {activeGuide.readTime}
+                    </span>
+                    <h3 className="text-2xl font-black text-slate-950">
+                      {activeGuide.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {activeGuide.body}
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3.5">
+                      Actionable Checklist
+                    </p>
+                    <ul className="space-y-3">
+                      {activeGuide.checklist.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2.5 text-sm text-slate-700"
+                        >
+                          <Check className="h-4 w-4 text-emerald-500 stroke-[3] shrink-0 mt-0.5" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Interactive Resale & Warranty Estimator */
+            <div className="rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-9">
+              <div className="pb-5 mb-6 border-b border-slate-200/80">
+                <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-700 mb-2">
+                  Interactive Tool
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950">
+                  Asset Resale Value &amp; Warranty Window Estimator
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Estimate remaining resale value and active warranty coverage
+                  for high-value gear across 4 currencies.
+                </p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
-                    {guide.tag}
-                  </span>
-                  <h3 className="mt-4 text-lg font-extrabold text-slate-950 group-hover:text-blue-600 transition-colors">
-                    {guide.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    {guide.desc}
-                  </p>
+                  <label className="block text-xs font-bold text-slate-800 mb-2">
+                    Purchase Price
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={purchasePrice}
+                    onChange={(e) =>
+                      setPurchasePrice(Number(e.target.value) || 0)
+                    }
+                    className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-200/70 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600">
-                  <span>Read guide &amp; try estimator</span>
-                  <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-2">
+                    Currency
+                  </label>
+                  <select
+                    value={currency}
+                    onChange={(e) =>
+                      setCurrency(e.target.value as SupportedCurrency)
+                    }
+                    className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="BDT">BDT (৳)</option>
+                  </select>
                 </div>
-              </Link>
-            ))}
-          </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-2">
+                    Years Owned ({yearsOwned} yr{yearsOwned === 1 ? '' : 's'})
+                  </label>
+                  <input
+                    type="range"
+                    min={0}
+                    max={10}
+                    value={yearsOwned}
+                    onChange={(e) => setYearsOwned(Number(e.target.value))}
+                    className="w-full accent-blue-600 mt-2.5 cursor-pointer"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-2">
+                    Warranty Term ({warrantyMonths} mos)
+                  </label>
+                  <select
+                    value={warrantyMonths}
+                    onChange={(e) => setWarrantyMonths(Number(e.target.value))}
+                    className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    <option value={12}>12 Months</option>
+                    <option value={24}>24 Months</option>
+                    <option value={36}>36 Months</option>
+                    <option value={60}>60 Months</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="mb-6">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+                  <span>Estimated Annual Depreciation Rate</span>
+                  <span className="text-blue-600">
+                    {depreciationRate}% / year
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={5}
+                  max={40}
+                  step={5}
+                  value={depreciationRate}
+                  onChange={(e) => setDepreciationRate(Number(e.target.value))}
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-5">
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 text-center">
+                  <div className="text-2xl font-black text-blue-600 mb-1">
+                    {formatMoney(estimate.currentValue, currency)}
+                  </div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Estimated Resale Value
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 text-center">
+                  <div className="text-2xl font-black text-slate-900 mb-1">
+                    {formatMoney(estimate.valueLost, currency)}
+                  </div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Cumulative Depreciation
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 text-center">
+                  <div
+                    className={`text-2xl font-black mb-1 ${
+                      estimate.remainingWarrantyMonths > 0
+                        ? 'text-emerald-600'
+                        : 'text-amber-600'
+                    }`}
+                  >
+                    {estimate.remainingWarrantyMonths > 0
+                      ? `${estimate.remainingWarrantyMonths} Mos Left`
+                      : 'Expired'}
+                  </div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Warranty Coverage Status
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Download Section */}
       <section
         id="download"
-        className="relative overflow-hidden py-20 bg-slate-950 text-white"
+        className="scroll-mt-20 relative overflow-hidden py-20 bg-slate-950 text-white"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(1,98,253,0.28),transparent_48%),radial-gradient(circle_at_bottom_left,rgba(17,181,227,0.18),transparent_48%)] pointer-events-none" />
 

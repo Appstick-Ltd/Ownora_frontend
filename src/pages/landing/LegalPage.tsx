@@ -493,7 +493,7 @@ function buildLegalContent(
         },
         {
           title: 'Blog & Ownership Guides',
-          to: '/guides',
+          to: '/#blog-guides',
           desc: 'Explore practical playbooks and try our interactive resale & warranty estimator.',
         },
       ],
@@ -725,7 +725,7 @@ function buildLegalContent(
       },
       {
         title: 'Blog & Ownership Guides',
-        to: '/guides',
+        to: '/#blog-guides',
         desc: 'Explore practical playbooks and try our interactive resale & warranty estimator.',
       },
     ],

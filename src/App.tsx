@@ -12,7 +12,6 @@ import { PolicyLicensePage } from './pages/admin/PolicyLicensePage';
 import { ReferralsPage } from './pages/admin/ReferralsPage';
 import { SubscriptionsPage } from './pages/admin/SubscriptionsPage';
 import { UsersPage } from './pages/admin/UsersPage';
-import { GuidesPage } from './pages/landing/GuidesPage';
 import { LandingPage } from './pages/landing/LandingPage';
 import { LegalPage } from './pages/landing/LegalPage';
 
@@ -43,9 +42,9 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Public Landing, Guides & Legal Routes */}
+            {/* Public Landing & Legal Routes */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/guides" element={<GuidesPage />} />
+            <Route path="/guides" element={<Navigate to="/#blog-guides" replace />} />
             <Route path="/privacy" element={<LegalPage section="privacy" />} />
             <Route
               path="/privacy-policy"

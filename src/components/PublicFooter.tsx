@@ -1,4 +1,6 @@
+import type { MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { scrollToLandingSection } from '../lib/scroll';
 import { BrandLogo } from './BrandLogo';
 
 const SOLUTIONS_LINKS = [
@@ -11,9 +13,24 @@ const SOLUTIONS_LINKS = [
 ];
 
 const RESOURCE_LINKS = [
-  { label: 'All Blog & Guides', to: '/guides', highlight: true },
-  { label: 'Resale & Warranty Estimator', to: '/guides', highlight: false },
-  { label: '3-Step Tracking Workflow', to: '/#workflow', hash: 'workflow', highlight: false },
+  {
+    label: 'All Blog & Guides',
+    to: '/#blog-guides',
+    hash: 'blog-guides',
+    highlight: true,
+  },
+  {
+    label: 'Resale & Warranty Estimator',
+    to: '/#blog-guides',
+    hash: 'blog-guides',
+    highlight: false,
+  },
+  {
+    label: '3-Step Tracking Workflow',
+    to: '/#workflow',
+    hash: 'workflow',
+    highlight: false,
+  },
   { label: 'Privacy Policy', to: '/privacy-policy', highlight: false },
   { label: 'Terms of Service', to: '/terms-condition', highlight: false },
   { label: 'Software License', to: '/license', highlight: false },
@@ -22,10 +39,14 @@ const RESOURCE_LINKS = [
 export function PublicFooter() {
   const { pathname } = useLocation();
 
-  const handleAnchorClick = (hash?: string) => {
-    if (hash && pathname === '/') {
-      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleAnchorClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    hash?: string,
+  ) => {
+    if (!hash || pathname !== '/') return;
+    e.preventDefault();
+    window.history.replaceState(null, '', `/#${hash}`);
+    scrollToLandingSection(hash, true);
   };
 
   return (
@@ -50,7 +71,7 @@ export function PublicFooter() {
                 <li key={item.label}>
                   <Link
                     to={item.to}
-                    onClick={() => handleAnchorClick(item.hash)}
+                    onClick={(e) => handleAnchorClick(e, item.hash)}
                     className="inline-block leading-snug hover:text-blue-600 hover:translate-x-0.5 transition-all"
                   >
                     {item.label}
@@ -69,7 +90,7 @@ export function PublicFooter() {
                 <li key={item.label}>
                   <Link
                     to={item.to}
-                    onClick={() => handleAnchorClick(item.hash)}
+                    onClick={(e) => handleAnchorClick(e, item.hash)}
                     className={`inline-block leading-snug hover:text-blue-600 hover:translate-x-0.5 transition-all ${
                       item.highlight ? 'font-bold text-slate-900' : ''
                     }`}
