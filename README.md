@@ -1,38 +1,34 @@
-# Ownora Web — Landing Page & Admin Console
+# Ownora Web — Next.js App Router & TanStack Query
 
-Standalone React + TypeScript + Vite + Tailwind CSS portal for **Ownora**, ready to move into its own repository (`git init`).
+Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + TanStack Query portal for **Ownora**.
 
 ## Quick Start
 
 ```bash
-cp .env.example .env
+# Configure NEXT_PUBLIC_API_BASE_URL in .env
 npm install
 npm run dev
 ```
 
-Build for production:
+Build and typecheck for production:
 
 ```bash
+npm run typecheck
 npm run build
+npm run start
 ```
 
 ## Routes
 
-- `/` — Public Landing Page (`Home`, `Features`, `How It Works`, `Blog & Guides`, `Download`)
+- `/` — Public Landing Page (`Home`, `Features`, `How It Works`, `Subscriptions`, `Guides`, `Download`)
 - `/privacy-policy`, `/terms-condition`, `/license` — Public Legal Pages (with `/privacy` and `/terms` aliases)
 - `/mc-portal/auth` — Admin Sign-In (`POST /api/auth/admin/login`)
 - `/admin/dashboard` — Platform Analytics (`GET /api/admin/dashboard`)
+- `/admin/monitor` — Purchases, Assets & Warranties Monitor
 - `/admin/users` — Users, Details Drawer, Status Toggle & Assign Plan (`GET/PATCH /api/admin/users/*`)
+- `/admin/referrals` — Referrals & Reward Settings
+- `/admin/notifications` — Admin Inbox & Push Broadcasts
 - `/admin/plans` — Subscription Plans CRUD (`POST/GET/PATCH/DELETE /api/admin/subscription-plans`)
-- `/admin/subscriptions` — Billing & Trial Transactions (`GET /api/admin/subscriptions`)
+- `/admin/subscriptions` — Subscription & Trial Activity (`GET /api/admin/subscriptions`)
+- `/admin/catalog` — Categories, Brands & VAT Presets
 - `/admin/policy` — Policy, Terms & License Editor (`GET/PUT /api/admin/policy-license`)
-
-## Moving to a Separate Repo
-
-Copy or move the entire `ownora-web/` folder anywhere on your system, then run:
-
-```bash
-git init
-git add .
-git commit -m "Initial Ownora landing page and admin console"
-```

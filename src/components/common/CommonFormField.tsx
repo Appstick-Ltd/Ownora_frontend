@@ -1,0 +1,135 @@
+'use client';
+
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
+
+export const COMMON_FIELD_BASE =
+  'w-full rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-[#0162FD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0162FD]/15 disabled:opacity-60';
+
+export const COMMON_INPUT_CLASS = `${COMMON_FIELD_BASE} h-10 px-3.5`;
+export const COMMON_SELECT_CLASS = `${COMMON_FIELD_BASE} h-10 px-3 cursor-pointer`;
+export const COMMON_TEXTAREA_CLASS = `${COMMON_FIELD_BASE} px-3.5 py-2.5`;
+
+interface CommonFormFieldProps {
+  label: string;
+  required?: boolean;
+  hint?: string;
+  error?: string | null;
+  rightLabel?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+export function CommonFormField({
+  label,
+  required = false,
+  hint,
+  error,
+  rightLabel,
+  children,
+  className = '',
+}: CommonFormFieldProps) {
+  return (
+    <div className={className}>
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <label className="block text-xs font-semibold text-slate-700">
+          {label}
+          {required ? <span className="text-red-500 ml-0.5">*</span> : null}
+        </label>
+        {rightLabel ? (
+          <span className="text-[11px] font-medium text-slate-500">
+            {rightLabel}
+          </span>
+        ) : null}
+      </div>
+      {children}
+      {error ? (
+        <p className="mt-1 text-[11px] font-medium text-red-600">{error}</p>
+      ) : hint ? (
+        <p className="mt-1 text-[11px] text-slate-400">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+interface CommonInputProps extends InputHTMLAttributes<HTMLInputElement> {
+  leftIcon?: ReactNode;
+  rightElement?: ReactNode;
+}
+
+export function CommonInput({
+  leftIcon,
+  rightElement,
+  className = '',
+  ...props
+}: CommonInputProps) {
+  return (
+    <div className="relative">
+      {leftIcon ? (
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center">
+          {leftIcon}
+        </span>
+      ) : null}
+      <input
+        {...props}
+        className={`${COMMON_INPUT_CLASS} ${leftIcon ? 'pl-10' : ''} ${
+          rightElement ? 'pr-10' : ''
+        } ${className}`}
+      />
+      {rightElement ? (
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
+          {rightElement}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export function CommonSelect({
+  className = '',
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select {...props} className={`${COMMON_SELECT_CLASS} ${className}`}>
+      {children}
+    </select>
+  );
+}
+
+export function CommonTextarea({
+  className = '',
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea {...props} className={`${COMMON_TEXTAREA_CLASS} ${className}`} />
+  );
+}
+
+interface CommonCheckboxProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+  label: string;
+}
+
+export function CommonCheckbox({
+  label,
+  className = '',
+  ...props
+}: CommonCheckboxProps) {
+  return (
+    <label
+      className={`inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none ${className}`}
+    >
+      <input
+        type="checkbox"
+        {...props}
+        className="h-4 w-4 rounded border-slate-300 text-[#0162FD] accent-[#0162FD] cursor-pointer"
+      />
+      <span>{label}</span>
+    </label>
+  );
+}

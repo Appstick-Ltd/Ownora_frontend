@@ -1,19 +1,19 @@
+'use client';
+
 import { useState } from 'react';
-import { formatMoney } from '../lib/format';
 import type { DashboardChartPoint } from '../lib/types';
 
-interface ChartProps {
+interface ActivityChartProps {
   points: DashboardChartPoint[];
-  currency: string;
 }
 
-export function RevenueAreaChart({ points, currency }: ChartProps) {
+export function ActivityAreaChart({ points }: ActivityChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   if (points.length === 0) {
     return (
       <div className="h-56 flex items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
-        No revenue series available for this period.
+        No activity series available for this period.
       </div>
     );
   }
@@ -27,13 +27,13 @@ export function RevenueAreaChart({ points, currency }: ChartProps) {
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
-  const maxVal = Math.max(1, ...points.map((p) => p.revenue));
+  const maxVal = Math.max(1, ...points.map((p) => p.purchases));
   const coords = points.map((p, idx) => {
     const x =
       points.length === 1
         ? padLeft + plotW / 2
         : padLeft + (idx / (points.length - 1)) * plotW;
-    const y = padTop + plotH - (p.revenue / maxVal) * plotH;
+    const y = padTop + plotH - (p.purchases / maxVal) * plotH;
     return { x, y, point: p };
   });
 
@@ -55,7 +55,8 @@ export function RevenueAreaChart({ points, currency }: ChartProps) {
           <strong className="text-slate-950">{active.point.label}</strong>
         </span>
         <span className="font-extrabold text-blue-600 tabular-nums">
-          {formatMoney(active.point.revenue, currency)}
+          {active.point.purchases.toLocaleString()} purchases &bull;{' '}
+          {active.point.assets.toLocaleString()} assets
         </span>
       </div>
 
@@ -65,7 +66,7 @@ export function RevenueAreaChart({ points, currency }: ChartProps) {
         onMouseLeave={() => setHoverIdx(null)}
       >
         <defs>
-          <linearGradient id="ownoraRevFill" x1="0" x2="0" y1="0" y2="1">
+          <linearGradient id="ownoraActivityFill" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="#0162FD" stopOpacity="0.25" />
             <stop offset="100%" stopColor="#11B5E3" stopOpacity="0.0" />
           </linearGradient>
@@ -98,7 +99,7 @@ export function RevenueAreaChart({ points, currency }: ChartProps) {
           );
         })}
 
-        <path d={areaPath} fill="url(#ownoraRevFill)" />
+        <path d={areaPath} fill="url(#ownoraActivityFill)" />
         <path
           d={linePath}
           fill="none"

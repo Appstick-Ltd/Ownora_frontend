@@ -4,6 +4,7 @@ export const LANDING_SECTION_IDS = [
   'home',
   'features',
   'workflow',
+  'subscriptions',
   'blog-guides',
   'download',
 ] as const;

@@ -56,23 +56,29 @@ export class ApiError extends Error {
   }
 }
 
+const hasWindow = () => typeof window !== 'undefined';
+
 export const sessionStore = {
   getRememberMe(): boolean {
+    if (!hasWindow()) return false;
     return localStorage.getItem(STORAGE_KEYS.rememberMe) === 'true';
   },
   getAccessToken(): string | null {
+    if (!hasWindow()) return null;
     return (
       localStorage.getItem(STORAGE_KEYS.accessToken) ||
       sessionStorage.getItem(STORAGE_KEYS.accessToken)
     );
   },
   getRefreshToken(): string | null {
+    if (!hasWindow()) return null;
     return (
       localStorage.getItem(STORAGE_KEYS.refreshToken) ||
       sessionStorage.getItem(STORAGE_KEYS.refreshToken)
     );
   },
   getUser(): AuthUser | null {
+    if (!hasWindow()) return null;
     const raw =
       localStorage.getItem(STORAGE_KEYS.user) ||
       sessionStorage.getItem(STORAGE_KEYS.user);
@@ -89,6 +95,7 @@ export const sessionStore = {
     user: AuthUser;
     rememberMe: boolean;
   }) {
+    if (!hasWindow()) return;
     this.clear();
     const target = params.rememberMe ? localStorage : sessionStorage;
     localStorage.setItem(
@@ -102,6 +109,7 @@ export const sessionStore = {
     target.setItem(STORAGE_KEYS.user, JSON.stringify(params.user));
   },
   updateTokens(accessToken: string, refreshToken?: string | null) {
+    if (!hasWindow()) return;
     const useLocal =
       localStorage.getItem(STORAGE_KEYS.accessToken) !== null ||
       this.getRememberMe();
@@ -112,6 +120,7 @@ export const sessionStore = {
     }
   },
   updateUser(user: AuthUser) {
+    if (!hasWindow()) return;
     const useLocal =
       localStorage.getItem(STORAGE_KEYS.accessToken) !== null ||
       this.getRememberMe();
@@ -119,6 +128,7 @@ export const sessionStore = {
     target.setItem(STORAGE_KEYS.user, JSON.stringify(user));
   },
   clear() {
+    if (!hasWindow()) return;
     for (const key of Object.values(STORAGE_KEYS)) {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
@@ -271,6 +281,7 @@ function normalizeAuthUser(raw: Record<string, unknown>): AuthUser {
     id: asString(raw._id ?? raw.id),
     name: asString(raw.name, 'Admin'),
     email: asString(raw.email),
+    phone: asString(raw.phone ?? raw.phoneNumber) || undefined,
     role: asString(raw.role, 'user').toLowerCase(),
     avatar: asString(raw.avatar ?? raw.image) || null,
     isActive: asBool(raw.isActive, true),
@@ -342,6 +353,55 @@ export const adminApi = {
       body: payload,
     });
     return res.msg || 'Admin password updated successfully';
+  },
+
+  async updateProfile(payload: {
+    name?: string;
+    phone?: string;
+    currency?: string;
+    avatar?: string | null;
+  }): Promise<{ user: AuthUser; msg: string }> {
+    let res: BaseResponse<Record<string, unknown>>;
+    try {
+      res = await request<Record<string, unknown>>('/api/auth/me', {
+        method: 'PATCH',
+        body: payload,
+      });
+    } catch (err) {
+      if (err instanceof ApiError && err.statusCode === 404) {
+        res = await request<Record<string, unknown>>('/api/admin/profile', {
+          method: 'PATCH',
+          body: payload,
+        });
+      } else {
+        throw err;
+      }
+    }
+    const raw = asRecord(res.data?.user ?? res.data);
+    const prev = sessionStore.getUser();
+    const updated = raw
+      ? normalizeAuthUser({ ...(prev ?? {}), ...raw })
+      : {
+          ...(prev ?? {
+            id: '',
+            name: payload.name || 'Admin',
+            email: '',
+            role: 'admin',
+            isActive: true,
+            isEmailVerified: true,
+          }),
+          ...(payload.name !== undefined ? { name: payload.name } : {}),
+          ...(payload.phone !== undefined ? { phone: payload.phone } : {}),
+          ...(payload.currency !== undefined
+            ? { currency: payload.currency }
+            : {}),
+          ...(payload.avatar !== undefined ? { avatar: payload.avatar } : {}),
+        };
+    sessionStore.updateUser(updated);
+    return {
+      user: updated,
+      msg: res.msg || 'Profile updated successfully',
+    };
   },
 
   async listUsers(params: {
@@ -778,6 +838,29 @@ export const adminApi = {
         .map((x) => asRecord(x))
         .filter((r): r is Record<string, unknown> => r !== null)
         .map(parseSubscriptionPlan);
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchPublicSubscriptionPlans(): Promise<SubscriptionPlanItem[] | null> {
+    if (!sessionStore.getAccessToken()) return null;
+    try {
+      const res = await request<unknown>('/api/subscriptions/plans');
+      const map = asRecord(res.data);
+      const list = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(map?.plans)
+          ? (map.plans as unknown[])
+          : Array.isArray(map?.items)
+            ? (map.items as unknown[])
+            : [];
+      const parsed = list
+        .map((x) => asRecord(x))
+        .filter((r): r is Record<string, unknown> => r !== null)
+        .map(parseSubscriptionPlan)
+        .filter((p) => p.isActive);
+      return parsed.length > 0 ? parsed : null;
     } catch {
       return null;
     }
