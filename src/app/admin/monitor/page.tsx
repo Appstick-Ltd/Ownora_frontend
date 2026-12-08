@@ -1,5 +1,5 @@
-import { MonitorPage } from '../../../views/admin/MonitorPage';
+import { redirect } from 'next/navigation';
 
-export default function AdminMonitorRoute() {
-  return <MonitorPage />;
+export default function AdminMonitorRedirectPage() {
+  redirect('/admin/purchases');
 }

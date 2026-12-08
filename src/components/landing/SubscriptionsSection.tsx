@@ -1,15 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
-import { Check, ChevronLeft, ChevronRight, Smartphone } from 'lucide-react';
-import type { Swiper as SwiperInstance } from 'swiper';
-import { A11y, Autoplay, Navigation, Pagination } from 'swiper/modules';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import 'swiper/css';
-import 'swiper/css/pagination';
+import type { MouseEvent } from 'react';
+import { Check, Smartphone } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
 import type { SubscriptionPlanItem } from '../../lib/types';
-import { Reveal } from './MotionPrimitives';
+import {
+  GsapTiltCard,
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from './MotionPrimitives';
 
 function formatBillingLabel(plan: SubscriptionPlanItem): string {
   if (plan.price <= 0 || plan.billingCycle === 'free') return 'Free forever';
@@ -20,205 +20,129 @@ function formatBillingLabel(plan: SubscriptionPlanItem): string {
 
 interface SubscriptionsSectionProps {
   plans: SubscriptionPlanItem[];
+  onSectionJump: (e: MouseEvent<HTMLAnchorElement>, sectionId: string) => void;
 }
 
-export function SubscriptionsSection({ plans }: SubscriptionsSectionProps) {
-  const swiperRef = useRef<SwiperInstance | null>(null);
-  const enableLoop = plans.length > 1;
-
-  const syncAutoplay = useCallback(
-    (swiper: SwiperInstance | null) => {
-      if (!swiper || !swiper.autoplay) return;
-      const isSmallDevice =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(max-width: 1023px)').matches;
-      if (isSmallDevice && enableLoop) {
-        swiper.autoplay.start();
-      } else {
-        swiper.autoplay.stop();
-      }
-    },
-    [enableLoop],
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1023px)');
-    const handleChange = () => syncAutoplay(swiperRef.current);
-    handleChange();
-    mq.addEventListener('change', handleChange);
-    return () => mq.removeEventListener('change', handleChange);
-  }, [syncAutoplay]);
-
+export function SubscriptionsSection({
+  plans,
+  onSectionJump,
+}: SubscriptionsSectionProps) {
   return (
-    <section id="subscriptions" className="scroll-mt-20 py-10 sm:py-16 lg:py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0162FD]">
-              Plans
-            </p>
-            <h2 className="mt-1.5 text-[1.5rem] sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-[-0.025em] text-[#0F172A] leading-[1.16]">
-              Simple plans
-            </h2>
-            <p className="mt-1.5 text-sm sm:text-base text-[#64748B]">
-              View Ownora tiers available in the mobile app.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-end shrink-0">
-            <button
-              type="button"
-              onClick={() => swiperRef.current?.slidePrev()}
-              aria-label="Previous plan"
-              className="h-10 w-10 rounded-xl bg-[#F4F7FB] hover:bg-[#EFF5FF] text-[#0F172A] inline-flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => swiperRef.current?.slideNext()}
-              aria-label="Next plan"
-              className="h-10 w-10 rounded-xl bg-[#F4F7FB] hover:bg-[#EFF5FF] text-[#0F172A] inline-flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+    <section id="subscriptions" className="scroll-mt-20 py-16 sm:py-22">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="text-center max-w-2xl mx-auto">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-400">
+            Membership Plans
+          </p>
+          <h2 className="mt-2.5 text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white leading-[1.14]">
+            Transparent pricing for every vault
+          </h2>
+          <p className="mt-3 text-[15px] sm:text-base text-slate-300 leading-relaxed">
+            Start free with up to 15 purchases, or unlock unlimited receipts
+            and proactive warranty alerts in the mobile app.
+          </p>
         </Reveal>
 
-        <Reveal delay={0.06} className="mt-7 sm:mt-10">
-          <Swiper
-            modules={[Pagination, Navigation, A11y, Autoplay]}
-            onSwiper={(swiper) => {
-              swiperRef.current = swiper;
-              syncAutoplay(swiper);
-            }}
-            loop={enableLoop}
-            speed={550}
-            autoplay={{
-              delay: 3200,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            }}
-            spaceBetween={16}
-            slidesPerView={1}
-            grabCursor
-            pagination={{ clickable: true }}
-            breakpoints={{
-              640: {
-                slidesPerView: 2,
-                spaceBetween: 20,
-              },
-              1024: {
-                slidesPerView: 3,
-                spaceBetween: 24,
-              },
-            }}
-            className="pb-12 [&_.swiper-wrapper]:items-stretch [&_.swiper-slide]:!h-auto [&_.swiper-pagination]:bottom-0 [&_.swiper-pagination-bullet]:h-2 [&_.swiper-pagination-bullet]:w-2 [&_.swiper-pagination-bullet]:bg-slate-300 [&_.swiper-pagination-bullet]:opacity-100 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet-active]:w-6 [&_.swiper-pagination-bullet-active]:rounded-full [&_.swiper-pagination-bullet-active]:!bg-[#0162FD]"
-          >
-            {plans.map((plan) => {
-              const isHighlighted = plan.isPopular;
-              const cycleLabel = formatBillingLabel(plan);
+        <StaggerGroup className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+          {plans.map((plan) => {
+            const isHighlighted = plan.isPopular;
+            const cycleLabel = formatBillingLabel(plan);
 
-              return (
-                <SwiperSlide key={plan.id} className="flex">
-                  <div
-                    className={`w-full h-full rounded-2xl sm:rounded-3xl p-5 sm:p-7 flex flex-col justify-between ${
-                      isHighlighted
-                        ? 'bg-[#0162FD] text-white'
-                        : 'bg-[#F4F7FB] text-[#0F172A]'
+            return (
+              <StaggerItem key={plan.id}>
+                <GsapTiltCard
+                  maxTilt={6}
+                  className={`relative h-full p-6 sm:p-7 flex flex-col justify-between ${isHighlighted
+                    ? '!border-sky-400/60 shadow-[0_24px_56px_-18px_rgba(14,165,233,0.32)]'
+                    : ''
                     }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2.5">
-                        <h3 className="text-base sm:text-lg font-bold">
-                          {plan.name}
-                        </h3>
-                        {isHighlighted ? (
-                          <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0162FD] shrink-0">
-                            Popular
-                          </span>
-                        ) : plan.billingCycle === 'yearly' ? (
-                          <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0162FD] shrink-0">
-                            Annual Tier
-                          </span>
-                        ) : (
-                          <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#475569] shrink-0">
-                            Standard
-                          </span>
-                        )}
-                      </div>
+                >
+                  {isHighlighted ? (
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-0 inset-x-0 h-1.5 ownora-gradient-flow"
+                    />
+                  ) : null}
 
-                      <div className="mt-4 sm:mt-5 flex items-baseline gap-1.5">
-                        <span className="text-[1.85rem] sm:text-[2.25rem] font-extrabold tracking-tight tabular-nums">
-                          {plan.price <= 0
-                            ? 'Free'
-                            : formatMoney(plan.price, plan.currency)}
+                  <div>
+                    <div className="flex items-center justify-between gap-2.5">
+                      <h3 className="text-lg font-bold text-white">
+                        {plan.name}
+                      </h3>
+                      {isHighlighted ? (
+                        <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 text-[11px] font-bold text-sky-300 shrink-0">
+                          Most Popular
                         </span>
-                        <span
-                          className={`text-xs font-semibold ${
-                            isHighlighted ? 'text-blue-100' : 'text-[#64748B]'
-                          }`}
-                        >
-                          {cycleLabel}
+                      ) : plan.billingCycle === 'yearly' ? (
+                        <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-bold text-emerald-300 shrink-0">
+                          Save 30%
                         </span>
-                      </div>
-
-                      <p
-                        className={`mt-2.5 sm:mt-3 text-[13.5px] sm:text-sm leading-relaxed ${
-                          isHighlighted ? 'text-blue-100' : 'text-[#475569]'
-                        }`}
-                      >
-                        {plan.description ||
-                          (plan.maxAssets === null
-                            ? 'Unlimited personal purchases & warranties.'
-                            : `Up to ${plan.maxAssets} personal items.`)}
-                      </p>
-
-                      <ul className="mt-5 sm:mt-6 space-y-2 sm:space-y-2.5">
-                        {plan.features.map((feat) => (
-                          <li
-                            key={feat}
-                            className={`flex items-start gap-2.5 text-[13px] sm:text-sm ${
-                              isHighlighted ? 'text-white/95' : 'text-[#334155]'
-                            }`}
-                          >
-                            <Check
-                              className={`h-4 w-4 shrink-0 mt-0.5 ${
-                                isHighlighted
-                                  ? 'text-[#A7F3D0]'
-                                  : 'text-[#059669]'
-                              }`}
-                            />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      ) : (
+                        <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-300 shrink-0">
+                          Starter
+                        </span>
+                      )}
                     </div>
 
-                    <div
-                      className={`mt-6 sm:mt-8 rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold ${
-                        isHighlighted
-                          ? 'bg-white/15 text-white'
-                          : 'bg-white text-[#475569]'
-                      }`}
-                    >
-                      <Smartphone
-                        className={`h-3.5 w-3.5 shrink-0 ${
-                          isHighlighted ? 'text-blue-100' : 'text-[#0162FD]'
-                        }`}
-                      />
-                      <span>
-                        {plan.maxAssets === null
-                          ? 'Unlimited items • In app'
-                          : `Up to ${plan.maxAssets} items • In app`}
+                    <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
+                      <span className="text-[2rem] sm:text-[2.4rem] font-extrabold tracking-tight text-white tabular-nums">
+                        {plan.price <= 0
+                          ? 'Free'
+                          : formatMoney(plan.price, plan.currency)}
+                      </span>
+                      <span className="text-xs sm:text-sm font-medium text-slate-400">
+                        {cycleLabel}
                       </span>
                     </div>
+
+                    {plan.trialDays > 0 ? (
+                      <p className="mt-1 text-xs font-semibold text-emerald-400">
+                        Includes {plan.trialDays}-day free trial
+                      </p>
+                    ) : null}
+
+                    <p className="mt-2.5 text-sm text-slate-300 leading-relaxed">
+                      {plan.description ||
+                        (plan.maxAssets === null
+                          ? 'Unlimited personal purchases & warranties.'
+                          : `Up to ${plan.maxAssets} personal items.`)}
+                    </p>
+
+                    <div className="my-5 h-px bg-white/10" />
+
+                    <ul className="space-y-2.5">
+                      {plan.features.map((feat) => (
+                        <li
+                          key={feat}
+                          className="flex items-start gap-2.5 text-sm text-slate-200"
+                        >
+                          <Check className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </SwiperSlide>
-              );
-            })}
-          </Swiper>
-        </Reveal>
+
+                  <a
+                    href="#download"
+                    onClick={(e) => onSectionJump(e, 'download')}
+                    className={`mt-7 min-h-[46px] px-4 py-2.5 text-xs sm:text-sm ${isHighlighted
+                      ? 'ownora-btn-primary'
+                      : 'ownora-btn-secondary'
+                      }`}
+                  >
+                    <Smartphone className="h-4 w-4 shrink-0" />
+                    <span>
+                      {plan.maxAssets === null
+                        ? 'Unlock in Mobile App'
+                        : `Start Free (${plan.maxAssets} Items)`}
+                    </span>
+                  </a>
+                </GsapTiltCard>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGroup>
       </div>
     </section>
   );

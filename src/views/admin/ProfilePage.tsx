@@ -10,11 +10,11 @@ import {
 import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import {
+  CalendarDays,
   Camera,
   CheckCircle2,
   KeyRound,
   Mail,
-  Phone,
   Save,
   Trash2,
   Upload,
@@ -23,73 +23,56 @@ import {
 import {
   CommonFormField,
   CommonInput,
-  CommonSelect,
 } from '../../components/common';
 import { useToast } from '../../components/Toast';
-import { ApiError } from '../../lib/api';
+import { ApiError, adminApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { formatDate } from '../../lib/format';
 
-function compressImageToDataUrl(file: File, maxSize = 320): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read selected image.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(String(reader.result));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-export function ProfilePage() {
+export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
   const { user, updateProfile } = useAuth();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [name, setName] = useState(user?.name || '');
-  const [phone, setPhone] = useState(user?.phone || '');
-  const [currency, setCurrency] = useState(user?.currency || 'USD');
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar || '');
+  const [removing, setRemoving] = useState(false);
+  const [errors, setErrors] = useState<{
+    name?: string;
+    dob?: string;
+    photo?: string;
+  }>({});
+  const [dob, setDob] = useState(user?.dateOfBirth || '');
 
   useEffect(() => {
     if (!user) return;
     setName(user.name || '');
-    setPhone(user.phone || '');
-    setCurrency(user.currency || 'USD');
     setAvatarUrl(user.avatar || '');
+    setDob(user.dateOfBirth || '');
   }, [user]);
 
   const profileMutation = useMutation({
     mutationFn: (payload: {
       name?: string;
-      phone?: string;
-      currency?: string;
       avatar?: string | null;
+      dateOfBirth?: string | null;
     }) => updateProfile(payload),
     onSuccess: (msg) => {
       toast.success(msg);
     },
     onError: (err) => {
-      toast.error(
-        err instanceof ApiError ? err.message : 'Failed to update profile.',
-      );
+      const fields = err instanceof ApiError ? err.fieldErrors : {};
+      const mapped = {
+        name: fields.name,
+        dob: fields.dateOfBirth ?? fields.dob,
+        photo: fields.image ?? fields.avatar,
+      };
+      setErrors(mapped);
+      if (!Object.values(mapped).some(Boolean)) {
+        toast.error(
+          err instanceof ApiError ? err.message : 'Failed to update profile.',
+        );
+      }
     },
   });
 
@@ -104,43 +87,69 @@ export function ProfilePage() {
     e.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please choose a valid PNG, JPG, or WEBP image.');
+    setErrors((p) => ({ ...p, photo: undefined }));
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setErrors((p) => ({
+        ...p,
+        photo: 'Please choose a valid PNG, JPG, or WEBP image.',
+      }));
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size must be under 5 MB.');
+    if (file.size > 1024 * 1024) {
+      setErrors((p) => ({ ...p, photo: 'Image must be 1 MB or smaller.' }));
       return;
     }
 
     try {
-      const compressed = await compressImageToDataUrl(file);
-      setAvatarUrl(compressed);
-      toast.info('Photo ready — click Save Changes to update your profile.');
+      const url = await adminApi.uploadImage(file);
+      setAvatarUrl(url);
+      toast.info('Photo uploaded — click Save Changes to update your profile.');
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : 'Could not process image.',
-      );
+      setErrors((p) => ({
+        ...p,
+        photo: err instanceof Error ? err.message : 'Could not process image.',
+      }));
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    const url = avatarUrl.trim();
+    if (!url) return;
+    setRemoving(true);
+    try {
+      await adminApi.deleteUploadedFile(url);
+      // Null the avatar in the database immediately.
+      await updateProfile({ avatar: null });
+      setAvatarUrl('');
+      toast.success('Photo removed.');
+    } catch (err) {
+      setErrors((p) => ({
+        ...p,
+        photo: err instanceof ApiError ? err.message : 'Failed to remove photo.',
+      }));
+    } finally {
+      setRemoving(false);
     }
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmedName = name.trim();
-    if (trimmedName.length < 2) {
-      toast.error('Full name must be at least 2 characters.');
-      return;
-    }
+    // Sent to the API as-is; its validation errors show under the fields.
+    setErrors({});
     profileMutation.mutate({
       name: trimmedName,
-      phone: phone.trim() || undefined,
-      currency: currency.trim().toUpperCase() || 'USD',
-      avatar: avatarUrl.trim() || null,
+      ...(dob ? { dateOfBirth: dob } : {}),
+      ...(avatarUrl.trim()
+        ? { avatar: avatarUrl.trim() }
+        : user.avatar
+          ? { avatar: null }
+          : {}),
     });
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -149,25 +158,27 @@ export function ProfilePage() {
         className="hidden"
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Profile Settings
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Update your personal details, phone number, profile photo, and
-            preferred currency.
-          </p>
-        </div>
+      {!embedded ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+              Profile Settings
+            </h1>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Update your full name and profile photo. Your email is verified and
+              cannot be changed.
+            </p>
+          </div>
 
-        <Link
-          href="/admin/change-password"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors self-start sm:self-auto"
-        >
-          <KeyRound className="h-3.5 w-3.5" />
-          <span>Change Password</span>
-        </Link>
-      </div>
+          <Link
+            href="/admin/change-password"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors self-start sm:self-auto"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            <span>Change Password</span>
+          </Link>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Profile Summary Card */}
@@ -205,22 +216,21 @@ export function ProfilePage() {
                 <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <span className="truncate">{user.email}</span>
               </p>
-              {phone.trim() ? (
-                <p className="text-xs text-slate-500 truncate flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                  <span className="truncate">{phone.trim()}</span>
-                </p>
-              ) : null}
             </div>
 
-            {user.isEmailVerified ? (
-              <div className="mt-4">
+            <div className="mt-4">
+              {user.isEmailVerified ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                   <CheckCircle2 className="h-3 w-3" />
-                  <span>Verified Account</span>
+                  <span>Email Verified</span>
                 </span>
-              </div>
-            ) : null}
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                  <Mail className="h-3 w-3" />
+                  <span>Email Not Verified</span>
+                </span>
+              )}
+            </div>
 
             <div className="mt-5 pt-4 border-t border-slate-100 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
@@ -228,10 +238,6 @@ export function ProfilePage() {
                 <span className="font-semibold text-emerald-600">
                   {user.isActive ? 'Active' : 'Suspended'}
                 </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500">Display Currency</span>
-                <span className="font-bold text-slate-800">{currency}</span>
               </div>
               {user.createdAt ? (
                 <div className="flex items-center justify-between">
@@ -248,6 +254,7 @@ export function ProfilePage() {
         {/* Right Edit Form */}
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="lg:col-span-8 ownora-card p-6 sm:p-8 space-y-5"
         >
           <div className="pb-4 border-b border-slate-100">
@@ -261,7 +268,11 @@ export function ProfilePage() {
           </div>
 
           {/* Profile Photo Picker */}
-          <div className="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div
+            className={`rounded-2xl bg-slate-50/80 border p-4 flex flex-wrap items-center justify-between gap-4 ${
+              errors.photo ? 'border-red-500' : 'border-slate-200/80'
+            }`}
+          >
             <div className="flex items-center gap-3.5">
               {previewAvatar ? (
                 <img
@@ -279,7 +290,7 @@ export function ProfilePage() {
                   Profile Photo
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Upload JPG, PNG, or WEBP (max 5 MB) or paste an image URL.
+                  Upload JPG, PNG, or WEBP (max 1 MB).
                 </p>
               </div>
             </div>
@@ -296,97 +307,81 @@ export function ProfilePage() {
               {previewAvatar ? (
                 <button
                   type="button"
-                  onClick={() => setAvatarUrl('')}
+                  disabled={removing}
+                  onClick={() => void handleRemoveImage()}
                   className="inline-flex items-center gap-1 rounded-xl bg-white border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Remove</span>
+                  <span>{removing ? 'Removing...' : 'Remove'}</span>
                 </button>
               ) : null}
             </div>
           </div>
+          {errors.photo ? (
+            <p className="-mt-3 text-[11px] font-medium text-red-600">
+              {errors.photo}
+            </p>
+          ) : null}
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <CommonFormField label="Full Name" required>
+          <div className="space-y-4">
+            <CommonFormField label="Full Name" required error={errors.name}>
               <CommonInput
                 type="text"
-                required
-                minLength={2}
+                invalid={Boolean(errors.name)}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setErrors((p) => ({ ...p, name: undefined }));
+                }}
                 placeholder="Super Admin"
                 leftIcon={<UserIcon className="h-4 w-4" />}
               />
             </CommonFormField>
 
-            <CommonFormField
-              label="Email Address"
-              hint="Primary login email is managed securely"
-            >
+            <CommonFormField label="Date of Birth" hint="Optional" error={errors.dob}>
+              <CommonInput
+                type="date"
+                invalid={Boolean(errors.dob)}
+                value={dob}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => {
+                  setDob(e.target.value);
+                  setErrors((p) => ({ ...p, dob: undefined }));
+                }}
+                leftIcon={<CalendarDays className="h-4 w-4" />}
+              />
+            </CommonFormField>
+
+            <CommonFormField label="Email Address" hint="Email cannot be changed">
               <CommonInput
                 type="email"
                 value={user.email}
                 disabled
                 leftIcon={<Mail className="h-4 w-4" />}
+                rightElement={
+                  user.isEmailVerified ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Verified
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-amber-600">
+                      Not verified
+                    </span>
+                  )
+                }
               />
             </CommonFormField>
           </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <CommonFormField label="Phone Number">
-              <CommonInput
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+880 1711-000000"
-                leftIcon={<Phone className="h-4 w-4" />}
-              />
-            </CommonFormField>
-
-            <CommonFormField label="Default Currency">
-              <CommonSelect
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                <option value="USD">USD — US Dollar ($)</option>
-                <option value="EUR">EUR — Euro (€)</option>
-                <option value="GBP">GBP — British Pound (£)</option>
-                <option value="BDT">BDT — Bangladeshi Taka (৳)</option>
-              </CommonSelect>
-            </CommonFormField>
-          </div>
-
-          <CommonFormField
-            label="Profile Image URL (Optional)"
-            hint="Or paste a direct HTTPS image link instead of uploading from device"
-          >
-            <CommonInput
-              type="text"
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              placeholder="https://example.com/avatar.png"
-              rightElement={
-                avatarUrl ? (
-                  <button
-                    type="button"
-                    onClick={() => setAvatarUrl('')}
-                    className="text-[11px] font-semibold text-slate-400 hover:text-red-600 cursor-pointer"
-                  >
-                    Clear
-                  </button>
-                ) : null
-              }
-            />
-          </CommonFormField>
 
           <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => {
+                setErrors({});
                 setName(user.name || '');
-                setPhone(user.phone || '');
-                setCurrency(user.currency || 'USD');
                 setAvatarUrl(user.avatar || '');
+                setDob(user.dateOfBirth || '');
               }}
               className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >

@@ -10,6 +10,7 @@ import {
   CommonModal,
   CommonSelect,
   CommonTable,
+  TableToolbar,
   type CommonTableColumn,
 } from '../../components/common';
 import {
@@ -42,6 +43,7 @@ export function SubscriptionsPage() {
 
   // Assign / Create subscription modal state
   const [assignOpen, setAssignOpen] = useState(false);
+  const [assignErrors, setAssignErrors] = useState<{ user?: string; plan?: string }>({});
   const [selectedUserId, setSelectedUserId] = useState('');
   const [selectedPlanSlug, setSelectedPlanSlug] = useState('');
   const [assignStatus, setAssignStatus] =
@@ -108,11 +110,16 @@ export function SubscriptionsPage() {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
     },
     onError: (err) => {
-      toast.error(
-        err instanceof ApiError
-          ? err.message
-          : 'Failed to create user subscription.',
-      );
+      const f = err instanceof ApiError ? err.fieldErrors : {};
+      const mapped = { user: f.userId, plan: f.planId ?? f.plan };
+      setAssignErrors(mapped);
+      if (!mapped.user && !mapped.plan) {
+        toast.error(
+          err instanceof ApiError
+            ? err.message
+            : 'Failed to create user subscription.',
+        );
+      }
     },
   });
 
@@ -149,15 +156,14 @@ export function SubscriptionsPage() {
     setIsTrial(false);
     setAutoRenew(false);
     setNote('Assigned via Admin Console');
+    setAssignErrors({});
     setAssignOpen(true);
   };
 
   const handleAssignSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedUserId || !selectedPlanSlug.trim()) {
-      toast.error('Please select both a user and a subscription plan.');
-      return;
-    }
+    // Sent to the API as-is; its validation errors show under the fields.
+    setAssignErrors({});
     const parsedDays = durationDays.trim()
       ? Number(durationDays.trim())
       : undefined;
@@ -237,7 +243,7 @@ export function SubscriptionsPage() {
           {txn.note ? (
             <p className="text-slate-500 truncate">{txn.note}</p>
           ) : null}
-          {!txn.paymentMethod && !txn.transactionId && !txn.note ? '—' : null}
+          {!txn.paymentMethod && !txn.transactionId && !txn.note ? '-' : null}
         </div>
       ),
     },
@@ -255,41 +261,18 @@ export function SubscriptionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Subscription &amp; Trial Activity
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Audit user plan activations, free trials, renewals, cancellations &amp; admin grants ({total}{' '}
-            records).
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={openAssignModal}
-            className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            Create Subscription
-          </button>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+          Subscription &amp; Trial Activity
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Audit user plan activations, free trials, renewals, cancellations &amp; admin grants ({total}{' '}
+          records).
+        </p>
       </div>
 
-      {/* Filters */}
-      <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="sm:col-span-2">
+      <TableToolbar
+        search={
           <CommonInput
             type="text"
             value={searchInput}
@@ -297,45 +280,69 @@ export function SubscriptionsPage() {
             placeholder="Search user, plan or transaction ID..."
             leftIcon={<Search className="h-4 w-4" />}
           />
+        }
+      >
+        <div className="w-full sm:w-40">
+          <CommonSelect
+            value={eventFilter}
+            onChange={(e) => {
+              setPage(1);
+              setEventFilter(e.target.value);
+            }}
+          >
+            <option value="">All Events</option>
+            <option value="trial_started">trial_started</option>
+            <option value="subscribed">subscribed</option>
+            <option value="renewed">renewed</option>
+            <option value="cancelled">cancelled</option>
+            <option value="admin_assigned">admin_assigned</option>
+          </CommonSelect>
         </div>
 
-        <CommonSelect
-          value={eventFilter}
-          onChange={(e) => {
-            setPage(1);
-            setEventFilter(e.target.value);
-          }}
-        >
-          <option value="">All Events</option>
-          <option value="trial_started">trial_started</option>
-          <option value="subscribed">subscribed</option>
-          <option value="renewed">renewed</option>
-          <option value="cancelled">cancelled</option>
-          <option value="admin_assigned">admin_assigned</option>
-        </CommonSelect>
+        <div className="w-full sm:w-40">
+          <CommonInput
+            type="text"
+            value={planSlugFilter}
+            onChange={(e) => {
+              setPage(1);
+              setPlanSlugFilter(e.target.value);
+            }}
+            placeholder="Filter planSlug..."
+          />
+        </div>
 
-        <CommonInput
-          type="text"
-          value={planSlugFilter}
-          onChange={(e) => {
-            setPage(1);
-            setPlanSlugFilter(e.target.value);
-          }}
-          placeholder="Filter planSlug..."
-        />
+        <div className="w-full sm:w-36">
+          <CommonSelect
+            value={trialFilter}
+            onChange={(e) => {
+              setPage(1);
+              setTrialFilter(e.target.value);
+            }}
+          >
+            <option value="">All Types</option>
+            <option value="true">Trials Only</option>
+            <option value="false">Paid Only</option>
+          </CommonSelect>
+        </div>
 
-        <CommonSelect
-          value={trialFilter}
-          onChange={(e) => {
-            setPage(1);
-            setTrialFilter(e.target.value);
-          }}
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
-          <option value="">All Types</option>
-          <option value="true">Trials Only</option>
-          <option value="false">Paid Only</option>
-        </CommonSelect>
-      </div>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+        <button
+          type="button"
+          onClick={openAssignModal}
+          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          Create Subscription
+        </button>
+      </TableToolbar>
 
       {/* Common Table with Pagination */}
       <CommonTable
@@ -367,12 +374,15 @@ export function SubscriptionsPage() {
         subtitle="Assign a subscription or trial directly to a user account"
         maxWidth="max-w-lg"
       >
-        <form onSubmit={handleAssignSubmit} className="space-y-4">
-          <CommonFormField label="Select User" required>
+        <form onSubmit={handleAssignSubmit} noValidate className="space-y-4">
+          <CommonFormField label="Select User" required error={assignErrors.user}>
             <CommonSelect
               value={selectedUserId}
-              onChange={(e) => setSelectedUserId(e.target.value)}
-              required
+              invalid={Boolean(assignErrors.user)}
+              onChange={(e) => {
+                setSelectedUserId(e.target.value);
+                setAssignErrors((p) => ({ ...p, user: undefined }));
+              }}
             >
               {users.length === 0 ? (
                 <option value="">Loading users...</option>
@@ -386,11 +396,14 @@ export function SubscriptionsPage() {
             </CommonSelect>
           </CommonFormField>
 
-          <CommonFormField label="Select Plan" required>
+          <CommonFormField label="Select Plan" required error={assignErrors.plan}>
             <CommonSelect
               value={selectedPlanSlug}
-              onChange={(e) => setSelectedPlanSlug(e.target.value)}
-              required
+              invalid={Boolean(assignErrors.plan)}
+              onChange={(e) => {
+                setSelectedPlanSlug(e.target.value);
+                setAssignErrors((p) => ({ ...p, plan: undefined }));
+              }}
             >
               {plans.length === 0 ? (
                 <option value="">Loading plans...</option>

@@ -3,9 +3,12 @@ export const PUBLIC_NAV_OFFSET = 72;
 export const LANDING_SECTION_IDS = [
   'home',
   'features',
+  'channels',
   'workflow',
+  'calculator',
+  'security',
   'subscriptions',
-  'blog-guides',
+  'faq',
   'download',
 ] as const;
 

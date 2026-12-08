@@ -3,27 +3,30 @@
 import type { MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Mail, MapPin, MessageCircle, Shield } from 'lucide-react';
 import { scrollToLandingSection } from '../lib/scroll';
 import { BrandLogo } from './BrandLogo';
 
-const PRODUCT_LINKS = [
-  { label: 'App Modules', to: '/#features', hash: 'features' },
+const PLATFORM_LINKS = [
+  { label: 'Home', to: '/#home', hash: 'home' },
+  { label: 'Core Features', to: '/#features', hash: 'features' },
+  { label: 'Capture Channels', to: '/#channels', hash: 'channels' },
   { label: 'How It Works', to: '/#workflow', hash: 'workflow' },
-  { label: 'Subscriptions', to: '/#subscriptions', hash: 'subscriptions' },
-  { label: 'Download App', to: '/#download', hash: 'download' },
+  { label: 'Resale Estimator', to: '/#calculator', hash: 'calculator' },
+  { label: 'Security & Privacy', to: '/#security', hash: 'security' },
+  { label: 'FAQ', to: '/#faq', hash: 'faq' },
 ];
 
-const RESOURCE_LINKS = [
-  { label: 'Ownership Guides', to: '/#blog-guides', hash: 'blog-guides' },
-  { label: 'Resale Calculator', to: '/#blog-guides', hash: 'blog-guides' },
+const LEGAL_LINKS = [
+  { label: 'Pricing & Plans', to: '/#subscriptions', hash: 'subscriptions', badge: 'PRO' },
   { label: 'Privacy Policy', to: '/privacy-policy' },
   { label: 'Terms of Service', to: '/terms-condition' },
   { label: 'Software License', to: '/license' },
+  { label: 'Admin Portal', to: '/mc-portal/auth' },
 ];
 
-export function PublicFooter() {
+export function PublicFooter({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname();
-  const isLanding = pathname === '/';
 
   const handleAnchorClick = (
     e: MouseEvent<HTMLAnchorElement>,
@@ -35,33 +38,139 @@ export function PublicFooter() {
     scrollToLandingSection(hash, true);
   };
 
+  if (!dark) {
+    return (
+      <footer className="relative z-20 bg-white/85 backdrop-blur-sm border-t border-slate-200/80 text-slate-600 pt-12 sm:pt-14 pb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] gap-8 sm:gap-10 lg:gap-14 pb-10">
+            <div className="col-span-2 lg:col-span-1 flex flex-col gap-3">
+              <BrandLogo to="/" subtitle="Personal Purchase Vault" />
+              <p className="max-w-[320px] text-sm text-slate-600 leading-relaxed">
+                Save receipts, monitor asset resale value, and catch return
+                cutoffs and warranty deadlines early.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3.5">
+                Product
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                {PLATFORM_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.to}
+                      onClick={(e) => handleAnchorClick(e, item.hash)}
+                      className="hover:text-blue-600 transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3.5">
+                Legal
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                {LEGAL_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.to}
+                      onClick={(e) => handleAnchorClick(e, item.hash)}
+                      className="hover:text-blue-600 transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
+            <p>© 2026 Ownora. All rights reserved.</p>
+            <div className="flex items-center gap-3">
+              <Link href="/privacy-policy" className="hover:text-blue-600">
+                Privacy Policy
+              </Link>
+              <span aria-hidden="true">•</span>
+              <Link href="/terms-condition" className="hover:text-blue-600">
+                Terms of Service
+              </Link>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span>Powered by</span>
+              <a
+                href="https://appstick.com.bd/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-blue-600 hover:text-blue-700"
+              >
+                Appstick
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
   return (
-    <footer
-      className={`relative z-20 bg-[#EFF5FF] text-[#475569] pt-10 sm:pt-14 lg:pt-16 ${
-        isLanding ? 'pb-24 md:pb-10' : 'pb-10'
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] gap-7 sm:gap-10 lg:gap-14 pb-8 sm:pb-12">
-          <div className="col-span-2 lg:col-span-1 flex flex-col gap-3">
-            <BrandLogo to="/" subtitle="Personal Purchase Vault" />
-            <p className="max-w-[320px] text-[13px] text-[#475569] leading-relaxed">
-              Save receipts, track resale value, and catch warranty deadlines
-              early.
+    <footer className="relative z-20 bg-gradient-to-b from-[#040710]/30 via-[#03050B]/55 to-[#020409]/70 backdrop-blur-md text-slate-400 pt-14 sm:pt-18 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-sky-400/25 to-transparent mb-12" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.9fr_0.95fr_1.35fr] gap-8 lg:gap-10 pb-12">
+          {/* Col 1: Brand + Quick Support Pills */}
+          <div className="space-y-4">
+            <BrandLogo to="/" subtitle="Personal Purchase Vault" dark />
+            <p className="text-sm font-semibold text-white">
+              Meet Your{' '}
+              <span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
+                Smart Purchase Vault.
+              </span>
             </p>
+            <p className="text-xs sm:text-[13px] text-slate-400 leading-relaxed max-w-[300px]">
+              Turn order invoices, store receipts, and warranty dates into
+              organized ownership intelligence.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href="https://wa.me/8801404049797"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-emerald-400/40 transition-all"
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href="mailto:support@ownora.app"
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
+              >
+                <Mail className="h-3.5 w-3.5 text-sky-400" />
+                <span>Email Us</span>
+              </a>
+            </div>
           </div>
 
+          {/* Col 2: PLATFORM */}
           <div>
-            <h4 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0F172A] mb-3.5">
-              Product
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white mb-4">
+              Platform
             </h4>
-            <ul className="space-y-2.5 text-xs sm:text-[13px]">
-              {PRODUCT_LINKS.map((item) => (
+            <ul className="space-y-2.5 text-[13.5px]">
+              {PLATFORM_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.to}
                     onClick={(e) => handleAnchorClick(e, item.hash)}
-                    className="hover:text-[#0162FD] transition-colors"
+                    className="hover:text-sky-400 transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -70,52 +179,123 @@ export function PublicFooter() {
             </ul>
           </div>
 
+          {/* Col 3: COMPANY & ACCESS */}
           <div>
-            <h4 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0F172A] mb-3.5">
-              Resources &amp; Legal
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white mb-4">
+              Company &amp; Legal
             </h4>
-            <ul className="space-y-2.5 text-xs sm:text-[13px]">
-              {RESOURCE_LINKS.map((item) => (
+            <ul className="space-y-2.5 text-[13.5px]">
+              {LEGAL_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.to}
                     onClick={(e) => handleAnchorClick(e, item.hash)}
-                    className="hover:text-[#0162FD] transition-colors"
+                    className="inline-flex items-center gap-2 hover:text-sky-400 transition-colors"
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {item.badge ? (
+                      <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-extrabold text-sky-300">
+                        {item.badge}
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               ))}
             </ul>
+          </div>
+
+          {/* Col 4: SUPPORT & CONTACT */}
+          <div>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white mb-4">
+              Support &amp; Contact
+            </h4>
+            <div className="space-y-3">
+              <a
+                href="mailto:support@ownora.app"
+                className="flex items-center gap-3 group"
+              >
+                <span className="h-9 w-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Customer Support
+                  </p>
+                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
+                    support@ownora.app
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href="mailto:privacy@ownora.app"
+                className="flex items-center gap-3 group"
+              >
+                <span className="h-9 w-9 rounded-xl bg-blue-500/15 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0">
+                  <Shield className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Privacy &amp; Data Desk
+                  </p>
+                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
+                    privacy@ownora.app
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href="https://wa.me/8801404049797"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 group"
+              >
+                <span className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0">
+                  <MessageCircle className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    WhatsApp Direct
+                  </p>
+                  <p className="text-xs font-semibold text-slate-200 group-hover:text-emerald-400 transition-colors truncate">
+                    +880 1404-049797
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href="https://appstick.com.bd/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 group"
+              >
+                <span className="h-9 w-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center shrink-0">
+                  <MapPin className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Headquarters
+                  </p>
+                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
+                    Appstick · Khulna, Bangladesh
+                  </p>
+                </div>
+              </a>
+            </div>
           </div>
         </div>
 
-        <div className="bg-white -mx-4 px-4 sm:mx-0 sm:px-6 rounded-2xl py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-xs text-[#64748B] text-center sm:text-left">
+        <div className="h-px w-full bg-white/10 mb-6" />
+
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
           <p>© 2026 Ownora. All rights reserved.</p>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/privacy-policy"
-              className="hover:text-[#0162FD] transition-colors"
-            >
-              Privacy Policy
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link
-              href="/terms-condition"
-              className="hover:text-[#0162FD] transition-colors"
-            >
-              Terms of Service
-            </Link>
-          </div>
-
           <div className="flex items-center gap-1.5">
-            <span>Powered by</span>
+            <span>Engineered &amp; Powered by</span>
             <a
               href="https://appstick.com.bd/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-[#0162FD] hover:text-[#004ED0] transition-colors"
+              className="font-bold text-sky-400 hover:text-sky-300 transition-colors"
             >
               Appstick
             </a>

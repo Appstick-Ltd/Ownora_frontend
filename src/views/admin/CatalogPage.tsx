@@ -11,14 +11,23 @@ import {
   Search,
   Tag,
   Trash2,
+  Image as ImageIcon,
 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   CommonCheckbox,
   CommonFormField,
   CommonInput,
   CommonModal,
+  ImageUpload,
   CommonTable,
   CommonTextarea,
+  TableToolbar,
   type CommonTableColumn,
 } from '../../components/common';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -27,13 +36,36 @@ import { ApiError, adminApi } from '../../lib/api';
 import { queryKeys } from '../../lib/queries';
 import type { CatalogItem } from '../../lib/types';
 
-type CatalogKind = 'categories' | 'brands' | 'taxes';
+export type CatalogKind = 'categories' | 'brands' | 'taxes';
 
-export function CatalogPage() {
+const CATALOG_META: Record<
+  CatalogKind,
+  { title: string; subtitle: string; singular: string; icon: typeof Layers }
+> = {
+  categories: {
+    title: 'Categories',
+    subtitle: 'Manage global purchase and asset categories synced to all app users.',
+    singular: 'Category',
+    icon: Layers,
+  },
+  brands: {
+    title: 'Brands',
+    subtitle: 'Manage global product brands available during receipt and asset entry.',
+    singular: 'Brand',
+    icon: Tag,
+  },
+  taxes: {
+    title: 'Taxes & VAT Presets',
+    subtitle: 'Configure regional VAT and sales tax presets for purchase entries.',
+    singular: 'Tax / VAT',
+    icon: Percent,
+  },
+};
+
+export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const [kind, setKind] = useState<CatalogKind>('categories');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -47,6 +79,17 @@ export function CatalogPage() {
   const [isDefault, setIsDefault] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<CatalogItem | null>(null);
+  const [previewImage, setPreviewImage] = useState<{ src: string; name: string } | null>(null);
+  const [formErrors, setFormErrors] = useState<{
+    name?: string;
+    rate?: string;
+    image?: string;
+    description?: string;
+  }>({});
+
+  const meta = CATALOG_META[kind];
+  const singular = meta.singular;
+  const Icon = meta.icon;
 
   const catalogQuery = useQuery({
     queryKey: queryKeys.catalog(kind, { page, limit, search }),
@@ -58,10 +101,10 @@ export function CatalogPage() {
       toast.error(
         catalogQuery.error instanceof ApiError
           ? catalogQuery.error.message
-          : 'Failed to load catalog presets.',
+          : `Failed to load ${kind}.`,
       );
     }
-  }, [catalogQuery.error, toast]);
+  }, [catalogQuery.error, kind, toast]);
 
   const saveMutation = useMutation({
     mutationFn: (payload: Record<string, unknown>) =>
@@ -74,7 +117,18 @@ export function CatalogPage() {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'catalog'] });
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : 'Failed to save item.');
+      const fields = err instanceof ApiError ? err.fieldErrors : {};
+      const mapped = {
+        name: fields.name,
+        rate: fields.rate,
+        image: fields.image,
+        description: fields.description,
+      };
+      setFormErrors(mapped);
+      // Only fall back to a toast when the API gave no field-level error.
+      if (!Object.values(mapped).some(Boolean)) {
+        toast.error(err instanceof ApiError ? err.message : 'Failed to save item.');
+      }
     },
   });
 
@@ -100,6 +154,7 @@ export function CatalogPage() {
 
   const openCreateModal = () => {
     setEditingItem(null);
+    setFormErrors({});
     setName('');
     setDescription('');
     setImage('');
@@ -111,6 +166,7 @@ export function CatalogPage() {
 
   const openEditModal = (item: CatalogItem) => {
     setEditingItem(item);
+    setFormErrors({});
     setName(item.name);
     setDescription(item.description || '');
     setImage(item.image || '');
@@ -122,10 +178,9 @@ export function CatalogPage() {
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim().length < 2) {
-      toast.error('Name must be at least 2 characters.');
-      return;
-    }
+    // No client-side blocking: the payload goes straight to the API and any
+    // validation errors it returns are shown under the matching field.
+    setFormErrors({});
 
     const payload: Record<string, unknown> = {
       name: name.trim(),
@@ -134,29 +189,45 @@ export function CatalogPage() {
     };
 
     if (kind === 'taxes') {
-      const numRate = Number(rate);
-      if (Number.isNaN(numRate) || numRate < 0 || numRate > 100) {
-        toast.error('Tax rate must be between 0 and 100.');
-        return;
-      }
-      payload.rate = numRate;
+      payload.rate = rate.trim() === '' ? undefined : Number(rate);
       payload.isDefault = isDefault;
     } else if (image.trim()) {
       payload.image = image.trim();
+    } else if (editingItem?.image) {
+      // Image was removed while editing.
+      payload.image = null;
     }
 
     saveMutation.mutate(payload);
   };
-
-  const singular =
-    kind === 'categories' ? 'Category' : kind === 'brands' ? 'Brand' : 'Tax / VAT';
 
   const columns: CommonTableColumn<CatalogItem>[] = [
     {
       key: 'name',
       header: 'Name',
       render: (item) => (
-        <div className="flex items-center gap-2 font-semibold text-slate-900">
+        <div className="flex items-center gap-3 font-semibold text-slate-900">
+          {item.image ? (
+            <button
+              type="button"
+              onClick={() => setPreviewImage({ src: item.image!, name: item.name })}
+              aria-label={`View ${item.name} image`}
+              className="shrink-0 cursor-zoom-in"
+            >
+              <img
+                src={item.image}
+                alt={item.name}
+                className="h-20 w-20 rounded-xl object-cover border border-slate-200 hover:border-blue-400 transition-colors"
+              />
+            </button>
+          ) : kind !== 'taxes' ? (
+            <span
+              aria-hidden="true"
+              className="h-20 w-20 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center shrink-0"
+            >
+              <ImageIcon className="h-7 w-7" />
+            </span>
+          ) : null}
           <span>{item.name}</span>
           {item.isDefault ? <StatusBadge label="Default" tone="purple" /> : null}
         </div>
@@ -180,7 +251,7 @@ export function CatalogPage() {
       header: 'Description',
       render: (item) => (
         <span className="text-xs text-slate-500 block max-w-xs truncate">
-          {item.description || '—'}
+          {item.description || '-'}
         </span>
       ),
     },
@@ -213,6 +284,7 @@ export function CatalogPage() {
           <button
             type="button"
             onClick={() => openEditModal(item)}
+            aria-label={`Edit ${item.name}`}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
           >
             <Pencil className="h-4 w-4" />
@@ -220,6 +292,7 @@ export function CatalogPage() {
           <button
             type="button"
             onClick={() => setDeleteTarget(item)}
+            aria-label={`Delete ${item.name}`}
             className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
           >
             <Trash2 className="h-4 w-4" />
@@ -231,76 +304,50 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
+          <Icon className="h-5 w-5" />
+        </div>
         <div>
           <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Global Catalog Presets
+            {meta.title}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Manage platform default categories, brands, and VAT rates synced to app users.
-          </p>
+          <p className="text-sm text-slate-500 mt-0.5">{meta.subtitle}</p>
         </div>
+      </div>
+
+      <TableToolbar
+        search={
+          <CommonInput
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder={`Search ${kind}...`}
+            leftIcon={<Search className="h-4 w-4" />}
+          />
+        }
+      >
+        <button
+          type="button"
+          onClick={() => void catalogQuery.refetch()}
+          aria-label={`Refresh ${kind}`}
+          className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+        </button>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Add {singular}
         </button>
-      </div>
-
-      {/* Tabs & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-2xl bg-white border border-slate-200 p-1 shadow-xs">
-          {[
-            { key: 'categories', label: 'Categories', icon: Layers },
-            { key: 'brands', label: 'Brands', icon: Tag },
-            { key: 'taxes', label: 'Taxes / VAT', icon: Percent },
-          ].map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => {
-                setKind(t.key as CatalogKind);
-                setSearch('');
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                kind === t.key
-                  ? 'bg-[#0162FD] text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              <t.icon className="h-3.5 w-3.5" />
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-1 sm:flex-initial">
-          <div className="w-full sm:w-64">
-            <CommonInput
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder={`Search ${kind}...`}
-              leftIcon={<Search className="h-4 w-4" />}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => void catalogQuery.refetch()}
-            className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+      </TableToolbar>
 
       {/* Common Table with Pagination */}
       <CommonTable
@@ -330,45 +377,67 @@ export function CatalogPage() {
         title={editingItem ? `Edit ${singular}` : `Add Global ${singular}`}
         maxWidth="max-w-md"
       >
-        <form onSubmit={handleSave} className="space-y-4">
-          <CommonFormField label="Name" required>
+        <form onSubmit={handleSave} noValidate className="space-y-4">
+          {kind !== 'taxes' ? (
+            <CommonFormField label="Image (Optional)">
+              <ImageUpload
+                value={image}
+                error={formErrors.image}
+                onChange={(url) => {
+                  setImage(url);
+                  setFormErrors((p) => ({ ...p, image: undefined }));
+                }}
+                onDeleted={async () => {
+                  if (editingItem && image === editingItem.image) {
+                    await adminApi.updateAdminCatalogItem(kind, editingItem.id, {
+                      image: null,
+                    });
+                    setEditingItem({ ...editingItem, image: undefined });
+                    await queryClient.invalidateQueries({ queryKey: ['admin', 'catalog'] });
+                  }
+                }}
+              />
+            </CommonFormField>
+          ) : null}
+
+          <CommonFormField label="Name" required error={formErrors.name}>
             <CommonInput
               type="text"
-              required
-              minLength={2}
+              invalid={Boolean(formErrors.name)}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setFormErrors((p) => ({ ...p, name: undefined }));
+              }}
             />
           </CommonFormField>
 
           {kind === 'taxes' ? (
-            <CommonFormField label="Rate (%)" required>
+            <CommonFormField label="Rate (%)" required error={formErrors.rate}>
               <CommonInput
                 type="number"
-                required
+                invalid={Boolean(formErrors.rate)}
                 min={0}
                 max={100}
                 step="0.01"
                 value={rate}
-                onChange={(e) => setRate(e.target.value)}
+                onChange={(e) => {
+                  setRate(e.target.value);
+                  setFormErrors((p) => ({ ...p, rate: undefined }));
+                }}
               />
             </CommonFormField>
-          ) : (
-            <CommonFormField label="Image URL (Optional)">
-              <CommonInput
-                type="text"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                placeholder="https://..."
-              />
-            </CommonFormField>
-          )}
+          ) : null}
 
-          <CommonFormField label="Description">
+          <CommonFormField label="Description" error={formErrors.description}>
             <CommonTextarea
               rows={2}
+              invalid={Boolean(formErrors.description)}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setFormErrors((p) => ({ ...p, description: undefined }));
+              }}
             />
           </CommonFormField>
 
@@ -405,6 +474,27 @@ export function CatalogPage() {
           </div>
         </form>
       </CommonModal>
+
+      {/* Image preview */}
+      <Dialog
+        open={Boolean(previewImage)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewImage(null);
+        }}
+      >
+        <DialogContent className="max-w-2xl p-3" hideCloseButton={false}>
+          <DialogTitle className="sr-only">{previewImage?.name ?? 'Image preview'}</DialogTitle>
+          <DialogDescription className="sr-only">Full size preview</DialogDescription>
+          {previewImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={previewImage.src}
+              alt={previewImage.name}
+              className="max-h-[80vh] w-full rounded-xl object-contain"
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirm */}
       <CommonModal

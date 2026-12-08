@@ -1,19 +1,20 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import gsap from 'gsap';
 import {
   Activity,
   Bell,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   CreditCard,
   LayoutDashboard,
   Layers,
   Menu,
+  Settings,
   Users,
   X,
   type LucideIcon,
@@ -44,10 +45,24 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     to: '/admin/dashboard',
   },
   {
-    id: 'monitor',
-    label: 'Platform Monitor',
+    id: 'records',
+    label: 'Records & Monitor',
     icon: Activity,
-    to: '/admin/monitor',
+    children: [
+      { to: '/admin/purchases', label: 'All Purchases' },
+      { to: '/admin/assets', label: 'All Assets' },
+      { to: '/admin/warranties', label: 'Warranties' },
+    ],
+  },
+  {
+    id: 'catalog',
+    label: 'Catalog Presets',
+    icon: Layers,
+    children: [
+      { to: '/admin/categories', label: 'Categories' },
+      { to: '/admin/brands', label: 'Brands' },
+      { to: '/admin/taxes', label: 'Taxes / VAT' },
+    ],
   },
   {
     id: 'users-growth',
@@ -69,13 +84,10 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     ],
   },
   {
-    id: 'catalog-content',
-    label: 'Catalog & Content',
-    icon: Layers,
-    children: [
-      { to: '/admin/catalog', label: 'Global Catalog' },
-      { to: '/admin/policy', label: 'Policy & License' },
-    ],
+    id: 'settings',
+    label: 'Settings',
+    icon: Settings,
+    to: '/admin/settings',
   },
 ];
 
@@ -83,11 +95,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // The sidebar is always expanded (no collapse control).
+  const sidebarCollapsed = false;
+  const topBarRef = useRef<HTMLDivElement | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    records: true,
+    catalog: true,
     'users-growth': true,
     subscriptions: false,
-    'catalog-content': false,
   });
 
   useEffect(() => {
@@ -101,6 +116,24 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    const bar = topBarRef.current;
+    if (!bar) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(bar, {
+        backgroundPosition: '100% 50%',
+        duration: 5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+    }, bar);
+
+    return () => ctx.revert();
+  }, []);
+
   const { data: unreadCount = 0 } = useQuery({
     queryKey: queryKeys.unreadCount,
     queryFn: () => adminApi.getAdminNotificationUnreadCount(),
@@ -108,11 +141,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   });
 
   const toggleGroup = (groupId: string) => {
-    if (sidebarCollapsed) {
-      setSidebarCollapsed(false);
-      setExpandedGroups((prev) => ({ ...prev, [groupId]: true }));
-      return;
-    }
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
@@ -152,20 +180,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             >
               <X className="h-5 w-5" />
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSidebarCollapsed((prev) => !prev)}
-              className="hidden lg:inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors shrink-0 cursor-pointer"
-              aria-label={isCompact ? 'Expand sidebar' : 'Collapse sidebar'}
-            >
-              {isCompact ? (
-                <ChevronRight className="h-4 w-4" />
-              ) : (
-                <ChevronLeft className="h-4 w-4" />
-              )}
-            </button>
-          )}
+          ) : null}
         </div>
 
         {/* Navigation List with Tree-Line Submenus */}
@@ -188,13 +203,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     isCompact ? 'justify-center px-2' : ''
                   } ${
                     isActive
-                      ? 'bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-200/70 shadow-2xs'
-                      : 'text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-950'
+                      ? 'ownora-blue-gradient text-white font-semibold shadow-sm shadow-blue-600/20'
+                      : 'text-slate-600 font-medium hover:bg-blue-50/70 hover:text-slate-950'
                   }`}
                 >
                   <Icon
                     className={`h-[18px] w-[18px] shrink-0 ${
-                      isActive ? 'text-blue-600' : 'text-slate-400'
+                      isActive ? 'text-white' : 'text-slate-400'
                     }`}
                   />
                   {!isCompact ? (
@@ -266,8 +281,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                           onClick={() => setMobileOpen(false)}
                           className={`relative flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] transition-all ${
                             isChildActive
-                              ? 'bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-200/70 shadow-2xs'
-                              : 'text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-950'
+                              ? 'ownora-blue-gradient text-white font-semibold shadow-sm shadow-blue-600/20'
+                              : 'text-slate-600 font-medium hover:bg-blue-50/70 hover:text-slate-950'
                           }`}
                         >
                           <span
@@ -290,21 +305,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-
-        {/* Clean Sidebar Footer */}
-        {!isCompact ? (
-          <div className="px-5 py-3.5 border-t border-slate-100 shrink-0">
-            <p className="text-[11px] text-slate-400">
-              Copyright © 2026 Ownora.
-            </p>
-          </div>
-        ) : null}
       </div>
     );
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/90 flex">
+    <div className="min-h-screen bg-gradient-to-br from-[#F3F7FF] via-[#F7FAFC] to-[#EFFCF8] flex flex-col">
+      {/* Full-width animated top color bar */}
+      <div ref={topBarRef} aria-hidden="true" className="h-[3px] w-full ownora-gradient-flow shrink-0" />
+      <div className="flex flex-1 min-w-0">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block shrink-0 sticky top-0 h-screen">
         {renderSidebar(false)}
@@ -323,7 +332,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-[68px] bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-[68px] bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-[26px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -336,10 +345,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden md:inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+            <Link
+              href="/"
+              title="Open landing page"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+            >
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live System</span>
-            </div>
+              <span>Live</span>
+            </Link>
 
             <Link
               href="/admin/notifications"
@@ -360,9 +373,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-7 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-[26px] w-full">
           {children}
         </main>
+      </div>
       </div>
     </div>
   );

@@ -19,22 +19,198 @@
 }
 
 .ownora-gradient {
-  background: linear-gradient(120deg, #0057ff 0%, #06b6d4 52%, #10b981 100%);
+  background: linear-gradient(125deg, #0162fd 0%, #0ea5e9 50%, #10b981 100%);
+}
+
+.ownora-gradient-flow {
+  background: linear-gradient(125deg, #0162fd, #0ea5e9, #10b981, #2563eb, #06b6d4);
+  background-size: 240% 240%;
+  background-position: 0% 50%;
 }
 
 .ownora-blue-gradient {
-  background: linear-gradient(110deg, #0057ff 0%, #2563eb 55%, #06b6d4 100%);
+  background: linear-gradient(115deg, #0162fd 0%, #2563eb 55%, #0ea5e9 100%);
 }
 
 .ownora-card {
   background-color: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.85);
+  border: 1px solid rgba(226, 232, 240, 0.9);
   border-radius: 1rem;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 6px 18px -8px rgba(15, 23, 42, 0.05);
+    0 8px 24px -14px rgba(15, 23, 42, 0.07);
+}
+
+/* ExpenseX-inspired obsidian glass card with Ownora cyan-blue hover glow */
+.ownora-glass-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(13, 21, 38, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(14px);
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.ownora-glass-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.26), transparent);
+}
+
+.ownora-glass-card:hover {
+  background: rgba(19, 31, 56, 0.86);
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow:
+    0 20px 44px -16px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(14, 165, 233, 0.16);
+}
+
+.ownora-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0162fd 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    0 6px 24px rgba(1, 98, 253, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+}
+
+.ownora-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 32px rgba(14, 165, 233, 0.52),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42);
+}
+
+.ownora-btn-primary:active {
+  transform: scale(0.97);
+}
+
+.ownora-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.ownora-btn-secondary:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.ownora-btn-secondary:active {
+  transform: scale(0.97);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes ownora-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ownora-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ownora-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ownora-dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes ownora-drawer-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ownora-drawer-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.ownora-dialog-overlay[data-state='open'] {
+  animation: ownora-overlay-in 180ms ease-out forwards;
+}
+
+.ownora-dialog-overlay[data-state='closed'] {
+  animation: ownora-overlay-out 150ms ease-in forwards;
+}
+
+.ownora-dialog-content[data-state='open'] {
+  animation: ownora-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ownora-dialog-content[data-state='closed'] {
+  animation: ownora-dialog-out 150ms ease-in forwards;
+}
+
+.ownora-drawer-content[data-state='open'] {
+  animation: ownora-drawer-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ownora-drawer-content[data-state='closed'] {
+  animation: ownora-drawer-out 180ms ease-in forwards;
 }

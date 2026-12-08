@@ -24,6 +24,7 @@ interface AuthContextValue {
     phone?: string;
     currency?: string;
     avatar?: string | null;
+    dateOfBirth?: string | null;
   }) => Promise<string>;
 }
 
@@ -107,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       phone?: string;
       currency?: string;
       avatar?: string | null;
+      dateOfBirth?: string | null;
     }) => {
       const { user: updated, msg } = await adminApi.updateProfile(payload);
       setUser(updated);

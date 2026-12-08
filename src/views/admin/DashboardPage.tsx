@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import gsap from 'gsap';
 import {
-  Activity,
   ArrowUpRight,
   BarChart3,
   BellRing,
@@ -47,6 +47,8 @@ const CHART_RANGES: { value: DashboardChartRange; label: string }[] = [
 export function DashboardPage() {
   const [range, setRange] = useState<DashboardChartRange>('6m');
   const [activityTab, setActivityTab] = useState<'users' | 'billing'>('users');
+  const dashRef = useRef<HTMLDivElement | null>(null);
+  const animatedOnceRef = useRef(false);
 
   const {
     data: stats,
@@ -81,6 +83,30 @@ export function DashboardPage() {
     const totalAssets = pts.reduce((acc, p) => acc + p.assets, 0);
     return { totalSignups, totalPurchases, totalAssets };
   }, [charts]);
+
+  useEffect(() => {
+    if (!stats || animatedOnceRef.current) return;
+    const el = dashRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animatedOnceRef.current = true;
+      return;
+    }
+
+    animatedOnceRef.current = true;
+    const ctx = gsap.context(() => {
+      gsap.from('.gsap-dash-item', {
+        y: 18,
+        autoAlpha: 0,
+        duration: 0.58,
+        stagger: 0.055,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,visibility',
+      });
+    }, el);
+
+    return () => ctx.revert();
+  }, [stats]);
 
   if (loading && !stats) {
     return (
@@ -121,11 +147,11 @@ export function DashboardPage() {
   const s = stats!;
 
   return (
-    <div className="space-y-6">
+    <div ref={dashRef} className="space-y-6">
       {/* Top Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200 px-5 py-4 shadow-2xs">
+      <div className="gsap-dash-item flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200/90 px-5 py-4 shadow-2xs transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-xl ownora-gradient-flow text-white shadow-sm shadow-blue-600/20 flex items-center justify-center shrink-0">
             <Calendar className="h-5 w-5" />
           </div>
           <div>
@@ -148,7 +174,7 @@ export function DashboardPage() {
                 onClick={() => setRange(item.value)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   range === item.value
-                    ? 'bg-white text-slate-950 shadow-xs'
+                    ? 'ownora-blue-gradient text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-950'
                 }`}
               >
@@ -173,46 +199,54 @@ export function DashboardPage() {
 
       {/* Primary KPIs */}
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4.5">
-        <StatCard
-          title="Total Users"
-          value={s.usersTotal.toLocaleString()}
-          hint={`${s.usersActive} active • ${s.usersVerified} verified`}
-          icon={Users}
-          accent="blue"
-          badge={
-            s.usersNewThisMonth > 0 ? `+${s.usersNewThisMonth}/mo` : undefined
-          }
-        />
-        <StatCard
-          title="Purchases Logged"
-          value={s.purchasesTotal.toLocaleString()}
-          hint={
-            s.purchasesSpendTotal > 0
-              ? `${formatMoney(s.purchasesSpendTotal, s.currency)} volume`
-              : 'All user purchases'
-          }
-          icon={ShoppingBag}
-          accent="cyan"
-        />
-        <StatCard
-          title="Assets Valuation"
-          value={formatMoney(s.assetsTotalValue, s.currency)}
-          hint={`${s.assetsTotal.toLocaleString()} tracked assets`}
-          icon={Wallet}
-          accent="emerald"
-        />
-        <StatCard
-          title="Active Subscriptions"
-          value={(s.subscriptionsActive + s.subscriptionsTrialing).toLocaleString()}
-          hint={`${s.subscriptionsActive} active • ${s.subscriptionsTrialing} trial`}
-          icon={Crown}
-          accent="purple"
-        />
+        <div className="gsap-dash-item">
+          <StatCard
+            title="Total Users"
+            value={s.usersTotal.toLocaleString()}
+            hint={`${s.usersActive} active • ${s.usersVerified} verified`}
+            icon={Users}
+            accent="blue"
+            badge={
+              s.usersNewThisMonth > 0 ? `+${s.usersNewThisMonth}/mo` : undefined
+            }
+          />
+        </div>
+        <div className="gsap-dash-item">
+          <StatCard
+            title="Purchases Logged"
+            value={s.purchasesTotal.toLocaleString()}
+            hint={
+              s.purchasesSpendTotal > 0
+                ? `${formatMoney(s.purchasesSpendTotal, s.currency)} volume`
+                : 'All user purchases'
+            }
+            icon={ShoppingBag}
+            accent="cyan"
+          />
+        </div>
+        <div className="gsap-dash-item">
+          <StatCard
+            title="Assets Valuation"
+            value={formatMoney(s.assetsTotalValue, s.currency)}
+            hint={`${s.assetsTotal.toLocaleString()} tracked assets`}
+            icon={Wallet}
+            accent="emerald"
+          />
+        </div>
+        <div className="gsap-dash-item">
+          <StatCard
+            title="Active Subscriptions"
+            value={(s.subscriptionsActive + s.subscriptionsTrialing).toLocaleString()}
+            hint={`${s.subscriptionsActive} active • ${s.subscriptionsTrialing} trial`}
+            icon={Crown}
+            accent="purple"
+          />
+        </div>
       </div>
 
       {/* Primary Analytics Split Row (Area Trend + Warranty Donut) */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-6 shadow-2xs flex flex-col justify-between space-y-5">
+        <div className="gsap-dash-item lg:col-span-8 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs flex flex-col justify-between space-y-5 transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
@@ -252,7 +286,7 @@ export function DashboardPage() {
           <ActivityAreaChart points={charts?.points ?? []} />
         </div>
 
-        <div className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-6 shadow-2xs flex flex-col justify-between space-y-5">
+        <div className="gsap-dash-item lg:col-span-4 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs flex flex-col justify-between space-y-5 transition-all duration-300 hover:border-emerald-200 hover:shadow-md hover:shadow-emerald-900/5">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 flex items-center justify-center shrink-0">
@@ -268,7 +302,7 @@ export function DashboardPage() {
               </div>
             </div>
             <Link
-              href="/admin/monitor"
+              href="/admin/warranties"
               className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-0.5"
             >
               <span>Inspect</span>
@@ -286,7 +320,7 @@ export function DashboardPage() {
 
       {/* Activity & Growth Charts Row */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-6 shadow-2xs space-y-4">
+        <div className="gsap-dash-item lg:col-span-6 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs space-y-4 transition-all duration-300 hover:border-cyan-200 hover:shadow-md hover:shadow-cyan-900/5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-cyan-50 text-cyan-600 ring-1 ring-cyan-100 flex items-center justify-center shrink-0">
@@ -315,7 +349,7 @@ export function DashboardPage() {
           />
         </div>
 
-        <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-6 shadow-2xs space-y-4">
+        <div className="gsap-dash-item lg:col-span-6 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs space-y-4 transition-all duration-300 hover:border-indigo-200 hover:shadow-md hover:shadow-indigo-900/5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 flex items-center justify-center shrink-0">
@@ -346,7 +380,7 @@ export function DashboardPage() {
 
       {/* Bottom Operational Row: Subscription Summary & Quick Actions + Live Activity */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-2xs flex flex-col justify-between space-y-5">
+        <div className="gsap-dash-item lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs flex flex-col justify-between space-y-5 transition-all duration-300 hover:border-purple-200 hover:shadow-md hover:shadow-purple-900/5">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
               <Sparkles className="h-5 w-5" />
@@ -392,9 +426,14 @@ export function DashboardPage() {
                 icon: Users,
               },
               {
-                to: '/admin/monitor',
-                label: 'Platform Monitor',
-                icon: Activity,
+                to: '/admin/purchases',
+                label: 'All Purchases',
+                icon: ShoppingBag,
+              },
+              {
+                to: '/admin/assets',
+                label: 'All Assets',
+                icon: Wallet,
               },
               {
                 to: '/admin/notifications',
@@ -432,7 +471,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-2xs flex flex-col justify-between">
+        <div className="gsap-dash-item lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs flex flex-col justify-between transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/5">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div className="inline-flex rounded-xl bg-slate-100 p-1">
@@ -441,7 +480,7 @@ export function DashboardPage() {
                   onClick={() => setActivityTab('users')}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     activityTab === 'users'
-                      ? 'bg-white text-slate-950 shadow-2xs'
+                      ? 'ownora-blue-gradient text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
@@ -452,7 +491,7 @@ export function DashboardPage() {
                   onClick={() => setActivityTab('billing')}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     activityTab === 'billing'
-                      ? 'bg-white text-slate-950 shadow-2xs'
+                      ? 'ownora-blue-gradient text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
@@ -482,7 +521,7 @@ export function DashboardPage() {
                       className="py-3 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="h-9 w-9 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="h-9 w-9 rounded-full ownora-blue-gradient text-white shadow-xs font-bold text-xs flex items-center justify-center shrink-0">
                           {(u.name || u.email || 'U').charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">

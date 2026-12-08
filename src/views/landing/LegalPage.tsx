@@ -63,7 +63,7 @@ export function LegalPage({ section }: LegalPageProps) {
       <main className="relative z-10 flex-1">
         {/* Hero Section */}
         <section className="pt-14 pb-12 sm:pt-20 sm:pb-14 text-center">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-2 text-xs text-slate-500 mb-5">
               <Link href="/" className="hover:text-blue-600 transition-colors">
                 Home
@@ -100,31 +100,28 @@ export function LegalPage({ section }: LegalPageProps) {
             <div className="flex flex-wrap items-center justify-center gap-2.5 mb-7">
               <Link
                 href="/privacy-policy"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  section === 'privacy'
-                    ? 'ownora-blue-gradient text-white shadow-md shadow-blue-600/20'
-                    : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600'
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${section === 'privacy'
+                  ? 'ownora-blue-gradient text-white shadow-md shadow-blue-600/20'
+                  : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600'
+                  }`}
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/terms-condition"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  section === 'terms'
-                    ? 'ownora-blue-gradient text-white shadow-md shadow-blue-600/20'
-                    : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600'
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${section === 'terms'
+                  ? 'ownora-blue-gradient text-white shadow-md shadow-blue-600/20'
+                  : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600'
+                  }`}
               >
                 Terms of Service
               </Link>
               <Link
                 href="/license"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  section === 'license'
-                    ? 'ownora-blue-gradient text-white shadow-md shadow-blue-600/20'
-                    : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600'
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${section === 'license'
+                  ? 'ownora-blue-gradient text-white shadow-md shadow-blue-600/20'
+                  : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600'
+                  }`}
               >
                 Software License
               </Link>
@@ -144,7 +141,7 @@ export function LegalPage({ section }: LegalPageProps) {
 
         {/* Verification & Safeguards Stage Card */}
         <section className="pb-16">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="rounded-[28px] bg-white border border-slate-200 p-7 sm:p-11 shadow-[0_15px_40px_-10px_rgba(15,23,42,0.06)]">
               <div className="pb-6 mb-7 border-b border-slate-100">
                 <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200/70 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 mb-2">
@@ -179,7 +176,7 @@ export function LegalPage({ section }: LegalPageProps) {
 
         {/* Deep-Dive Feature Cards */}
         <section className="py-16 bg-slate-50 border-y border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <p className="text-[11px] font-extrabold uppercase tracking-[1.5px] text-blue-600 mb-2">
                 {content.cardsEyebrow}
@@ -215,7 +212,7 @@ export function LegalPage({ section }: LegalPageProps) {
 
         {/* Ethical Standards / Code of Conduct Box */}
         <section className="py-16 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="rounded-[28px] bg-white border border-slate-200 p-7 sm:p-11 shadow-[0_15px_40px_-10px_rgba(15,23,42,0.05)]">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-blue-600 mb-3">
                 <Info className="h-3.5 w-3.5" />
@@ -272,11 +269,10 @@ export function LegalPage({ section }: LegalPageProps) {
                 return (
                   <div
                     key={faq.q}
-                    className={`rounded-2xl bg-white border transition-all overflow-hidden ${
-                      isOpen
-                        ? 'border-blue-500 shadow-md shadow-blue-600/8'
-                        : 'border-slate-200'
-                    }`}
+                    className={`rounded-2xl bg-white border transition-all overflow-hidden ${isOpen
+                      ? 'border-blue-500 shadow-md shadow-blue-600/8'
+                      : 'border-slate-200'
+                      }`}
                   >
                     <button
                       type="button"
@@ -285,9 +281,8 @@ export function LegalPage({ section }: LegalPageProps) {
                     >
                       <span>{faq.q}</span>
                       <ChevronDown
-                        className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'
-                        }`}
+                        className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'
+                          }`}
                       />
                     </button>
 
@@ -305,7 +300,7 @@ export function LegalPage({ section }: LegalPageProps) {
 
         {/* Related Policies & Resources */}
         <section className="py-14 bg-slate-50 border-t border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h3 className="text-lg font-extrabold text-slate-950 mb-5">
               Related Policies &amp; Platform Guides
             </h3>
@@ -334,7 +329,7 @@ export function LegalPage({ section }: LegalPageProps) {
 
         {/* CTA Banner Section */}
         <section className="py-14 sm:py-18 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="rounded-[28px] ownora-blue-gradient px-6 py-12 sm:px-12 text-center text-white shadow-2xl shadow-blue-600/25">
               <div className="h-13 w-13 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-4">
                 <ShieldCheck className="h-6.5 w-6.5 text-white" />
@@ -485,9 +480,9 @@ function buildLegalContent(
           desc: 'Review Ownora software licensing classification and intellectual property rights.',
         },
         {
-          title: 'Blog & Ownership Guides',
-          to: '/#blog-guides',
-          desc: 'Explore practical playbooks and try our interactive resale & warranty estimator.',
+          title: 'Resale & Warranty Estimator',
+          to: '/#calculator',
+          desc: 'Estimate retained asset resale value and remaining warranty coverage.',
         },
       ],
     };
@@ -717,9 +712,9 @@ function buildLegalContent(
         desc: 'Read rules governing account security, authorized vault usage, and plan guidelines.',
       },
       {
-        title: 'Blog & Ownership Guides',
-        to: '/#blog-guides',
-        desc: 'Explore practical playbooks and try our interactive resale & warranty estimator.',
+        title: 'Resale & Warranty Estimator',
+        to: '/#calculator',
+        desc: 'Estimate retained asset resale value and remaining warranty coverage.',
       },
     ],
   };

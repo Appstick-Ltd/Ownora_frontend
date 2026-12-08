@@ -1,5 +1,5 @@
-import { CatalogPage } from '../../../views/admin/CatalogPage';
+import { redirect } from 'next/navigation';
 
-export default function AdminCatalogRoute() {
-  return <CatalogPage />;
+export default function AdminCatalogRedirectPage() {
+  redirect('/admin/categories');
 }

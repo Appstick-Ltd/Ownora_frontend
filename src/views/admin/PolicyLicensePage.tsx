@@ -9,7 +9,7 @@ import { DEFAULT_POLICY_LICENSE } from '../../lib/format';
 import { queryKeys } from '../../lib/queries';
 import type { PolicyLicenseData, PolicySection } from '../../lib/types';
 
-export function PolicyLicensePage() {
+export function PolicyLicensePage({ embedded = false }: { embedded?: boolean }) {
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -56,11 +56,28 @@ export function PolicyLicensePage() {
       toast.success(res.msg);
     },
     onError: (err) => {
-      toast.error(
-        err instanceof ApiError
-          ? err.message
-          : 'Failed to update policy & license.',
-      );
+      const f = err instanceof ApiError ? err.fieldErrors : {};
+      const mapped: Record<string, string> = {};
+      const set = (key: string, ...apiKeys: string[]) => {
+        const hit = apiKeys.map((k) => f[k]).find(Boolean);
+        if (hit) mapped[key] = hit;
+      };
+      set('version', 'version');
+      set('licenseType', 'license.licenseType', 'licenseType');
+      set('privacyTitle', 'privacyPolicy.title');
+      set('privacySummary', 'privacyPolicy.summary');
+      set('termsTitle', 'termsOfService.title');
+      set('termsSummary', 'termsOfService.summary');
+      set('licenseTitle', 'license.title');
+      set('copyright', 'license.copyright', 'copyright');
+      setErrors(mapped);
+      if (Object.keys(mapped).length === 0) {
+        toast.error(
+          err instanceof ApiError
+            ? err.message
+            : 'Failed to update policy & license.',
+        );
+      }
     },
   });
 
@@ -83,12 +100,24 @@ export function PolicyLicensePage() {
     }));
   };
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const clearErr = (key: string) =>
+    setErrors((p) => {
+      if (!p[key]) return p;
+      const { [key]: _removed, ...rest } = p;
+      return rest;
+    });
+  const border = (key: string) =>
+    errors[key] ? 'border-red-500 bg-red-50/40' : 'border-slate-200';
+  const fieldErr = (key: string) =>
+    errors[key] ? (
+      <p className="mt-1 text-[11px] font-medium text-red-600">{errors[key]}</p>
+    ) : null;
+
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
-    if (!data.version.trim()) {
-      toast.error('Version is required (e.g. 1.1.0).');
-      return;
-    }
+    // Sent to the API as-is; its validation errors show under the fields.
+    setErrors({});
 
     saveMutation.mutate({
       version: data.version.trim(),
@@ -100,31 +129,34 @@ export function PolicyLicensePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Policy, Terms &amp; License
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Changes published here immediately reflect inside the Ownora mobile app.
-          </p>
-        </div>
+      {!embedded ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+              Policy, Terms &amp; License
+            </h1>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Changes published here immediately reflect inside the Ownora mobile app.
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={loadPolicy}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Reload
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={loadPolicy}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer self-start sm:self-auto"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Reload
+          </button>
+        </div>
+      ) : null}
 
       <div className="grid xl:grid-cols-12 gap-6 items-start">
         {/* Form Editor */}
         <form
           onSubmit={handleSave}
+          noValidate
           className="xl:col-span-7 space-y-5 rounded-2xl bg-white border border-slate-200/80 p-6 shadow-xs"
         >
           <div className="grid sm:grid-cols-2 gap-4">
@@ -134,14 +166,15 @@ export function PolicyLicensePage() {
               </label>
               <input
                 type="text"
-                required
                 value={data.version}
-                onChange={(e) =>
-                  setData((prev) => ({ ...prev, version: e.target.value }))
-                }
+                onChange={(e) => {
+                  clearErr('version');
+                  setData((prev) => ({ ...prev, version: e.target.value }));
+                }}
                 placeholder="1.1.0"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-600 focus:outline-none"
+                className={`w-full rounded-xl border px-3 py-2 text-sm font-mono focus:outline-none ${border('version')}`}
               />
+              {fieldErr('version')}
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -149,17 +182,18 @@ export function PolicyLicensePage() {
               </label>
               <input
                 type="text"
-                required
                 value={data.license.licenseType}
-                onChange={(e) =>
+                onChange={(e) => {
+                  clearErr('licenseType');
                   setData((prev) => ({
                     ...prev,
                     license: { ...prev.license, licenseType: e.target.value },
-                  }))
-                }
+                  }));
+                }}
                 placeholder="Proprietary"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none ${border('licenseType')}`}
               />
+              {fieldErr('licenseType')}
             </div>
           </div>
 
@@ -168,23 +202,25 @@ export function PolicyLicensePage() {
             <h2 className="text-sm font-bold text-slate-900">Privacy Policy</h2>
             <input
               type="text"
-              required
               value={data.privacyPolicy.title}
-              onChange={(e) =>
-                updateSection('privacyPolicy', { title: e.target.value })
-              }
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              onChange={(e) => {
+                clearErr('privacyTitle');
+                updateSection('privacyPolicy', { title: e.target.value });
+              }}
+              className={`w-full rounded-xl border bg-white px-3 py-2 text-sm ${border('privacyTitle')}`}
               placeholder="Privacy Policy"
             />
+            {fieldErr('privacyTitle')}
             <textarea
               rows={3}
-              required
               value={data.privacyPolicy.summary}
-              onChange={(e) =>
-                updateSection('privacyPolicy', { summary: e.target.value })
-              }
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              onChange={(e) => {
+                clearErr('privacySummary');
+                updateSection('privacyPolicy', { summary: e.target.value });
+              }}
+              className={`w-full rounded-xl border bg-white px-3 py-2 text-sm ${border('privacySummary')}`}
             />
+            {fieldErr('privacySummary')}
             <div className="flex gap-2">
               <input
                 type="text"
@@ -240,23 +276,25 @@ export function PolicyLicensePage() {
             </h2>
             <input
               type="text"
-              required
               value={data.termsOfService.title}
-              onChange={(e) =>
-                updateSection('termsOfService', { title: e.target.value })
-              }
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              onChange={(e) => {
+                clearErr('termsTitle');
+                updateSection('termsOfService', { title: e.target.value });
+              }}
+              className={`w-full rounded-xl border bg-white px-3 py-2 text-sm ${border('termsTitle')}`}
               placeholder="Terms of Service"
             />
+            {fieldErr('termsTitle')}
             <textarea
               rows={3}
-              required
               value={data.termsOfService.summary}
-              onChange={(e) =>
-                updateSection('termsOfService', { summary: e.target.value })
-              }
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              onChange={(e) => {
+                clearErr('termsSummary');
+                updateSection('termsOfService', { summary: e.target.value });
+              }}
+              className={`w-full rounded-xl border bg-white px-3 py-2 text-sm ${border('termsSummary')}`}
             />
+            {fieldErr('termsSummary')}
             <div className="flex gap-2">
               <input
                 type="text"
@@ -311,32 +349,38 @@ export function PolicyLicensePage() {
               Software License
             </h2>
             <div className="grid sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                required
-                value={data.license.title}
-                onChange={(e) =>
-                  setData((prev) => ({
-                    ...prev,
-                    license: { ...prev.license, title: e.target.value },
-                  }))
-                }
-                placeholder="Software License"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                required
-                value={data.license.copyright}
-                onChange={(e) =>
-                  setData((prev) => ({
-                    ...prev,
-                    license: { ...prev.license, copyright: e.target.value },
-                  }))
-                }
-                placeholder="© 2026 Ownora. All rights reserved."
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-              />
+              <div>
+                <input
+                  type="text"
+                  value={data.license.title}
+                  onChange={(e) => {
+                    clearErr('licenseTitle');
+                    setData((prev) => ({
+                      ...prev,
+                      license: { ...prev.license, title: e.target.value },
+                    }));
+                  }}
+                  placeholder="Software License"
+                  className={`w-full rounded-xl border bg-white px-3 py-2 text-sm ${border('licenseTitle')}`}
+                />
+                {fieldErr('licenseTitle')}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  value={data.license.copyright}
+                  onChange={(e) => {
+                    clearErr('copyright');
+                    setData((prev) => ({
+                      ...prev,
+                      license: { ...prev.license, copyright: e.target.value },
+                    }));
+                  }}
+                  placeholder="© 2026 Ownora. All rights reserved."
+                  className={`w-full rounded-xl border bg-white px-3 py-2 text-sm ${border('copyright')}`}
+                />
+                {fieldErr('copyright')}
+              </div>
             </div>
           </div>
 

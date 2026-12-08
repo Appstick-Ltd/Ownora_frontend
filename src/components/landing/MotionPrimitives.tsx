@@ -1,11 +1,19 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import {
+  useEffect,
+  useRef,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-export const EASE_OUT_QUINT: [number, number, number, number] = [
-  0.22, 1, 0.36, 1,
-];
+gsap.registerPlugin(ScrollTrigger);
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface RevealProps {
   children: ReactNode;
@@ -18,51 +26,89 @@ export function Reveal({
   children,
   delay = 0,
   className = '',
-  y = 14,
+  y = 22,
 }: RevealProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.72,
+          delay,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            once: true,
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [delay, y]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{
-        duration: 0.5,
-        delay,
-        ease: EASE_OUT_QUINT,
-      }}
-      className={className}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function StaggerGroup({
   children,
   className = '',
-  stagger = 0.07,
+  stagger = 0.09,
 }: {
   children: ReactNode;
   className?: string;
   stagger?: number;
 }) {
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: stagger,
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const items = container.querySelectorAll('.gsap-stagger-item');
+      if (items.length === 0) return;
+
+      gsap.fromTo(
+        items,
+        { autoAlpha: 0, y: 26 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.65,
+          stagger,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top 86%',
+            once: true,
           },
         },
-      }}
-      className={className}
-    >
+      );
+    }, container);
+
+    return () => ctx.revert();
+  }, [stagger]);
+
+  return (
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -73,39 +119,133 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
+  return <div className={`gsap-stagger-item ${className}`}>{children}</div>;
+}
+
+export function GsapTiltCard({
+  children,
+  className = '',
+  maxTilt = 8,
+}: {
+  children: ReactNode;
+  className?: string;
+  maxTilt?: number;
+}) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
+
+  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card || prefersReducedMotion()) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const normX = x / rect.width - 0.5;
+    const normY = y / rect.height - 0.5;
+
+    gsap.to(card, {
+      rotateY: normX * maxTilt * 2,
+      rotateX: -normY * maxTilt * 2,
+      y: -4,
+      transformPerspective: 1000,
+      transformOrigin: 'center center',
+      duration: 0.35,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+
+    if (glowRef.current) {
+      gsap.to(glowRef.current, {
+        opacity: 1,
+        x: x - 160,
+        y: y - 160,
+        duration: 0.25,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    gsap.to(card, {
+      rotateY: 0,
+      rotateX: 0,
+      y: 0,
+      duration: 0.55,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
+
+    if (glowRef.current) {
+      gsap.to(glowRef.current, {
+        opacity: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 14 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: 0.45,
-            ease: EASE_OUT_QUINT,
-          },
-        },
-      }}
-      className={className}
+    <div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
+      className={`ownora-glass-card ${className}`}
     >
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 h-[320px] w-[320px] rounded-full opacity-0"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(1,98,253,0.08) 45%, transparent 72%)',
+        }}
+      />
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
-    restDelta: 0.001,
-  });
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        bar,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.25,
+          },
+        },
+      );
+    }, bar);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <motion.div
+    <div
+      ref={barRef}
       aria-hidden="true"
-      style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#0162FD] via-[#11B5E3] to-[#22D6BB] origin-left z-[60] pointer-events-none"
+      style={{ transform: 'scaleX(0)' }}
+      className="fixed top-0 left-0 right-0 h-[3px] ownora-gradient-flow origin-left z-[60] pointer-events-none"
     />
   );
 }

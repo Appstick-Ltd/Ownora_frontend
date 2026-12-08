@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
 
 export interface CommonTableColumn<T> {
@@ -53,6 +53,65 @@ function buildPageNumbers(current: number, totalPages: number): (number | '...')
   return pages;
 }
 
+/**
+ * Left-to-right progress bar tied to the real load time: it starts at 0% when
+ * loading begins, eases toward ~90% while the request is in flight, and
+ * completes to 100% the moment the data arrives, then fades out.
+ */
+function TableProgress({ loading }: { loading: boolean }) {
+  const [progress, setProgress] = useState(0);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (loading) {
+      setVisible(true);
+      setProgress(0);
+      const timer = window.setInterval(() => {
+        setProgress((p) => p + (90 - p) * 0.08);
+      }, 100);
+      return () => window.clearInterval(timer);
+    }
+    setProgress(100);
+    const hide = window.setTimeout(() => {
+      setVisible(false);
+      setProgress(0);
+    }, 350);
+    return () => window.clearTimeout(hide);
+  }, [loading]);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      role="progressbar"
+      aria-label="Loading"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress)}
+      className="h-[3px] w-full bg-blue-100/70 overflow-hidden"
+    >
+      <div
+        className="h-full bg-gradient-to-r from-[#0162FD] via-[#0ea5e9] to-[#10b981]"
+        style={{
+          width: `${progress}%`,
+          transition:
+            progress === 100 ? 'width 250ms ease-out' : 'width 120ms linear',
+        }}
+      />
+    </div>
+  );
+}
+
+/** Empty cells show a dash instead of rendering blank. */
+function renderCell(value: ReactNode): ReactNode {
+  const isEmpty =
+    value === null ||
+    value === undefined ||
+    value === false ||
+    (typeof value === 'string' && value.trim() === '');
+  return isEmpty ? <span className="text-slate-400">-</span> : value;
+}
+
 export function CommonTable<T>({
   columns,
   data,
@@ -88,11 +147,7 @@ export function CommonTable<T>({
         </div>
       ) : null}
 
-      {loading && data.length > 0 ? (
-        <div className="h-0.5 w-full bg-blue-100 overflow-hidden">
-          <div className="h-full w-1/3 bg-[#0162FD] animate-pulse" />
-        </div>
-      ) : null}
+      <TableProgress loading={loading} />
 
       {error ? (
         <div className="px-6 py-12 text-center text-sm font-medium text-red-600">
@@ -151,7 +206,7 @@ export function CommonTable<T>({
                         col.align,
                       )} ${col.className ?? ''}`}
                     >
-                      {col.render(row, rowIndex)}
+                      {renderCell(col.render(row, rowIndex))}
                     </td>
                   ))}
                 </tr>

@@ -11,27 +11,37 @@ interface StatCardProps {
 
 const ACCENT_MAP: Record<
   NonNullable<StatCardProps['accent']>,
-  { icon: string; badge: string }
+  { topBar: string; icon: string; badge: string; borderHover: string }
 > = {
   blue: {
-    icon: 'bg-blue-50 text-blue-600 ring-1 ring-blue-100',
-    badge: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70',
+    topBar: 'from-blue-600 via-sky-500 to-cyan-400',
+    icon: 'bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm shadow-blue-600/25',
+    badge: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/80',
+    borderHover: 'hover:border-blue-300 hover:shadow-[0_14px_30px_-14px_rgba(37,99,235,0.22)]',
   },
   emerald: {
-    icon: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100',
-    badge: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
+    topBar: 'from-emerald-500 via-teal-500 to-cyan-400',
+    icon: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm shadow-emerald-600/25',
+    badge: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80',
+    borderHover: 'hover:border-emerald-300 hover:shadow-[0_14px_30px_-14px_rgba(16,185,129,0.22)]',
   },
   amber: {
-    icon: 'bg-amber-50 text-amber-600 ring-1 ring-amber-100',
-    badge: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
+    topBar: 'from-amber-500 via-orange-400 to-rose-400',
+    icon: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25',
+    badge: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/80',
+    borderHover: 'hover:border-amber-300 hover:shadow-[0_14px_30px_-14px_rgba(245,158,11,0.22)]',
   },
   purple: {
-    icon: 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100',
-    badge: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
+    topBar: 'from-indigo-600 via-violet-500 to-sky-400',
+    icon: 'bg-gradient-to-br from-indigo-600 to-violet-500 text-white shadow-sm shadow-indigo-600/25',
+    badge: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80',
+    borderHover: 'hover:border-indigo-300 hover:shadow-[0_14px_30px_-14px_rgba(99,102,241,0.22)]',
   },
   cyan: {
-    icon: 'bg-cyan-50 text-cyan-600 ring-1 ring-cyan-100',
-    badge: 'bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200/70',
+    topBar: 'from-cyan-500 via-sky-500 to-blue-600',
+    icon: 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-sm shadow-cyan-500/25',
+    badge: 'bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200/80',
+    borderHover: 'hover:border-cyan-300 hover:shadow-[0_14px_30px_-14px_rgba(6,182,212,0.22)]',
   },
 };
 
@@ -46,11 +56,18 @@ export function StatCard({
   const styles = ACCENT_MAP[accent];
 
   return (
-    <div className="group rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300/90 transition-all duration-200">
+    <div
+      className={`group relative overflow-hidden rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:-translate-y-1 transition-all duration-300 ${styles.borderHover}`}
+    >
+      <div
+        aria-hidden="true"
+        className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${styles.topBar}`}
+      />
+
       <div className="flex items-center justify-between gap-3">
         <p className="text-[13px] font-bold text-slate-500 truncate">{title}</p>
         <div
-          className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${styles.icon}`}
+          className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${styles.icon}`}
         >
           <Icon className="h-4.5 w-4.5" />
         </div>

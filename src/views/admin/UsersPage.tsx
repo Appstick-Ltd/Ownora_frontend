@@ -20,6 +20,7 @@ import {
   CommonModal,
   CommonSelect,
   CommonTable,
+  TableToolbar,
   type CommonTableColumn,
 } from '../../components/common';
 import {
@@ -389,29 +390,17 @@ export function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Users &amp; Accounts
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Inspect user portfolios, suspend/activate accounts, or grant Pro plans ({total} users).
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void usersQuery.refetch()}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+          Users &amp; Accounts
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Inspect user portfolios, suspend/activate accounts, or grant Pro plans ({total} users).
+        </p>
       </div>
 
-      {/* Filters */}
-      <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <div className="sm:col-span-2">
+      <TableToolbar
+        search={
           <CommonInput
             type="text"
             value={searchInput}
@@ -419,60 +408,78 @@ export function UsersPage() {
             placeholder="Search name or email..."
             leftIcon={<Search className="h-4 w-4" />}
           />
+        }
+      >
+        <div className="w-full sm:w-32">
+          <CommonSelect
+            value={roleFilter}
+            onChange={(e) => {
+              setPage(1);
+              setRoleFilter(e.target.value);
+            }}
+          >
+            <option value="">All Roles</option>
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </CommonSelect>
         </div>
 
-        <CommonSelect
-          value={roleFilter}
-          onChange={(e) => {
-            setPage(1);
-            setRoleFilter(e.target.value);
-          }}
-        >
-          <option value="">All Roles</option>
-          <option value="user">User</option>
-          <option value="admin">Admin</option>
-        </CommonSelect>
+        <div className="w-full sm:w-32">
+          <CommonSelect
+            value={activeFilter}
+            onChange={(e) => {
+              setPage(1);
+              setActiveFilter(e.target.value);
+            }}
+          >
+            <option value="">All Status</option>
+            <option value="true">Active</option>
+            <option value="false">Suspended</option>
+          </CommonSelect>
+        </div>
 
-        <CommonSelect
-          value={activeFilter}
-          onChange={(e) => {
-            setPage(1);
-            setActiveFilter(e.target.value);
-          }}
-        >
-          <option value="">All Status</option>
-          <option value="true">Active</option>
-          <option value="false">Suspended</option>
-        </CommonSelect>
+        <div className="w-full sm:w-40">
+          <CommonSelect
+            value={verifiedFilter}
+            onChange={(e) => {
+              setPage(1);
+              setVerifiedFilter(e.target.value);
+            }}
+          >
+            <option value="">All Verification</option>
+            <option value="true">Email Verified</option>
+            <option value="false">Unverified</option>
+          </CommonSelect>
+        </div>
 
-        <CommonSelect
-          value={verifiedFilter}
-          onChange={(e) => {
-            setPage(1);
-            setVerifiedFilter(e.target.value);
-          }}
-        >
-          <option value="">All Verification</option>
-          <option value="true">Email Verified</option>
-          <option value="false">Unverified</option>
-        </CommonSelect>
+        <div className="w-full sm:w-32">
+          <CommonSelect
+            value={planFilter}
+            onChange={(e) => {
+              setPage(1);
+              setPlanFilter(e.target.value);
+            }}
+          >
+            <option value="">All Plans</option>
+            <option value="free">Free</option>
+            {plans.map((p) => (
+              <option key={p.id} value={p.slug || p.id}>
+                {p.name}
+              </option>
+            ))}
+          </CommonSelect>
+        </div>
 
-        <CommonSelect
-          value={planFilter}
-          onChange={(e) => {
-            setPage(1);
-            setPlanFilter(e.target.value);
-          }}
+        <button
+          type="button"
+          onClick={() => void usersQuery.refetch()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
-          <option value="">All Plans</option>
-          <option value="free">Free</option>
-          {plans.map((p) => (
-            <option key={p.id} value={p.slug || p.id}>
-              {p.name}
-            </option>
-          ))}
-        </CommonSelect>
-      </div>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </TableToolbar>
 
       {/* Common Table with Pagination */}
       <CommonTable

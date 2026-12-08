@@ -12,6 +12,14 @@ import {
   Trash2,
 } from 'lucide-react';
 import { StatusBadge } from '../../components/StatusBadge';
+import {
+  CommonFormField,
+  CommonInput,
+  CommonModal,
+  CommonSelect,
+  CommonTextarea,
+  TableToolbar,
+} from '../../components/common';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
 import { formatDate } from '../../lib/format';
@@ -32,6 +40,11 @@ export function NotificationsPage() {
   const [search, setSearch] = useState('');
 
   // Broadcast form
+  const [broadcastErrors, setBroadcastErrors] = useState<{
+    title?: string;
+    message?: string;
+    userIds?: string;
+  }>({});
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [type, setType] = useState<'warranty' | 'service' | 'purchase' | 'account'>('account');
@@ -39,6 +52,7 @@ export function NotificationsPage() {
   const [planSlug, setPlanSlug] = useState('');
   const [userIdsText, setUserIdsText] = useState('');
   const [forceDeliver, setForceDeliver] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<AdminNotificationItem | null>(null);
 
   const inboxQuery = useQuery({
     queryKey: queryKeys.notifications({
@@ -125,6 +139,7 @@ export function NotificationsPage() {
     mutationFn: (id: string) => adminApi.deleteAdminNotification(id),
     onSuccess: async (msg) => {
       toast.success(msg);
+      setDeleteTarget(null);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'notifications'] });
     },
     onError: (err) => {
@@ -145,9 +160,18 @@ export function NotificationsPage() {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'notifications'] });
     },
     onError: (err) => {
-      toast.error(
-        err instanceof ApiError ? err.message : 'Failed to send notification.',
-      );
+      const f = err instanceof ApiError ? err.fieldErrors : {};
+      const mapped = {
+        title: f.title,
+        message: f.message ?? f.body,
+        userIds: f.userIds,
+      };
+      setBroadcastErrors(mapped);
+      if (!Object.values(mapped).some(Boolean)) {
+        toast.error(
+          err instanceof ApiError ? err.message : 'Failed to send notification.',
+        );
+      }
     },
   });
 
@@ -169,26 +193,20 @@ export function NotificationsPage() {
     markAllMutation.mutate();
   };
 
-  const handleDelete = (id: string) => {
-    deleteMutation.mutate(id);
+  const handleDeleteConfirm = () => {
+    if (!deleteTarget) return;
+    deleteMutation.mutate(deleteTarget.id);
   };
 
   const handleSendBroadcast = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !message.trim()) {
-      toast.error('Title and message are required.');
-      return;
-    }
-
     const parsedIds = userIdsText
       .split(/[,\s]+/)
       .map((s) => s.trim())
       .filter(Boolean);
 
-    if (audience === 'selected' && parsedIds.length === 0) {
-      toast.error('Please enter at least one target user ID.');
-      return;
-    }
+    // Sent to the API as-is; its validation errors show under the fields.
+    setBroadcastErrors({});
 
     sendMutation.mutate({
       title: title.trim(),
@@ -271,6 +289,7 @@ export function NotificationsPage() {
       {tab === 'broadcast' ? (
         <form
           onSubmit={handleSendBroadcast}
+          noValidate
           className="ownora-card p-6 max-w-2xl space-y-5"
         >
           <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
@@ -288,19 +307,22 @@ export function NotificationsPage() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Notification Title *
-              </label>
-              <input
+            <CommonFormField
+              label="Notification Title"
+              required
+              error={broadcastErrors.title}
+            >
+              <CommonInput
                 type="text"
-                required
+                invalid={Boolean(broadcastErrors.title)}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setBroadcastErrors((p) => ({ ...p, title: undefined }));
+                }}
                 placeholder="e.g. New Warranty Vault Update"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
               />
-            </div>
+            </CommonFormField>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -319,19 +341,22 @@ export function NotificationsPage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Message Body *
-            </label>
-            <textarea
+          <CommonFormField
+            label="Message Body"
+            required
+            error={broadcastErrors.message}
+          >
+            <CommonTextarea
               rows={4}
-              required
+              invalid={Boolean(broadcastErrors.message)}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                setBroadcastErrors((p) => ({ ...p, message: undefined }));
+              }}
               placeholder="Write a clear message for users' push banner and inbox..."
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
             />
-          </div>
+          </CommonFormField>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-2">
@@ -379,18 +404,21 @@ export function NotificationsPage() {
           ) : null}
 
           {audience === 'selected' ? (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                User IDs (comma separated)
-              </label>
-              <input
+            <CommonFormField
+              label="User IDs (comma separated)"
+              error={broadcastErrors.userIds}
+            >
+              <CommonInput
                 type="text"
+                invalid={Boolean(broadcastErrors.userIds)}
                 value={userIdsText}
-                onChange={(e) => setUserIdsText(e.target.value)}
+                onChange={(e) => {
+                  setUserIdsText(e.target.value);
+                  setBroadcastErrors((p) => ({ ...p, userIds: undefined }));
+                }}
                 placeholder="674c..., 674d..."
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
               />
-            </div>
+            </CommonFormField>
           ) : null}
 
           <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
@@ -416,56 +444,61 @@ export function NotificationsPage() {
         </form>
       ) : (
         <>
-          <div className="ownora-card p-4 flex flex-wrap items-center gap-3">
-            {tab === 'history' ? (
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search sent title or message..."
-                className="flex-1 min-w-52 rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
-              />
-            ) : (
-              <select
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPage(1);
-                }}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
-              >
-                <option value="all">All Alerts</option>
-                <option value="unread">Unread Only</option>
-              </select>
-            )}
+          <TableToolbar
+            search={
+              tab === 'history' ? (
+                <CommonInput
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search sent title or message..."
+                />
+              ) : undefined
+            }
+          >
+            {tab !== 'history' ? (
+              <div className="w-full sm:w-40">
+                <CommonSelect
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="all">All Alerts</option>
+                  <option value="unread">Unread Only</option>
+                </CommonSelect>
+              </div>
+            ) : null}
 
-            <select
-              value={typeFilter}
-              onChange={(e) => {
-                setTypeFilter(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
-            >
-              <option value="">All Types</option>
-              <option value="account">Account</option>
-              <option value="warranty">Warranty</option>
-              <option value="service">Service</option>
-              <option value="purchase">Purchase</option>
-            </select>
+            <div className="w-full sm:w-40">
+              <CommonSelect
+                value={typeFilter}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All Types</option>
+                <option value="account">Account</option>
+                <option value="warranty">Warranty</option>
+                <option value="service">Service</option>
+                <option value="purchase">Purchase</option>
+              </CommonSelect>
+            </div>
 
             <button
               type="button"
               onClick={loadData}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer ml-auto"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </button>
-          </div>
+          </TableToolbar>
 
           <div className="ownora-card overflow-hidden">
             {loading && items.length === 0 ? (
@@ -530,7 +563,7 @@ export function NotificationsPage() {
                         ) : null}
                         <button
                           type="button"
-                          onClick={() => handleDelete(item.id)}
+                          onClick={() => setDeleteTarget(item)}
                           title="Delete notification"
                           className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
                         >
@@ -571,6 +604,37 @@ export function NotificationsPage() {
           </div>
         </>
       )}
+
+      <CommonModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Notification?"
+        maxWidth="max-w-sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600">
+            Permanently remove notification{' '}
+            <strong>{deleteTarget?.title}</strong> from your inbox?
+          </p>
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deleteMutation.isPending}
+              onClick={handleDeleteConfirm}
+              className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+            >
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            </button>
+          </div>
+        </div>
+      </CommonModal>
     </div>
   );
 }

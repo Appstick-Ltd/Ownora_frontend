@@ -22,6 +22,7 @@ export interface AuthUser {
   phone?: string;
   role: string;
   avatar?: string | null;
+  dateOfBirth?: string | null;
   isActive: boolean;
   isEmailVerified: boolean;
   currency?: string;

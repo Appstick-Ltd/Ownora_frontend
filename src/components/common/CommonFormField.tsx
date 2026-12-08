@@ -59,11 +59,17 @@ export function CommonFormField({
 interface CommonInputProps extends InputHTMLAttributes<HTMLInputElement> {
   leftIcon?: ReactNode;
   rightElement?: ReactNode;
+  /** Shows a red border/ring when the value failed validation. */
+  invalid?: boolean;
 }
+
+const INVALID_CLASS =
+  '!border-red-500 !bg-red-50/40 focus:!border-red-500 focus:!ring-red-500/20';
 
 export function CommonInput({
   leftIcon,
   rightElement,
+  invalid = false,
   className = '',
   ...props
 }: CommonInputProps) {
@@ -76,9 +82,10 @@ export function CommonInput({
       ) : null}
       <input
         {...props}
+        aria-invalid={invalid || undefined}
         className={`${COMMON_INPUT_CLASS} ${leftIcon ? 'pl-10' : ''} ${
           rightElement ? 'pr-10' : ''
-        } ${className}`}
+        } ${invalid ? INVALID_CLASS : ''} ${className}`}
       />
       {rightElement ? (
         <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
@@ -92,10 +99,15 @@ export function CommonInput({
 export function CommonSelect({
   className = '',
   children,
+  invalid = false,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
+}: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   return (
-    <select {...props} className={`${COMMON_SELECT_CLASS} ${className}`}>
+    <select
+      {...props}
+      aria-invalid={invalid || undefined}
+      className={`${COMMON_SELECT_CLASS} ${invalid ? INVALID_CLASS : ''} ${className}`}
+    >
       {children}
     </select>
   );
@@ -103,10 +115,15 @@ export function CommonSelect({
 
 export function CommonTextarea({
   className = '',
+  invalid = false,
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
   return (
-    <textarea {...props} className={`${COMMON_TEXTAREA_CLASS} ${className}`} />
+    <textarea
+      {...props}
+      aria-invalid={invalid || undefined}
+      className={`${COMMON_TEXTAREA_CLASS} ${invalid ? INVALID_CLASS : ''} ${className}`}
+    />
   );
 }
 

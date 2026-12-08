@@ -7,6 +7,7 @@ import {
   CommonInput,
   CommonSelect,
   CommonTable,
+  TableToolbar,
   type CommonTableColumn,
 } from '../../components/common';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -20,49 +21,219 @@ import type {
   MonitorWarrantyItem,
 } from '../../lib/types';
 
-type MonitorTab = 'purchases' | 'assets' | 'warranties';
+export type MonitorKind = 'purchases' | 'assets' | 'warranties';
 
-export function MonitorPage() {
+const META: Record<
+  MonitorKind,
+  { title: string; subtitle: string; searchPlaceholder: string; emptyTitle: string }
+> = {
+  purchases: {
+    title: 'All Purchases',
+    subtitle: 'Browse and audit every purchase and receipt record across all users.',
+    searchPlaceholder: 'Search purchases by item or user...',
+    emptyTitle: 'No purchases found',
+  },
+  assets: {
+    title: 'All Assets',
+    subtitle: 'Monitor promoted assets, purchase prices, and current resale valuations.',
+    searchPlaceholder: 'Search assets by name or owner...',
+    emptyTitle: 'No assets found',
+  },
+  warranties: {
+    title: 'Warranties & Coverage',
+    subtitle: 'Track active, expiring soon, and expired warranty timelines across users.',
+    searchPlaceholder: 'Search warranties by item or owner...',
+    emptyTitle: 'No warranty records found',
+  },
+};
+
+const PURCHASE_COLUMNS: CommonTableColumn<MonitorPurchaseItem>[] = [
+  {
+    key: 'product',
+    header: 'Product',
+    render: (p) => (
+      <span className="font-semibold text-slate-900">{p.productName}</span>
+    ),
+  },
+  {
+    key: 'user',
+    header: 'User',
+    render: (p) => (
+      <div>
+        <p className="text-slate-800 font-medium">{p.userName}</p>
+        <p className="text-xs text-slate-400">{p.userEmail || '-'}</p>
+      </div>
+    ),
+  },
+  {
+    key: 'category',
+    header: 'Category / Brand',
+    render: (p) => (
+      <span className="text-xs text-slate-600">
+        {[p.categoryName, p.brandName].filter(Boolean).join(' • ') || '-'}
+      </span>
+    ),
+  },
+  {
+    key: 'channel',
+    header: 'Channel',
+    render: (p) => (
+      <StatusBadge
+        label={p.purchaseType}
+        tone={p.purchaseType === 'online' ? 'blue' : 'slate'}
+      />
+    ),
+  },
+  {
+    key: 'amount',
+    header: 'Amount',
+    render: (p) => (
+      <span className="font-bold text-slate-900 tabular-nums">
+        {formatMoney(p.amount, p.currency)}
+      </span>
+    ),
+  },
+  {
+    key: 'date',
+    header: 'Date',
+    render: (p) => (
+      <span className="text-xs text-slate-500">
+        {formatDate(p.purchaseDate ?? p.createdAt)}
+      </span>
+    ),
+  },
+];
+
+const ASSET_COLUMNS: CommonTableColumn<MonitorAssetItem>[] = [
+  {
+    key: 'asset',
+    header: 'Asset',
+    render: (a) => (
+      <span className="font-semibold text-slate-900">{a.assetName}</span>
+    ),
+  },
+  {
+    key: 'owner',
+    header: 'Owner',
+    render: (a) => (
+      <div>
+        <p className="text-slate-800 font-medium">{a.userName}</p>
+        <p className="text-xs text-slate-400">{a.userEmail || '-'}</p>
+      </div>
+    ),
+  },
+  {
+    key: 'purchaseValue',
+    header: 'Purchase Value',
+    render: (a) => (
+      <span className="text-slate-600 tabular-nums">
+        {formatMoney(a.purchaseValue, a.currency)}
+      </span>
+    ),
+  },
+  {
+    key: 'currentValue',
+    header: 'Current Value',
+    render: (a) => (
+      <span className="font-bold text-emerald-700 tabular-nums">
+        {formatMoney(a.currentValue, a.currency)}
+      </span>
+    ),
+  },
+  {
+    key: 'warranty',
+    header: 'Warranty',
+    render: (a) => (
+      <StatusBadge
+        label={a.warrantyStatus || 'none'}
+        tone={
+          a.warrantyStatus === 'active'
+            ? 'emerald'
+            : a.warrantyStatus === 'expiring_soon'
+              ? 'amber'
+              : a.warrantyStatus === 'expired'
+                ? 'red'
+                : 'slate'
+        }
+      />
+    ),
+  },
+];
+
+const WARRANTY_COLUMNS: CommonTableColumn<MonitorWarrantyItem>[] = [
+  {
+    key: 'item',
+    header: 'Item',
+    render: (w) => (
+      <span className="font-semibold text-slate-900">{w.itemName}</span>
+    ),
+  },
+  {
+    key: 'owner',
+    header: 'Owner',
+    render: (w) => (
+      <div>
+        <p className="text-slate-800 font-medium">{w.userName}</p>
+        <p className="text-xs text-slate-400">{w.userEmail || '-'}</p>
+      </div>
+    ),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (w) => (
+      <StatusBadge
+        label={w.status}
+        tone={
+          w.status === 'active'
+            ? 'emerald'
+            : w.status === 'expiring_soon'
+              ? 'amber'
+              : 'red'
+        }
+      />
+    ),
+  },
+  {
+    key: 'expiry',
+    header: 'Warranty Expiry',
+    render: (w) => (
+      <span className="text-xs text-slate-600">
+        {formatDate(w.warrantyEndDate)}
+      </span>
+    ),
+  },
+  {
+    key: 'daysLeft',
+    header: 'Days Left',
+    render: (w) => (
+      <span className="font-semibold text-slate-700 tabular-nums">
+        {w.daysRemaining !== undefined ? `${w.daysRemaining}d` : '-'}
+      </span>
+    ),
+  },
+];
+
+export function MonitorPage({ kind }: { kind: MonitorKind }) {
   const toast = useToast();
 
-  const [tab, setTab] = useState<MonitorTab>('purchases');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(15);
 
   const purchasesQuery = useQuery({
-    queryKey: queryKeys.purchases({
-      page,
-      limit,
-      search,
-      purchaseType: filter,
-    }),
+    queryKey: queryKeys.purchases({ page, limit, search, purchaseType: filter }),
     queryFn: () =>
-      adminApi.listAdminPurchases({
-        page,
-        limit,
-        search,
-        purchaseType: filter,
-      }),
-    enabled: tab === 'purchases',
+      adminApi.listAdminPurchases({ page, limit, search, purchaseType: filter }),
+    enabled: kind === 'purchases',
   });
 
   const assetsQuery = useQuery({
-    queryKey: queryKeys.assets({
-      page,
-      limit,
-      search,
-      warrantyStatus: filter,
-    }),
+    queryKey: queryKeys.assets({ page, limit, search, warrantyStatus: filter }),
     queryFn: () =>
-      adminApi.listAdminAssets({
-        page,
-        limit,
-        search,
-        warrantyStatus: filter,
-      }),
-    enabled: tab === 'assets',
+      adminApi.listAdminAssets({ page, limit, search, warrantyStatus: filter }),
+    enabled: kind === 'assets',
   });
 
   const warrantiesQuery = useQuery({
@@ -79,13 +250,13 @@ export function MonitorPage() {
         search,
         status: filter || 'all',
       }),
-    enabled: tab === 'warranties',
+    enabled: kind === 'warranties',
   });
 
   const activeQuery =
-    tab === 'purchases'
+    kind === 'purchases'
       ? purchasesQuery
-      : tab === 'assets'
+      : kind === 'assets'
         ? assetsQuery
         : warrantiesQuery;
 
@@ -94,184 +265,22 @@ export function MonitorPage() {
       toast.error(
         activeQuery.error instanceof ApiError
           ? activeQuery.error.message
-          : 'Failed to load monitor records.',
+          : `Failed to load ${kind} records.`,
       );
     }
-  }, [activeQuery.error, toast]);
+  }, [activeQuery.error, kind, toast]);
 
-  const purchases = purchasesQuery.data?.items ?? [];
-  const assets = assetsQuery.data?.items ?? [];
-  const warranties = warrantiesQuery.data?.items ?? [];
   const totalPages = activeQuery.data?.totalPages ?? 1;
   const total = activeQuery.data?.total ?? 0;
   const loading = activeQuery.isPending || activeQuery.isFetching;
+  const meta = META[kind];
 
-  const purchaseColumns: CommonTableColumn<MonitorPurchaseItem>[] = [
-    {
-      key: 'product',
-      header: 'Product',
-      render: (p) => (
-        <span className="font-semibold text-slate-900">{p.productName}</span>
-      ),
-    },
-    {
-      key: 'user',
-      header: 'User',
-      render: (p) => (
-        <div>
-          <p className="text-slate-800 font-medium">{p.userName}</p>
-          <p className="text-xs text-slate-400">{p.userEmail || '—'}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'category',
-      header: 'Category / Brand',
-      render: (p) => (
-        <span className="text-xs text-slate-600">
-          {[p.categoryName, p.brandName].filter(Boolean).join(' • ') || '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'channel',
-      header: 'Channel',
-      render: (p) => (
-        <StatusBadge
-          label={p.purchaseType}
-          tone={p.purchaseType === 'online' ? 'blue' : 'slate'}
-        />
-      ),
-    },
-    {
-      key: 'amount',
-      header: 'Amount',
-      render: (p) => (
-        <span className="font-bold text-slate-900 tabular-nums">
-          {formatMoney(p.amount, p.currency)}
-        </span>
-      ),
-    },
-    {
-      key: 'date',
-      header: 'Date',
-      render: (p) => (
-        <span className="text-xs text-slate-500">
-          {formatDate(p.purchaseDate ?? p.createdAt)}
-        </span>
-      ),
-    },
-  ];
-
-  const assetColumns: CommonTableColumn<MonitorAssetItem>[] = [
-    {
-      key: 'asset',
-      header: 'Asset',
-      render: (a) => (
-        <span className="font-semibold text-slate-900">{a.assetName}</span>
-      ),
-    },
-    {
-      key: 'owner',
-      header: 'Owner',
-      render: (a) => (
-        <div>
-          <p className="text-slate-800 font-medium">{a.userName}</p>
-          <p className="text-xs text-slate-400">{a.userEmail || '—'}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'purchaseValue',
-      header: 'Purchase Value',
-      render: (a) => (
-        <span className="text-slate-600 tabular-nums">
-          {formatMoney(a.purchaseValue, a.currency)}
-        </span>
-      ),
-    },
-    {
-      key: 'currentValue',
-      header: 'Current Value',
-      render: (a) => (
-        <span className="font-bold text-emerald-700 tabular-nums">
-          {formatMoney(a.currentValue, a.currency)}
-        </span>
-      ),
-    },
-    {
-      key: 'warranty',
-      header: 'Warranty',
-      render: (a) => (
-        <StatusBadge
-          label={a.warrantyStatus || 'none'}
-          tone={
-            a.warrantyStatus === 'active'
-              ? 'emerald'
-              : a.warrantyStatus === 'expiring_soon'
-                ? 'amber'
-                : a.warrantyStatus === 'expired'
-                  ? 'red'
-                  : 'slate'
-          }
-        />
-      ),
-    },
-  ];
-
-  const warrantyColumns: CommonTableColumn<MonitorWarrantyItem>[] = [
-    {
-      key: 'item',
-      header: 'Item',
-      render: (w) => (
-        <span className="font-semibold text-slate-900">{w.itemName}</span>
-      ),
-    },
-    {
-      key: 'owner',
-      header: 'Owner',
-      render: (w) => (
-        <div>
-          <p className="text-slate-800 font-medium">{w.userName}</p>
-          <p className="text-xs text-slate-400">{w.userEmail || '—'}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (w) => (
-        <StatusBadge
-          label={w.status}
-          tone={
-            w.status === 'active'
-              ? 'emerald'
-              : w.status === 'expiring_soon'
-                ? 'amber'
-                : 'red'
-          }
-        />
-      ),
-    },
-    {
-      key: 'expiry',
-      header: 'Warranty Expiry',
-      render: (w) => (
-        <span className="text-xs text-slate-600">
-          {formatDate(w.warrantyEndDate)}
-        </span>
-      ),
-    },
-    {
-      key: 'daysLeft',
-      header: 'Days Left',
-      render: (w) => (
-        <span className="font-semibold text-slate-700 tabular-nums">
-          {w.daysRemaining !== undefined ? `${w.daysRemaining}d` : '—'}
-        </span>
-      ),
-    },
-  ];
+  const Icon =
+    kind === 'purchases'
+      ? ShoppingBag
+      : kind === 'assets'
+        ? Wallet
+        : ShieldCheck;
 
   const paginationConfig = {
     page,
@@ -287,119 +296,92 @@ export function MonitorPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-          Platform Monitor
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Audit purchases, tracked assets, and expiring warranties across all users.
-        </p>
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
+          <Icon className="h-5 w-5" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+            {meta.title}
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">{meta.subtitle}</p>
+        </div>
       </div>
 
-      {/* Tabs + Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-2xl bg-white border border-slate-200 p-1 shadow-xs">
-          {[
-            { key: 'purchases', label: 'Purchases', icon: ShoppingBag },
-            { key: 'assets', label: 'Assets', icon: Wallet },
-            { key: 'warranties', label: 'Warranties', icon: ShieldCheck },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                setTab(item.key as MonitorTab);
-                setFilter('');
-                setSearch('');
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                tab === item.key
-                  ? 'bg-[#0162FD] text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              <item.icon className="h-3.5 w-3.5" />
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-56">
-            <CommonInput
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder={`Search ${tab}...`}
-              leftIcon={<Search className="h-4 w-4" />}
-            />
-          </div>
-
-          <div className="w-40">
-            <CommonSelect
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value);
-                setPage(1);
-              }}
-            >
-              {tab === 'purchases' ? (
-                <>
-                  <option value="">All Types</option>
-                  <option value="online">Online</option>
-                  <option value="offline">Offline</option>
-                </>
-              ) : (
-                <>
-                  <option value="">All Warranties</option>
-                  <option value="active">Active</option>
-                  <option value="expiring_soon">Expiring Soon</option>
-                  <option value="expired">Expired</option>
-                </>
-              )}
-            </CommonSelect>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void activeQuery.refetch()}
-            className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
+      <TableToolbar
+        search={
+          <CommonInput
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder={meta.searchPlaceholder}
+            leftIcon={<Search className="h-4 w-4" />}
+          />
+        }
+      >
+        <div className="w-full sm:w-40">
+          <CommonSelect
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value);
+              setPage(1);
+            }}
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+            {kind === 'purchases' ? (
+              <>
+                <option value="">All Channels</option>
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+              </>
+            ) : (
+              <>
+                <option value="">All Warranties</option>
+                <option value="active">Active</option>
+                <option value="expiring_soon">Expiring Soon</option>
+                <option value="expired">Expired</option>
+              </>
+            )}
+          </CommonSelect>
         </div>
-      </div>
 
-      {/* Common Table with Pagination */}
-      {tab === 'purchases' ? (
+        <button
+          type="button"
+          onClick={() => void activeQuery.refetch()}
+          aria-label={`Refresh ${kind}`}
+          className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+        </button>
+      </TableToolbar>
+
+      {kind === 'purchases' ? (
         <CommonTable
-          columns={purchaseColumns}
-          data={purchases}
+          columns={PURCHASE_COLUMNS}
+          data={purchasesQuery.data?.items ?? []}
           rowKey={(p) => p.id}
           loading={loading}
-          emptyTitle="No purchases found"
+          emptyTitle={meta.emptyTitle}
           pagination={paginationConfig}
         />
-      ) : tab === 'assets' ? (
+      ) : kind === 'assets' ? (
         <CommonTable
-          columns={assetColumns}
-          data={assets}
+          columns={ASSET_COLUMNS}
+          data={assetsQuery.data?.items ?? []}
           rowKey={(a) => a.id}
           loading={loading}
-          emptyTitle="No assets found"
+          emptyTitle={meta.emptyTitle}
           pagination={paginationConfig}
         />
       ) : (
         <CommonTable
-          columns={warrantyColumns}
-          data={warranties}
+          columns={WARRANTY_COLUMNS}
+          data={warrantiesQuery.data?.items ?? []}
           rowKey={(w) => w.id}
           loading={loading}
-          emptyTitle="No warranty records found"
+          emptyTitle={meta.emptyTitle}
           pagination={paginationConfig}
         />
       )}

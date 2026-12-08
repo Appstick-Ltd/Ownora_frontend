@@ -54,6 +54,54 @@ export class ApiError extends Error {
     this.statusCode = statusCode;
     this.data = data;
   }
+
+  /**
+   * Per-field validation errors returned by the API, keyed by field name.
+   * Understands `errors`/`details`/`data` shaped as `{ field: msg | msg[] }`
+   * or `[{ field|path|param, message|msg }]`.
+   */
+  get fieldErrors(): Record<string, string> {
+    return extractFieldErrors(this.data);
+  }
+}
+
+function extractFieldErrors(body: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  const root = asRecord(body);
+  if (!root) return out;
+
+  const add = (field: unknown, msg: unknown) => {
+    if (typeof field !== 'string' || !field) return;
+    const text = Array.isArray(msg) ? msg[0] : msg;
+    if (typeof text !== 'string' || !text.trim()) return;
+    // Keep the full path (`privacyPolicy.title`) and the last segment (`title`).
+    for (const key of new Set([field, field.split('.').pop() ?? field])) {
+      if (!out[key]) out[key] = text.trim();
+    }
+  };
+
+  for (const candidate of [root.errors, root.details, root.data, root.error]) {
+    if (Array.isArray(candidate)) {
+      for (const item of candidate) {
+        const rec = asRecord(item);
+        if (rec) {
+          add(rec.field ?? rec.path ?? rec.param ?? rec.key, rec.message ?? rec.msg ?? rec.error);
+        }
+      }
+    } else {
+      const rec = asRecord(candidate);
+      if (rec) {
+        for (const [field, msg] of Object.entries(rec)) {
+          if (typeof msg === 'string' || Array.isArray(msg)) add(field, msg);
+          else {
+            const nested = asRecord(msg);
+            if (nested) add(field, nested.message ?? nested.msg);
+          }
+        }
+      }
+    }
+  }
+  return out;
 }
 
 const hasWindow = () => typeof window !== 'undefined';
@@ -218,10 +266,12 @@ async function request<T>(
     retried = false,
   } = options;
 
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
   };
+  // For FormData the browser sets the multipart boundary itself.
+  if (!isFormData) headers['Content-Type'] = 'application/json';
 
   if (requiresAuth) {
     const token = sessionStore.getAccessToken();
@@ -233,7 +283,12 @@ async function request<T>(
   const response = await fetch(buildUrl(path, query), {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body === undefined
+        ? undefined
+        : isFormData
+          ? (body as FormData)
+          : JSON.stringify(body),
   });
 
   if (
@@ -284,6 +339,8 @@ function normalizeAuthUser(raw: Record<string, unknown>): AuthUser {
     phone: asString(raw.phone ?? raw.phoneNumber) || undefined,
     role: asString(raw.role, 'user').toLowerCase(),
     avatar: asString(raw.avatar ?? raw.image) || null,
+    dateOfBirth:
+      asString(raw.dateOfBirth ?? raw.dob ?? raw.birthDate).slice(0, 10) || null,
     isActive: asBool(raw.isActive, true),
     isEmailVerified: asBool(raw.isEmailVerified, true),
     currency: asString(raw.currency, 'USD').toUpperCase(),
@@ -360,18 +417,29 @@ export const adminApi = {
     phone?: string;
     currency?: string;
     avatar?: string | null;
+    dateOfBirth?: string | null;
   }): Promise<{ user: AuthUser; msg: string }> {
+    // Backend expects the photo URL under `image`; optional fields that are
+    // empty are omitted so an update never fails on a missing image.
+    const body: Record<string, unknown> = {};
+    if (payload.name !== undefined) body.name = payload.name;
+    if (payload.phone) body.phone = payload.phone;
+    if (payload.currency) body.currency = payload.currency;
+    if (payload.avatar !== undefined) body.image = payload.avatar;
+    if (payload.dateOfBirth) body.dateOfBirth = payload.dateOfBirth;
+
     let res: BaseResponse<Record<string, unknown>>;
     try {
-      res = await request<Record<string, unknown>>('/api/auth/me', {
+      res = await request<Record<string, unknown>>('/api/profile', {
         method: 'PATCH',
-        body: payload,
+        body,
       });
     } catch (err) {
-      if (err instanceof ApiError && err.statusCode === 404) {
-        res = await request<Record<string, unknown>>('/api/admin/profile', {
-          method: 'PATCH',
-          body: payload,
+      // Some backends expose the profile update as PUT instead of PATCH.
+      if (err instanceof ApiError && (err.statusCode === 404 || err.statusCode === 405)) {
+        res = await request<Record<string, unknown>>('/api/profile', {
+          method: 'PUT',
+          body,
         });
       } else {
         throw err;
@@ -380,7 +448,12 @@ export const adminApi = {
     const raw = asRecord(res.data?.user ?? res.data);
     const prev = sessionStore.getUser();
     const updated = raw
-      ? normalizeAuthUser({ ...(prev ?? {}), ...raw })
+      ? {
+          ...normalizeAuthUser({ ...(prev ?? {}), ...raw }),
+          // The response may omit/echo stale fields; what we just saved wins,
+          // so the UI reflects the change immediately without a manual reload.
+          ...(payload.avatar !== undefined ? { avatar: payload.avatar || null } : {}),
+        }
       : {
           ...(prev ?? {
             id: '',
@@ -396,6 +469,9 @@ export const adminApi = {
             ? { currency: payload.currency }
             : {}),
           ...(payload.avatar !== undefined ? { avatar: payload.avatar } : {}),
+          ...(payload.dateOfBirth !== undefined
+            ? { dateOfBirth: payload.dateOfBirth }
+            : {}),
         };
     sessionStore.updateUser(updated);
     return {
@@ -699,6 +775,41 @@ export const adminApi = {
     return res.msg || 'Referral status updated';
   },
 
+  /** POST /api/upload/image (multipart) → uploaded image URL. */
+  async uploadImage(file: File): Promise<string> {
+    const form = new FormData();
+    form.append('image', file);
+    const res = await request<unknown>('/api/upload/image', {
+      method: 'POST',
+      body: form,
+    });
+    const data = res.data;
+    const rec = asRecord(data);
+    const nested = asRecord(rec?.file ?? rec?.image);
+    const url =
+      typeof data === 'string'
+        ? data
+        : asString(
+            rec?.url ??
+              rec?.imageUrl ??
+              rec?.path ??
+              rec?.location ??
+              nested?.url ??
+              nested?.path,
+          );
+    if (!url) throw new ApiError('Upload succeeded but no image URL was returned.', 500, res);
+    return url;
+  },
+
+  /** DELETE /api/upload → removes a previously uploaded file by URL. */
+  async deleteUploadedFile(url: string): Promise<string> {
+    const res = await request<unknown>('/api/upload', {
+      method: 'DELETE',
+      body: { url },
+    });
+    return res.msg || 'File deleted';
+  },
+
   async listAdminCatalog(
     kind: 'categories' | 'brands' | 'taxes',
     params: { page?: number; limit?: number; search?: string; isActive?: string },
@@ -822,25 +933,6 @@ export const adminApi = {
       params.page ?? 1,
       params.limit ?? 15,
     );
-  },
-
-  async tryFetchPublicPlansWithSession(): Promise<SubscriptionPlanItem[] | null> {
-    if (!sessionStore.getAccessToken()) return null;
-    try {
-      const res = await request<unknown>('/api/subscriptions/plans');
-      const map = asRecord(res.data);
-      const list = Array.isArray(res.data)
-        ? res.data
-        : Array.isArray(map?.plans)
-          ? (map.plans as unknown[])
-          : [];
-      return list
-        .map((x) => asRecord(x))
-        .filter((r): r is Record<string, unknown> => r !== null)
-        .map(parseSubscriptionPlan);
-    } catch {
-      return null;
-    }
   },
 
   async fetchPublicSubscriptionPlans(): Promise<SubscriptionPlanItem[] | null> {

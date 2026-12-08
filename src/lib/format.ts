@@ -70,7 +70,7 @@ export function formatMoney(amount: number, currency = 'USD'): string {
 }
 
 export function formatDate(raw?: string | null, withTime = false): string {
-  if (!raw) return '—';
+  if (!raw) return '-';
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return raw;
   return new Intl.DateTimeFormat('en-US', {

@@ -1,74 +1,116 @@
 'use client';
 
-import { Reveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import {
+  GsapTiltCard,
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from './MotionPrimitives';
 
 const STEPS = [
   {
     step: '01',
     stage: 'Setup',
-    title: 'Pick currency',
-    body: 'Choose USD, EUR, GBP, or BDT with preset VAT categories.',
-    example: 'USD • Electronics • 5% VAT',
+    title: 'Set your currency & tax presets',
+    body: 'Pick USD, EUR, GBP, or BDT and choose pre-configured categories, brands, and VAT rates.',
+    example: 'USD · Electronics · 5% VAT',
   },
   {
     step: '02',
-    stage: 'Purchase',
-    title: 'Save receipt',
-    body: 'Log store, price, serial number, and attach invoice proof.',
-    example: 'Apple Store • Invoice.pdf',
+    stage: 'Capture',
+    title: 'Save receipt & serial details',
+    body: 'Log store name, final price, serial number, and attach the invoice PDF or camera photo.',
+    example: 'Apple Store · Invoice.pdf',
   },
   {
     step: '03',
-    stage: 'Protection',
-    title: 'Track expiry',
-    body: 'Follow resale value and get alerts before coverage ends.',
+    stage: 'Protect',
+    title: 'Track resale & expiry alerts',
+    body: 'Follow asset depreciation over time and get notified 30 days and 7 days before coverage ends.',
     example: 'Alert 30d before expiry',
   },
 ];
 
 export function WorkflowSection() {
+  const beamRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const beam = beamRef.current;
+    if (!beam) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        beam,
+        { xPercent: -100, opacity: 0.2 },
+        {
+          xPercent: 450,
+          opacity: 1,
+          duration: 2.8,
+          repeat: -1,
+          ease: 'power1.inOut',
+        },
+      );
+    }, beam);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="workflow" className="scroll-mt-20 py-10 sm:py-16 lg:py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl sm:rounded-3xl bg-[#F4F7FB] p-4 sm:p-8 lg:p-12">
-          <Reveal className="text-center max-w-xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0162FD]">
-              Workflow
-            </p>
-            <h2 className="mt-2 text-[1.5rem] sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-[-0.025em] text-[#0F172A] leading-[1.16]">
-              Three simple steps
-            </h2>
-          </Reveal>
+    <section id="workflow" className="scroll-mt-20 py-16 sm:py-22">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-400">
+            How It Works
+          </p>
+          <h2 className="mt-2.5 text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white leading-[1.14]">
+            From checkout to warranty claim in minutes
+          </h2>
+          <p className="mt-3 text-[15px] sm:text-base text-slate-300 leading-relaxed">
+            A streamlined data pipeline built for daily online orders and
+            in-store purchases.
+          </p>
+        </Reveal>
 
-          <StaggerGroup className="mt-6 sm:mt-10 grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
-            {STEPS.map((item) => (
-              <StaggerItem key={item.step}>
-                <div className="h-full rounded-2xl bg-white p-4 sm:p-6 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#0162FD] font-mono text-xs font-bold text-white">
-                        {item.step}
-                      </span>
-                      <span className="rounded-lg bg-[#EFF5FF] px-2.5 py-1 text-[11px] font-bold text-[#0162FD]">
-                        {item.stage}
-                      </span>
-                    </div>
-                    <h3 className="mt-3.5 sm:mt-4 text-base sm:text-lg font-bold text-[#0F172A]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 sm:mt-2 text-[13.5px] sm:text-sm text-[#475569] leading-relaxed">
-                      {item.body}
-                    </p>
+        {/* Animated Data Flow Connector Line (Desktop) */}
+        <div className="hidden md:block relative mt-10 mb-4 h-0.5 w-full rounded-full bg-white/10 overflow-hidden">
+          <div
+            ref={beamRef}
+            aria-hidden="true"
+            className="h-full w-1/4 rounded-full bg-gradient-to-r from-transparent via-sky-400 to-emerald-400 shadow-[0_0_16px_rgba(56,189,248,0.85)]"
+          />
+        </div>
+
+        <StaggerGroup className="mt-8 md:mt-5 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {STEPS.map((item) => (
+            <StaggerItem key={item.step}>
+              <GsapTiltCard className="group h-full p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-400/30 font-mono text-xs font-bold text-sky-300 group-hover:bg-[#0162FD] group-hover:text-white group-hover:border-[#0162FD] transition-all duration-300">
+                      {item.step}
+                    </span>
+                    <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
+                      {item.stage}
+                    </span>
                   </div>
-
-                  <p className="mt-4 sm:mt-5 rounded-xl bg-[#F4F7FB] px-3 py-2 font-mono text-[11px] font-medium text-[#334155]">
-                    {item.example}
+                  <h3 className="mt-4 text-[17px] sm:text-lg font-bold text-white group-hover:text-sky-300 transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                    {item.body}
                   </p>
                 </div>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </div>
+
+                <p className="mt-5 rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 font-mono text-[11px] font-medium text-sky-200">
+                  {item.example}
+                </p>
+              </GsapTiltCard>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
       </div>
     </section>
   );

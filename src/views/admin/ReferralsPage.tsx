@@ -19,6 +19,7 @@ import {
   CommonModal,
   CommonSelect,
   CommonTable,
+  TableToolbar,
   type CommonTableColumn,
 } from '../../components/common';
 import { StatCard } from '../../components/StatCard';
@@ -151,7 +152,7 @@ export function ReferralsPage() {
       render: (item) => (
         <div>
           <p className="font-semibold text-slate-900">{item.referrerName}</p>
-          <p className="text-xs text-slate-500">{item.referrerEmail || '—'}</p>
+          <p className="text-xs text-slate-500">{item.referrerEmail || '-'}</p>
         </div>
       ),
     },
@@ -161,7 +162,7 @@ export function ReferralsPage() {
       render: (item) => (
         <div>
           <p className="font-medium text-slate-800">{item.refereeName}</p>
-          <p className="text-xs text-slate-500">{item.refereeEmail || '—'}</p>
+          <p className="text-xs text-slate-500">{item.refereeEmail || '-'}</p>
         </div>
       ),
     },
@@ -170,7 +171,7 @@ export function ReferralsPage() {
       header: 'Code',
       render: (item) => (
         <code className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-          {item.referralCode || '—'}
+          {item.referralCode || '-'}
         </code>
       ),
     },
@@ -224,34 +225,13 @@ export function ReferralsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Referral Program
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Track user invitations, approve rewards, and configure Pro bonus rules.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <Settings className="h-3.5 w-3.5" />
-            Reward Rules
-          </button>
-          <button
-            type="button"
-            onClick={() => void referralsQuery.refetch()}
-            className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+          Referral Program
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Track user invitations, approve rewards, and configure Pro bonus rules.
+        </p>
       </div>
 
       {/* Summary Stats */}
@@ -319,8 +299,8 @@ export function ReferralsPage() {
       ) : null}
 
       {/* Filter Bar */}
-      <div className="ownora-card p-4 flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-56">
+      <TableToolbar
+        search={
           <CommonInput
             type="text"
             value={search}
@@ -331,9 +311,9 @@ export function ReferralsPage() {
             placeholder="Search referrer, referee, or code..."
             leftIcon={<Search className="h-4 w-4" />}
           />
-        </div>
-
-        <div className="w-44">
+        }
+      >
+        <div className="w-full sm:w-44">
           <CommonSelect
             value={status}
             onChange={(e) => {
@@ -347,7 +327,23 @@ export function ReferralsPage() {
             <option value="rejected">Rejected</option>
           </CommonSelect>
         </div>
-      </div>
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+        >
+          <Settings className="h-3.5 w-3.5" />
+          Reward Rules
+        </button>
+        <button
+          type="button"
+          onClick={() => void referralsQuery.refetch()}
+          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </TableToolbar>
 
       {/* Common Table with Pagination */}
       <CommonTable

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Crown,
@@ -9,18 +9,27 @@ import {
   RefreshCw,
   Search,
   Trash2,
-  X,
 } from 'lucide-react';
 import {
-  CommonCheckbox,
-  CommonFormField,
   CommonInput,
   CommonModal,
   CommonSelect,
   CommonTable,
-  CommonTextarea,
+  TableToolbar,
   type CommonTableColumn,
 } from '../../components/common';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
@@ -38,6 +47,38 @@ const DEFAULT_DAYS_BY_CYCLE: Record<BillingCycle, number> = {
   yearly: 365,
   lifetime: 0,
 };
+
+type PlanErrors = Partial<
+  Record<'name' | 'price' | 'durationDays' | 'trialDays' | 'maxAssets', string>
+>;
+
+function Field({
+  label,
+  required,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label>
+        {label}
+        {required ? <span className="text-red-500 ml-0.5">*</span> : null}
+        {hint ? (
+          <span className="ml-1.5 font-normal text-slate-400">({hint})</span>
+        ) : null}
+      </Label>
+      {children}
+      {error ? <p className="text-xs font-medium text-red-600">{error}</p> : null}
+    </div>
+  );
+}
 
 export function PlansPage() {
   const toast = useToast();
@@ -61,7 +102,6 @@ export function PlansPage() {
 
   // Form fields
   const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('5.99');
   const [currency, setCurrency] = useState('USD');
@@ -74,10 +114,13 @@ export function PlansPage() {
     'Track unlimited assets',
     'Priority receipt storage',
   ]);
-  const [featureInput, setFeatureInput] = useState('');
+  const [focusFeature, setFocusFeature] = useState<number | null>(null);
   const [isPopular, setIsPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState('1');
+  const [errors, setErrors] = useState<PlanErrors>({});
+  const clearError = (key: keyof PlanErrors) =>
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -145,22 +188,17 @@ export function PlansPage() {
 
   const openCreateModal = () => {
     setEditingId(null);
+    setErrors({});
     setName('');
-    setSlug('');
     setDescription('');
-    setPrice('5.99');
+    setPrice('');
     setCurrency('USD');
     setBillingCycle('monthly');
-    setDurationDays('30');
-    setTrialDays('7');
+    setDurationDays('');
+    setTrialDays('0');
     setUnlimitedAssets(true);
     setMaxAssets('50');
-    setFeatures([
-      'Track unlimited assets',
-      'Warranty expiry reminders',
-      'Cloud PDF & receipt storage',
-    ]);
-    setFeatureInput('');
+    setFeatures(['']);
     setIsPopular(false);
     setIsActive(true);
     setSortOrder(String(total + 1));
@@ -169,7 +207,6 @@ export function PlansPage() {
 
   const applyPlanToForm = (p: SubscriptionPlanItem) => {
     setName(p.name);
-    setSlug(p.slug);
     setDescription(p.description);
     setPrice(String(p.price));
     setCurrency(p.currency || 'USD');
@@ -183,8 +220,7 @@ export function PlansPage() {
     setTrialDays(String(p.trialDays));
     setUnlimitedAssets(p.maxAssets === null);
     setMaxAssets(p.maxAssets !== null ? String(p.maxAssets) : '50');
-    setFeatures(p.features.length > 0 ? p.features : []);
-    setFeatureInput('');
+    setFeatures(p.features.length > 0 ? p.features : ['']);
     setIsPopular(p.isPopular);
     setIsActive(p.isActive);
     setSortOrder(String(p.sortOrder));
@@ -192,6 +228,7 @@ export function PlansPage() {
 
   const openEditModal = async (p: SubscriptionPlanItem) => {
     setEditingId(p.id);
+    setErrors({});
     applyPlanToForm(p);
     setEditorOpen(true);
     try {
@@ -203,13 +240,20 @@ export function PlansPage() {
   };
 
   const addFeature = () => {
-    const trimmed = featureInput.trim();
-    if (!trimmed) return;
-    if (!features.includes(trimmed)) {
-      setFeatures((prev) => [...prev, trimmed]);
-    }
-    setFeatureInput('');
+    setFeatures((prev) => {
+      setFocusFeature(prev.length);
+      return [...prev, ''];
+    });
   };
+
+  const updateFeature = (idx: number, value: string) =>
+    setFeatures((prev) => prev.map((f, i) => (i === idx ? value : f)));
+
+  const removeFeature = (idx: number) =>
+    setFeatures((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      return next.length > 0 ? next : [''];
+    });
 
   const handleCycleChange = (next: BillingCycle) => {
     setBillingCycle(next);
@@ -230,34 +274,42 @@ export function PlansPage() {
     const numericTrial = Number(trialDays);
     const numericOrder = Number(sortOrder);
 
-    if (!trimmedName) {
-      toast.error('Plan name is required.');
-      return;
+    const next: PlanErrors = {};
+    if (!trimmedName) next.name = 'Plan name is required.';
+    if (price.trim() === '' || Number.isNaN(numericPrice) || numericPrice < 0) {
+      next.price = price.trim() === '' ? 'Price is required.' : 'Price must be 0 or greater.';
     }
-    if (Number.isNaN(numericPrice) || numericPrice < 0) {
-      toast.error('Price must be 0 or greater.');
-      return;
+    if (
+      durationDays.trim() === '' ||
+      Number.isNaN(numericDuration) ||
+      numericDuration < 0
+    ) {
+      next.durationDays =
+        durationDays.trim() === ''
+          ? 'Duration is required.'
+          : 'Duration must be 0 or greater.';
     }
-    if (Number.isNaN(numericTrial) || numericTrial < 0 || numericTrial > 90) {
-      toast.error('Trial days must be between 0 and 90.');
-      return;
+    if (trialDays.trim() !== '' && (Number.isNaN(numericTrial) || numericTrial < 0 || numericTrial > 90)) {
+      next.trialDays = 'Trial must be between 0 and 90 days.';
     }
+    if (!unlimitedAssets && !(Number(maxAssets) >= 1)) {
+      next.maxAssets = 'Enter a limit of at least 1.';
+    }
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
 
-    const pendingFeat = featureInput.trim();
-    const finalFeatures =
-      pendingFeat && !features.includes(pendingFeat)
-        ? [...features, pendingFeat]
-        : features;
+    const finalFeatures = Array.from(
+      new Set(features.map((f) => f.trim()).filter(Boolean)),
+    );
 
     const payload: UpsertSubscriptionPlanPayload = {
       name: trimmedName,
-      ...(slug.trim() ? { slug: slug.trim() } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),
       price: numericPrice,
       currency: currency.trim().toUpperCase() || 'USD',
       billingCycle,
       durationDays: Number.isNaN(numericDuration) ? 0 : numericDuration,
-      trialDays: numericTrial,
+      trialDays: Number.isNaN(numericTrial) ? 0 : numericTrial,
       features: finalFeatures,
       maxAssets: unlimitedAssets ? null : Math.max(0, Number(maxAssets) || 0),
       isPopular,
@@ -280,7 +332,7 @@ export function PlansPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <p className="font-bold text-slate-900 truncate">{p.name}</p>
-              {p.isPopular ? <StatusBadge label="Popular" tone="blue" /> : null}
+              {p.isPopular ? <StatusBadge label="Recommended" tone="blue" /> : null}
             </div>
             <p className="text-[11px] font-mono text-slate-400 truncate">
               {p.slug || p.id}
@@ -375,41 +427,18 @@ export function PlansPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Subscription Plans
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Configure pricing, billing cycles, trial durations, and asset quotas ({total}{' '}
-            plans).
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void plansQuery.refetch()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            New Plan
-          </button>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+          Subscription Plans
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Configure pricing, billing cycles, trial durations, and asset quotas ({total}{' '}
+          plans).
+        </p>
       </div>
 
-      {/* Filters */}
-      <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="sm:col-span-2">
+      <TableToolbar
+        search={
           <CommonInput
             type="text"
             value={searchInput}
@@ -417,34 +446,56 @@ export function PlansPage() {
             placeholder="Search plan name or slug..."
             leftIcon={<Search className="h-4 w-4" />}
           />
+        }
+      >
+        <div className="w-full sm:w-40">
+          <CommonSelect
+            value={cycleFilter}
+            onChange={(e) => {
+              setPage(1);
+              setCycleFilter(e.target.value);
+            }}
+          >
+            <option value="">All Cycles</option>
+            <option value="free">Free</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="lifetime">Lifetime</option>
+          </CommonSelect>
         </div>
 
-        <CommonSelect
-          value={cycleFilter}
-          onChange={(e) => {
-            setPage(1);
-            setCycleFilter(e.target.value);
-          }}
-        >
-          <option value="">All Cycles</option>
-          <option value="free">Free</option>
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-          <option value="lifetime">Lifetime</option>
-        </CommonSelect>
+        <div className="w-full sm:w-44">
+          <CommonSelect
+            value={activeFilter}
+            onChange={(e) => {
+              setPage(1);
+              setActiveFilter(e.target.value);
+            }}
+          >
+            <option value="">All Visibility</option>
+            <option value="true">Active Only</option>
+            <option value="false">Inactive / Hidden</option>
+          </CommonSelect>
+        </div>
 
-        <CommonSelect
-          value={activeFilter}
-          onChange={(e) => {
-            setPage(1);
-            setActiveFilter(e.target.value);
-          }}
+        <button
+          type="button"
+          onClick={() => void plansQuery.refetch()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
-          <option value="">All Visibility</option>
-          <option value="true">Active Only</option>
-          <option value="false">Inactive / Hidden</option>
-        </CommonSelect>
-      </div>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+        <button
+          type="button"
+          onClick={openCreateModal}
+          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          New Plan
+        </button>
+      </TableToolbar>
 
       {/* Common Table with Pagination */}
       <CommonTable
@@ -484,203 +535,239 @@ export function PlansPage() {
         onClose={() => setEditorOpen(false)}
         title={editingId ? 'Edit Subscription Plan' : 'Create Subscription Plan'}
         subtitle="Configure pricing, trial window, features, and visibility"
-        maxWidth="max-w-xl"
+        maxWidth="max-w-2xl"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setEditorOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="plan-form" disabled={saving} className="min-w-32">
+              {saving ? 'Saving...' : editingId ? 'Update Plan' : 'Create Plan'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleSavePlan} className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-3">
-            <CommonFormField label="Plan Name" required>
-              <CommonInput
-                type="text"
-                required
+        <form id="plan-form" onSubmit={handleSavePlan} noValidate className="space-y-5">
+          <div className="grid gap-4">
+            <Field label="Plan Name" required error={errors.name}>
+              <Input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError('name');
+                }}
+                aria-invalid={Boolean(errors.name)}
                 placeholder="Ownora Pro Monthly"
               />
-            </CommonFormField>
-
-            <CommonFormField label="Unique Slug (Optional)">
-              <CommonInput
-                type="text"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                placeholder="premium-monthly"
-                className="font-mono"
-              />
-            </CommonFormField>
+            </Field>
           </div>
 
-          <CommonFormField label="Description">
-            <CommonTextarea
-              rows={2}
+          <Field label="Description" hint="Optional">
+            <Textarea
+              rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Subscribe to premium for unlimited asset tracking..."
             />
-          </CommonFormField>
+          </Field>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <CommonFormField label="Price" required>
-              <CommonInput
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Field label="Price" required error={errors.price}>
+              <Input
                 type="number"
                 min={0}
                 step="0.01"
-                required
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  clearError('price');
+                }}
+                aria-invalid={Boolean(errors.price)}
+                placeholder="0.00"
               />
-            </CommonFormField>
+            </Field>
 
-            <CommonFormField label="Currency">
-              <CommonSelect
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
-                <option value="BDT">BDT</option>
-              </CommonSelect>
-            </CommonFormField>
+            <Field label="Currency">
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {['USD', 'EUR', 'GBP', 'BDT'].map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
 
-            <CommonFormField label="Billing Cycle" required>
-              <CommonSelect
+            <Field label="Billing Cycle" required>
+              <Select
                 value={billingCycle}
-                onChange={(e) =>
-                  handleCycleChange(e.target.value as BillingCycle)
-                }
+                onValueChange={(v) => handleCycleChange(v as BillingCycle)}
               >
-                <option value="free">free</option>
-                <option value="monthly">monthly</option>
-                <option value="yearly">yearly</option>
-                <option value="lifetime">lifetime</option>
-              </CommonSelect>
-            </CommonFormField>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="free">Free</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
+                  <SelectItem value="lifetime">Lifetime</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <CommonFormField label="Duration (Days)" required>
-              <CommonInput
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Field label="Duration (Days)" required error={errors.durationDays}>
+              <Input
                 type="number"
                 min={0}
-                required
                 value={durationDays}
-                onChange={(e) => setDurationDays(e.target.value)}
+                onChange={(e) => {
+                  setDurationDays(e.target.value);
+                  clearError('durationDays');
+                }}
+                aria-invalid={Boolean(errors.durationDays)}
               />
-            </CommonFormField>
+            </Field>
 
-            <CommonFormField label="Free Trial (0-90d)">
-              <CommonInput
+            <Field label="Free Trial (0-90d)" error={errors.trialDays}>
+              <Input
                 type="number"
                 min={0}
                 max={90}
                 value={trialDays}
-                onChange={(e) => setTrialDays(e.target.value)}
+                onChange={(e) => {
+                  setTrialDays(e.target.value);
+                  clearError('trialDays');
+                }}
+                aria-invalid={Boolean(errors.trialDays)}
               />
-            </CommonFormField>
+            </Field>
 
-            <CommonFormField label="Sort Order">
-              <CommonInput
+            <Field label="Sort Order">
+              <Input
                 type="number"
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
               />
-            </CommonFormField>
+            </Field>
           </div>
 
           {/* Max Assets */}
-          <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex flex-wrap items-center justify-between gap-3">
-            <CommonCheckbox
-              label="Unlimited Assets (maxAssets: null)"
-              checked={unlimitedAssets}
-              onChange={(e) => setUnlimitedAssets(e.target.checked)}
-            />
-            {!unlimitedAssets ? (
-              <CommonInput
-                type="number"
-                min={1}
-                value={maxAssets}
-                onChange={(e) => setMaxAssets(e.target.value)}
-                placeholder="Max assets limit"
-                className="w-32"
+          <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label htmlFor="unlimited-assets" className="text-sm">
+                  Unlimited assets
+                </Label>
+                <p className="mt-1 text-xs text-slate-500">
+                  Turn off to set a maximum asset limit.
+                </p>
+              </div>
+              <Switch
+                id="unlimited-assets"
+                checked={unlimitedAssets}
+                onCheckedChange={setUnlimitedAssets}
               />
+            </div>
+            {!unlimitedAssets ? (
+              <Field label="Max Assets" required error={errors.maxAssets}>
+                <Input
+                  type="number"
+                  min={1}
+                  value={maxAssets}
+                  onChange={(e) => {
+                    setMaxAssets(e.target.value);
+                    clearError('maxAssets');
+                  }}
+                  aria-invalid={Boolean(errors.maxAssets)}
+                  placeholder="e.g. 50"
+                />
+              </Field>
             ) : null}
           </div>
 
           {/* Features List */}
-          <CommonFormField label="Plan Features">
-            <div className="flex gap-2">
-              <CommonInput
-                type="text"
-                value={featureInput}
-                onChange={(e) => setFeatureInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addFeature();
-                  }
-                }}
-                placeholder="Add feature bullet..."
-              />
-              <button
-                type="button"
-                onClick={addFeature}
-                className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0"
-              >
-                Add
-              </button>
-            </div>
-            {features.length > 0 ? (
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {features.map((feat, idx) => (
-                  <span
-                    key={`${feat}-${idx}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200/60 px-2.5 py-1 text-xs font-medium text-blue-800"
-                  >
-                    {feat}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFeatures((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="text-blue-500 hover:text-blue-900 cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </span>
-                ))}
+          <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label className="text-sm">Plan Features</Label>
+                <p className="mt-1 text-xs text-slate-500">
+                  Shown as bullet points on the pricing card.
+                </p>
               </div>
-            ) : null}
-          </CommonFormField>
+              <Button variant="outline" onClick={addFeature} className="h-9 shrink-0">
+                <Plus className="h-4 w-4" />
+                Add Feature
+              </Button>
+            </div>
 
-          {/* Toggles */}
-          <div className="flex flex-wrap gap-6 pt-1">
-            <CommonCheckbox
-              label="Highlight as Popular"
-              checked={isPopular}
-              onChange={(e) => setIsPopular(e.target.checked)}
-            />
-            <CommonCheckbox
-              label="Active / Visible to Users"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-            />
+            <div className="space-y-2">
+              {features.map((feat, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[11px] font-bold text-[#0162FD]">
+                    {idx + 1}
+                  </span>
+                  <Input
+                    autoFocus={focusFeature === idx}
+                    value={feat}
+                    onChange={(e) => updateFeature(idx, e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addFeature();
+                      }
+                    }}
+                    placeholder={`Feature ${idx + 1}, e.g. Warranty expiry reminders`}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove feature ${idx + 1}`}
+                    onClick={() => removeFeature(idx)}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="pt-2 flex justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => setEditorOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
-            >
-              {saving ? 'Saving...' : editingId ? 'Update Plan' : 'Create Plan'}
-            </button>
+          {/* Status & Recommended */}
+          <div className="rounded-xl border border-slate-200 divide-y divide-slate-100">
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div>
+                <Label htmlFor="plan-status" className="text-sm">
+                  Status:{' '}
+                  <span className={isActive ? 'text-emerald-600' : 'text-slate-500'}>
+                    {isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </Label>
+                <p className="mt-1 text-xs text-slate-500">
+                  Active plans are visible to users and can be subscribed to.
+                </p>
+              </div>
+              <Switch id="plan-status" checked={isActive} onCheckedChange={setIsActive} />
+            </div>
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div>
+                <Label htmlFor="plan-recommended" className="text-sm">
+                  Recommended
+                </Label>
+                <p className="mt-1 text-xs text-slate-500">
+                  Highlight this plan as the recommended choice.
+                </p>
+              </div>
+              <Switch
+                id="plan-recommended"
+                checked={isPopular}
+                onCheckedChange={setIsPopular}
+              />
+            </div>
           </div>
         </form>
       </CommonModal>

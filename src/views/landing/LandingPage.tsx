@@ -1,16 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, type MouseEvent } from 'react';
-import { MotionConfig } from 'framer-motion';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { useToast } from '../../components/Toast';
+import { AmbientBackground } from '../../components/landing/AmbientBackground';
+import { CaptureChannelsSection } from '../../components/landing/CaptureChannelsSection';
 import { DownloadSection } from '../../components/landing/DownloadSection';
+import { FaqSection } from '../../components/landing/FaqSection';
 import { FeaturesSection } from '../../components/landing/FeaturesSection';
 import { GuidesSection } from '../../components/landing/GuidesSection';
 import { HeroSection } from '../../components/landing/HeroSection';
-import { MobileAppBar } from '../../components/landing/MobileAppBar';
 import { ScrollProgressBar } from '../../components/landing/MotionPrimitives';
+import { SecuritySection } from '../../components/landing/SecuritySection';
 import { SubscriptionsSection } from '../../components/landing/SubscriptionsSection';
 import { WorkflowSection } from '../../components/landing/WorkflowSection';
 import { FALLBACK_SUBSCRIPTION_PLANS } from '../../components/landing/landingData';
@@ -52,23 +54,24 @@ export function LandingPage() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#0A0F1C] overflow-x-clip">
-        <ScrollProgressBar />
-        <PublicNavbar />
+    <div className="relative min-h-screen bg-[#050811] text-slate-50 overflow-x-clip flex flex-col">
+      <AmbientBackground variant="dark" />
+      <ScrollProgressBar />
+      <PublicNavbar dark />
 
-        <main className="bg-white overflow-x-clip">
-          <HeroSection onSectionJump={handleInPageJump} />
-          <FeaturesSection />
-          <WorkflowSection />
-          <SubscriptionsSection plans={plans} />
-          <GuidesSection />
-          <DownloadSection onStoreClick={handleStoreClick} />
-        </main>
+      <main className="relative z-10 flex-1 overflow-x-clip">
+        <HeroSection onSectionJump={handleInPageJump} />
+        <FeaturesSection />
+        <CaptureChannelsSection />
+        <WorkflowSection />
+        <GuidesSection />
+        <SecuritySection />
+        <SubscriptionsSection plans={plans} onSectionJump={handleInPageJump} />
+        <FaqSection />
+        <DownloadSection onStoreClick={handleStoreClick} />
+      </main>
 
-        <PublicFooter />
-        <MobileAppBar />
-      </div>
-    </MotionConfig>
+      <PublicFooter dark />
+    </div>
   );
 }

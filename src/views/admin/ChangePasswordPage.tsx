@@ -18,7 +18,7 @@ import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 
-export function ChangePasswordPage() {
+export function ChangePasswordPage({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const toast = useToast();
 
@@ -43,11 +43,36 @@ export function ChangePasswordPage() {
       setConfirmPassword('');
     },
     onError: (err) => {
-      toast.error(
-        err instanceof ApiError ? err.message : 'Failed to change password.',
-      );
+      const message =
+        err instanceof ApiError ? err.message : 'Failed to change password.';
+      const fields = err instanceof ApiError ? err.fieldErrors : {};
+      const mapped = {
+        currentPassword: fields.currentPassword,
+        newPassword: fields.newPassword,
+        confirmPassword: fields.confirmPassword,
+      };
+      // No field info from the API: attribute the message to the likeliest field.
+      if (!mapped.currentPassword && !mapped.newPassword && !mapped.confirmPassword) {
+        if (/current|old|incorrect|wrong/i.test(message)) {
+          mapped.currentPassword = message;
+        } else if (/confirm|match/i.test(message)) {
+          mapped.confirmPassword = message;
+        } else if (/new|password/i.test(message)) {
+          mapped.newPassword = message;
+        }
+      }
+      setErrors(mapped);
+      if (!Object.values(mapped).some(Boolean)) toast.error(message);
     },
   });
+
+  const [errors, setErrors] = useState<{
+    currentPassword?: string;
+    newPassword?: string;
+    confirmPassword?: string;
+  }>({});
+  const clearError = (key: keyof typeof errors) =>
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
 
   const hasMinLength = newPassword.length >= 8;
   const hasMixedCaseOrDigit =
@@ -57,18 +82,8 @@ export function ChangePasswordPage() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!currentPassword) {
-      toast.error('Please enter your current password.');
-      return;
-    }
-    if (!hasMinLength) {
-      toast.error('New password must be at least 8 characters.');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error('Confirm password does not match.');
-      return;
-    }
+    // Sent to the API as-is; its validation errors are shown under the fields.
+    setErrors({});
     passwordMutation.mutate({
       currentPassword,
       newPassword,
@@ -77,26 +92,28 @@ export function ChangePasswordPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Change Password
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Keep your Super Admin account protected by updating your password
-            regularly.
-          </p>
-        </div>
+    <div className="w-full space-y-6">
+      {!embedded ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+              Change Password
+            </h1>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Keep your Super Admin account protected by updating your password
+              regularly.
+            </p>
+          </div>
 
-        <Link
-          href="/admin/profile"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors self-start sm:self-auto"
-        >
-          <UserCog className="h-3.5 w-3.5" />
-          <span>Profile Settings</span>
-        </Link>
-      </div>
+          <Link
+            href="/admin/profile"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors self-start sm:self-auto"
+          >
+            <UserCog className="h-3.5 w-3.5" />
+            <span>Profile Settings</span>
+          </Link>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Security Summary & Rules Card */}
@@ -165,6 +182,7 @@ export function ChangePasswordPage() {
         {/* Right Password Form */}
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="lg:col-span-8 ownora-card p-6 sm:p-8 space-y-5"
         >
           <div className="pb-4 border-b border-slate-100">
@@ -176,12 +194,19 @@ export function ChangePasswordPage() {
             </p>
           </div>
 
-          <CommonFormField label="Current Password" required>
+          <CommonFormField
+            label="Current Password"
+            required
+            error={errors.currentPassword}
+          >
             <CommonInput
               type={showCurrent ? 'text' : 'password'}
-              required
+              invalid={Boolean(errors.currentPassword)}
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              onChange={(e) => {
+                setCurrentPassword(e.target.value);
+                clearError('currentPassword');
+              }}
               placeholder="Enter current password"
               leftIcon={<Lock className="h-4 w-4" />}
               rightElement={
@@ -206,13 +231,17 @@ export function ChangePasswordPage() {
               label="New Password"
               required
               hint="Minimum 8 characters"
+              error={errors.newPassword}
             >
               <CommonInput
                 type={showNew ? 'text' : 'password'}
-                required
-                minLength={8}
+                invalid={Boolean(errors.newPassword)}
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  clearError('newPassword');
+                  clearError('confirmPassword');
+                }}
                 placeholder="Enter new password"
                 leftIcon={<KeyRound className="h-4 w-4" />}
                 rightElement={
@@ -232,13 +261,27 @@ export function ChangePasswordPage() {
               />
             </CommonFormField>
 
-            <CommonFormField label="Confirm New Password" required>
+            <CommonFormField
+              label="Confirm New Password"
+              required
+              error={
+                errors.confirmPassword ||
+                (confirmPassword && newPassword !== confirmPassword
+                  ? 'Passwords do not match.'
+                  : null)
+              }
+            >
               <CommonInput
                 type={showConfirm ? 'text' : 'password'}
-                required
-                minLength={8}
+                invalid={Boolean(
+                  errors.confirmPassword ||
+                    (confirmPassword && newPassword !== confirmPassword),
+                )}
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  clearError('confirmPassword');
+                }}
                 placeholder="Re-enter new password"
                 leftIcon={<KeyRound className="h-4 w-4" />}
                 rightElement={
@@ -266,6 +309,7 @@ export function ChangePasswordPage() {
                 setCurrentPassword('');
                 setNewPassword('');
                 setConfirmPassword('');
+                setErrors({});
               }}
               className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
