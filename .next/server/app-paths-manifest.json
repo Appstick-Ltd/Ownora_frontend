@@ -1,5 +1,0 @@
-{
-  "/page": "app/page.js",
-  "/mc-portal/auth/page": "app/mc-portal/auth/page.js",
-  "/admin/dashboard/page": "app/admin/dashboard/page.js"
-}
