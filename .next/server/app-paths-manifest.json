@@ -1,7 +1,3 @@
 {
-  "/admin/profile/page": "app/admin/profile/page.js",
-  "/admin/policy/page": "app/admin/policy/page.js",
-  "/admin/subscriptions/page": "app/admin/subscriptions/page.js",
-  "/admin/notifications/page": "app/admin/notifications/page.js",
-  "/admin/dashboard/page": "app/admin/dashboard/page.js"
+  "/page": "app/page.js"
 }
