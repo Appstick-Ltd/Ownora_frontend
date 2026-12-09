@@ -6,6 +6,8 @@ import {
   extractPaginated,
   parseAdminNotificationsResult,
   parseAdminReferralSettings,
+  parseFaq,
+  parseSiteSettings,
   parseAdminReferralsResult,
   parseAdminUser,
   parseAdminUserDetails,
@@ -25,6 +27,8 @@ import type {
   AdminDashboardStats,
   AdminNotificationsResult,
   AdminReferralSettings,
+  FaqRecord,
+  SiteSettingsData,
   AdminReferralsResult,
   AdminSendNotificationPayload,
   AdminUserDetails,
@@ -608,6 +612,7 @@ export const adminApi = {
     event?: string;
     planSlug?: string;
     isTrial?: string;
+    userId?: string;
   }): Promise<PaginatedResult<SubscriptionTransactionItem>> {
     const res = await request<unknown>('/api/admin/subscriptions', {
       query: {
@@ -617,6 +622,7 @@ export const adminApi = {
         event: params.event,
         planSlug: params.planSlug,
         isTrial: params.isTrial,
+        userId: params.userId,
       },
     });
     return extractPaginated(
@@ -869,6 +875,7 @@ export const adminApi = {
     limit?: number;
     search?: string;
     purchaseType?: string;
+    userId?: string;
   }): Promise<PaginatedResult<MonitorPurchaseItem>> {
     const res = await request<unknown>('/api/admin/purchases', {
       query: {
@@ -876,6 +883,7 @@ export const adminApi = {
         limit: params.limit ?? 15,
         search: params.search,
         purchaseType: params.purchaseType,
+        userId: params.userId,
       },
     });
     return extractPaginated(
@@ -892,6 +900,7 @@ export const adminApi = {
     limit?: number;
     search?: string;
     warrantyStatus?: string;
+    userId?: string;
   }): Promise<PaginatedResult<MonitorAssetItem>> {
     const res = await request<unknown>('/api/admin/assets', {
       query: {
@@ -899,6 +908,7 @@ export const adminApi = {
         limit: params.limit ?? 15,
         search: params.search,
         warrantyStatus: params.warrantyStatus,
+        userId: params.userId,
       },
     });
     return extractPaginated(
@@ -916,6 +926,7 @@ export const adminApi = {
     search?: string;
     status?: string;
     expireSoonDays?: number;
+    userId?: string;
   }): Promise<PaginatedResult<MonitorWarrantyItem>> {
     const res = await request<unknown>('/api/admin/warranties', {
       query: {
@@ -924,6 +935,7 @@ export const adminApi = {
         search: params.search,
         status: params.status,
         expireSoonDays: params.expireSoonDays,
+        userId: params.userId,
       },
     });
     return extractPaginated(
@@ -936,9 +948,10 @@ export const adminApi = {
   },
 
   async fetchPublicSubscriptionPlans(): Promise<SubscriptionPlanItem[] | null> {
-    if (!sessionStore.getAccessToken()) return null;
     try {
-      const res = await request<unknown>('/api/subscriptions/plans');
+      const res = await request<unknown>('/api/public/subscription-plans', {
+        requiresAuth: false,
+      });
       const map = asRecord(res.data);
       const list = Array.isArray(res.data)
         ? res.data
@@ -952,7 +965,92 @@ export const adminApi = {
         .filter((r): r is Record<string, unknown> => r !== null)
         .map(parseSubscriptionPlan)
         .filter((p) => p.isActive);
-      return parsed.length > 0 ? parsed : null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  },
+
+  // -------------------- Site settings & FAQ --------------------
+
+  async getSiteSettings(): Promise<SiteSettingsData> {
+    const res = await request<unknown>('/api/admin/site-settings');
+    return parseSiteSettings(res.data);
+  },
+
+  async updateSiteSettings(
+    payload: SiteSettingsData,
+  ): Promise<{ data: SiteSettingsData; msg: string }> {
+    const res = await request<unknown>('/api/admin/site-settings', {
+      method: 'PUT',
+      body: payload,
+    });
+    return {
+      data: parseSiteSettings(res.data ?? payload),
+      msg: res.msg || 'Site settings updated',
+    };
+  },
+
+  async listFaqs(): Promise<FaqRecord[]> {
+    const res = await request<unknown>('/api/admin/faqs');
+    return (Array.isArray(res.data) ? res.data : [])
+      .map((x) => asRecord(x))
+      .filter((r): r is Record<string, unknown> => r !== null)
+      .map(parseFaq);
+  },
+
+  async createFaq(
+    payload: Pick<FaqRecord, 'question' | 'answer' | 'isActive'> & {
+      sortOrder?: number;
+    },
+  ): Promise<string> {
+    const res = await request<unknown>('/api/admin/faqs', {
+      method: 'POST',
+      body: payload,
+    });
+    return res.msg || 'FAQ created';
+  },
+
+  async updateFaq(
+    id: string,
+    payload: Partial<Pick<FaqRecord, 'question' | 'answer' | 'isActive' | 'sortOrder'>>,
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/faqs/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'FAQ updated';
+  },
+
+  async deleteFaq(id: string): Promise<string> {
+    const res = await request<unknown>(`/api/admin/faqs/${id}`, {
+      method: 'DELETE',
+    });
+    return res.msg || 'FAQ deleted';
+  },
+
+  /** Public (no login) site settings for the landing page. */
+  async fetchPublicSiteSettings(): Promise<SiteSettingsData | null> {
+    try {
+      const res = await request<unknown>('/api/public/site-settings', {
+        requiresAuth: false,
+      });
+      return parseSiteSettings(res.data);
+    } catch {
+      return null;
+    }
+  },
+
+  /** Public (no login) active FAQs for the landing page. */
+  async fetchPublicFaqs(): Promise<FaqRecord[] | null> {
+    try {
+      const res = await request<unknown>('/api/public/faqs', {
+        requiresAuth: false,
+      });
+      return (Array.isArray(res.data) ? res.data : [])
+        .map((x) => asRecord(x))
+        .filter((r): r is Record<string, unknown> => r !== null)
+        .map(parseFaq);
     } catch {
       return null;
     }

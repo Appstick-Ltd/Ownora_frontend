@@ -25,7 +25,7 @@ import {
   DualBarChart,
   WarrantyDonutChart,
 } from '../../components/AnalyticsCharts';
-import { TableImage } from '../../components/common';
+import { TableImage, UserLink } from '../../components/common';
 import { StatCard } from '../../components/StatCard';
 import {
   StatusBadge,
@@ -453,7 +453,7 @@ export function DashboardPage() {
               },
               {
                 to: '/admin/subscriptions',
-                label: 'Subscription Logs',
+                label: 'Subscription History',
                 icon: CreditCard,
               },
             ].map((item) => (
@@ -530,9 +530,11 @@ export function DashboardPage() {
                           fallback={(u.name || u.email || 'U').charAt(0).toUpperCase()}
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-slate-950 truncate">
-                            {u.name}
-                          </p>
+                          <UserLink
+                            userId={u.id}
+                            name={u.name}
+                            className="block text-sm font-bold text-slate-950 truncate"
+                          />
                           <p className="text-xs text-slate-500 truncate">
                             {u.email}
                           </p>
@@ -563,7 +565,8 @@ export function DashboardPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-950 truncate">
-                          {txn.planName} &mdash; {txn.userName}
+                          {txn.planName} &mdash;{' '}
+                          <UserLink userId={txn.userId} name={txn.userName} />
                         </p>
                         <p className="text-xs text-slate-500">
                           {formatDate(txn.createdAt)}

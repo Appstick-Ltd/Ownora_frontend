@@ -11,7 +11,10 @@ export const COMMON_FIELD_BASE =
   'w-full rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-[#0162FD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0162FD]/15 disabled:opacity-60';
 
 export const COMMON_INPUT_CLASS = `${COMMON_FIELD_BASE} h-10 px-3.5`;
-export const COMMON_SELECT_CLASS = `${COMMON_FIELD_BASE} h-10 px-3 cursor-pointer`;
+const SELECT_CHEVRON =
+  "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E\")] bg-[length:1.1rem] bg-[position:right_0.75rem_center] bg-no-repeat";
+
+export const COMMON_SELECT_CLASS = `${COMMON_FIELD_BASE} h-10 appearance-none pl-3.5 pr-10 cursor-pointer ${SELECT_CHEVRON}`;
 export const COMMON_TEXTAREA_CLASS = `${COMMON_FIELD_BASE} px-3.5 py-2.5`;
 
 interface CommonFormFieldProps {

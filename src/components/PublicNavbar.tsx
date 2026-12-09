@@ -10,6 +10,7 @@ import {
   PUBLIC_NAV_OFFSET,
   scrollToLandingSection,
 } from '../lib/scroll';
+import { usePublicSiteSettingsQuery } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
 import { ProfileMenu } from './common/ProfileMenu';
 
@@ -28,9 +29,15 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'FAQ', to: '/#faq', sectionId: 'faq' },
 ];
 
+const SECTION_TO_NAV: Record<string, string> = {
+  channels: 'features',
+  calculator: 'workflow',
+};
+
 export function PublicNavbar({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname();
   const { isAuthenticated, isLoading } = useAuth();
+  const { data: site } = usePublicSiteSettingsQuery();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
@@ -50,8 +57,11 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
   }, [pathname]);
 
   useEffect(() => {
+    let ticking = false;
     const computeActive = () => {
-      setScrolled(window.scrollY > 24);
+      ticking = false;
+      const y = window.scrollY;
+      setScrolled((prev) => (prev ? y > 8 : y > 40));
       if (pathname !== '/') return;
       if (Date.now() < clickLockUntilRef.current) return;
 
@@ -64,7 +74,7 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 40;
       if (nearBottom) {
-        setActiveSection('download');
+        setActiveSection('faq');
         return;
       }
 
@@ -77,15 +87,22 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
           current = id;
         }
       }
-      setActiveSection(current);
+      // Sections without a nav item keep the previous item highlighted (no flicker).
+      setActiveSection(SECTION_TO_NAV[current] ?? current);
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(computeActive);
     };
 
     computeActive();
-    window.addEventListener('scroll', computeActive, { passive: true });
-    window.addEventListener('resize', computeActive, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', computeActive);
-      window.removeEventListener('resize', computeActive);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [pathname]);
 
@@ -116,18 +133,22 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b transition-all duration-300 ${dark
+      className={`sticky top-0 z-50 w-full border-b py-3 transition-[background-color,border-color,box-shadow] duration-300 ease-out ${dark
           ? scrolled
-            ? 'bg-[#050811]/85 backdrop-blur-xl border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)] py-2.5'
-            : 'bg-[#050811]/55 backdrop-blur-md border-white/5 py-3.5'
+            ? 'bg-[#050811]/85 backdrop-blur-xl border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)]'
+            : 'bg-[#050811]/55 backdrop-blur-xl border-white/5 shadow-none'
           : scrolled
-            ? 'bg-white/90 backdrop-blur-md border-slate-200/80 shadow-2xs py-2.5'
-            : 'bg-[#F5F7FA]/90 backdrop-blur-sm border-slate-200/60 py-3 sm:py-3.5'
+            ? 'bg-white/90 backdrop-blur-xl border-slate-200/80 shadow-2xs'
+            : 'bg-[#F5F7FA]/90 backdrop-blur-xl border-slate-200/60 shadow-none'
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         <div onClick={handleLogoClick} className="min-w-0">
-          <BrandLogo to="/" subtitle="Personal Purchase Vault" dark={dark} />
+          <BrandLogo
+            to="/"
+            subtitle={site?.siteTagline || 'Personal Purchase Vault'}
+            dark={dark}
+          />
         </div>
 
         {/* Desktop Nav */}
@@ -145,13 +166,13 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
                 key={item.label}
                 href={item.to}
                 onClick={(e) => handleSectionLinkClick(e, item.sectionId)}
-                className={`px-3.5 py-1.5 rounded-full text-[13.5px] transition-all ${dark
+                className={`px-3.5 py-1.5 rounded-full text-[13.5px] font-medium border transition-colors duration-200 ease-out ${dark
                     ? isActive
-                      ? 'bg-[#0162FD]/20 text-sky-300 font-semibold border border-sky-400/30'
-                      : 'text-slate-300 font-medium hover:text-white hover:bg-white/[0.06]'
+                      ? 'bg-[#0162FD]/20 text-sky-300 border-sky-400/30'
+                      : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]'
                     : isActive
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
-                      : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/80'
+                      ? 'bg-blue-50 text-blue-700 border-blue-100'
+                      : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
               >
                 {item.label}
@@ -211,13 +232,13 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
                 key={item.label}
                 href={item.to}
                 onClick={(e) => handleSectionLinkClick(e, item.sectionId)}
-                className={`block py-3 px-4 rounded-xl text-sm font-semibold transition-colors ${dark
+                className={`block py-3 px-4 rounded-xl text-sm font-semibold border transition-colors duration-200 ${dark
                     ? isActive
-                      ? 'bg-[#0162FD]/20 text-sky-300 border border-sky-400/25'
-                      : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                      ? 'bg-[#0162FD]/20 text-sky-300 border-sky-400/25'
+                      : 'border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white'
                     : isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      ? 'bg-blue-50 text-blue-700 border-blue-100'
+                      : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`}
               >
                 {item.label}

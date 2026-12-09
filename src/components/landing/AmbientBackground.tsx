@@ -22,9 +22,9 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
     const ctx = gsap.context(() => {
       if (sheetRef.current) {
         gsap.to(sheetRef.current, {
-          xPercent: -24,
-          yPercent: -18,
-          duration: 12,
+          xPercent: -8,
+          yPercent: -6,
+          duration: 28,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
@@ -33,11 +33,11 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
 
       if (orbOneRef.current) {
         gsap.to(orbOneRef.current, {
-          x: 160,
-          y: 100,
-          scale: 1.2,
-          opacity: 1,
-          duration: 8,
+          x: 60,
+          y: 40,
+          scale: 1.06,
+          opacity: 0.7,
+          duration: 20,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
@@ -46,11 +46,11 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
 
       if (orbTwoRef.current) {
         gsap.to(orbTwoRef.current, {
-          x: -170,
-          y: 95,
-          scale: 1.22,
-          opacity: 1,
-          duration: 10,
+          x: -60,
+          y: 40,
+          scale: 1.06,
+          opacity: 0.7,
+          duration: 24,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
@@ -59,11 +59,11 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
 
       if (orbThreeRef.current) {
         gsap.to(orbThreeRef.current, {
-          x: 140,
-          y: -110,
-          scale: 1.24,
-          opacity: 1,
-          duration: 11,
+          x: 50,
+          y: -40,
+          scale: 1.06,
+          opacity: 0.7,
+          duration: 26,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
@@ -94,7 +94,7 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
           className="absolute top-0 left-0 h-[160%] w-[160%]"
           style={{
             background:
-              'linear-gradient(125deg, #F1F5FF 0%, #E6F4FF 25%, #E7FBF3 50%, #EEF1FF 75%, #F1F5FF 100%)',
+              'linear-gradient(135deg, #F5F8FF 0%, #F1F7FF 50%, #F5F8FF 100%)',
             willChange: 'transform',
           }}
         />
@@ -103,7 +103,7 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
           className="absolute -top-28 -left-24 h-[520px] w-[520px] rounded-full opacity-85"
           style={{
             background:
-              'radial-gradient(circle, rgba(37,99,235,0.28) 0%, rgba(14,165,233,0.14) 46%, transparent 72%)',
+              'radial-gradient(circle, rgba(37,99,235,0.12) 0%, rgba(14,165,233,0.05) 46%, transparent 72%)',
             willChange: 'transform, opacity',
           }}
         />
@@ -112,7 +112,7 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
           className="absolute top-[20%] -right-24 h-[500px] w-[500px] rounded-full opacity-85"
           style={{
             background:
-              'radial-gradient(circle, rgba(6,182,212,0.25) 0%, rgba(16,185,129,0.15) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(6,182,212,0.10) 0%, rgba(16,185,129,0.05) 48%, transparent 72%)',
             willChange: 'transform, opacity',
           }}
         />
@@ -121,7 +121,7 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
           className="absolute bottom-[-120px] left-[20%] h-[520px] w-[520px] rounded-full opacity-80"
           style={{
             background:
-              'radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(14,165,233,0.12) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(99,102,241,0.09) 0%, rgba(14,165,233,0.05) 48%, transparent 72%)',
             willChange: 'transform, opacity',
           }}
         />
@@ -141,7 +141,7 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
         className="absolute top-0 left-0 h-[160%] w-[160%]"
         style={{
           background:
-            'linear-gradient(125deg, #050811 0%, #071024 30%, #061726 58%, #090F22 82%, #050811 100%)',
+            'linear-gradient(135deg, #050811 0%, #070D1C 50%, #050811 100%)',
           willChange: 'transform',
         }}
       />
@@ -149,10 +149,10 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
       {/* Orb 1: Electric Cobalt Blue glow */}
       <div
         ref={orbOneRef}
-        className="absolute -top-36 -left-28 h-[520px] w-[520px] sm:h-[720px] sm:w-[720px] rounded-full opacity-80"
+        className="absolute -top-36 -left-28 h-[520px] w-[520px] sm:h-[720px] sm:w-[720px] rounded-full opacity-50"
         style={{
           background:
-            'radial-gradient(circle, rgba(1,98,253,0.34) 0%, rgba(14,165,233,0.14) 45%, transparent 70%)',
+            'radial-gradient(circle, rgba(1,98,253,0.16) 0%, rgba(14,165,233,0.06) 45%, transparent 70%)',
           willChange: 'transform, opacity',
         }}
       />
@@ -160,10 +160,10 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
       {/* Orb 2: Cyan -> Emerald Teal glow */}
       <div
         ref={orbTwoRef}
-        className="absolute top-[16%] -right-28 h-[480px] w-[480px] sm:h-[680px] sm:w-[680px] rounded-full opacity-80"
+        className="absolute top-[16%] -right-28 h-[480px] w-[480px] sm:h-[680px] sm:w-[680px] rounded-full opacity-50"
         style={{
           background:
-            'radial-gradient(circle, rgba(6,182,212,0.28) 0%, rgba(16,185,129,0.16) 46%, transparent 70%)',
+            'radial-gradient(circle, rgba(6,182,212,0.10) 0%, rgba(16,185,129,0.05) 46%, transparent 70%)',
           willChange: 'transform, opacity',
         }}
       />
@@ -171,10 +171,10 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
       {/* Orb 3: Deep Sapphire -> Emerald glow */}
       <div
         ref={orbThreeRef}
-        className="absolute bottom-[-140px] left-[22%] h-[500px] w-[500px] sm:h-[720px] sm:w-[720px] rounded-full opacity-75"
+        className="absolute bottom-[-140px] left-[22%] h-[500px] w-[500px] sm:h-[720px] sm:w-[720px] rounded-full opacity-50"
         style={{
           background:
-            'radial-gradient(circle, rgba(37,99,235,0.26) 0%, rgba(16,185,129,0.14) 48%, transparent 70%)',
+            'radial-gradient(circle, rgba(37,99,235,0.12) 0%, rgba(16,185,129,0.05) 48%, transparent 70%)',
           willChange: 'transform, opacity',
         }}
       />

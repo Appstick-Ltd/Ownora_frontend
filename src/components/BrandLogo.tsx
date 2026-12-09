@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePublicSiteSettingsQuery } from '../lib/queries';
 
 interface BrandLogoProps {
   to?: string;
@@ -11,22 +14,23 @@ export function BrandLogo({
   subtitle,
   dark = false,
 }: BrandLogoProps) {
+  const { data: site } = usePublicSiteSettingsQuery();
+  const siteName = site?.siteName || 'Ownora';
+  const logo = site?.siteLogo || '/ownora-logo.png';
   return (
     <Link href={to} className="inline-flex items-center gap-2.5 sm:gap-3 group min-w-0 max-w-full">
       <div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl ownora-gradient p-0.5 flex items-center justify-center overflow-hidden bg-white">
         <img
-          src="/ownora-logo.png"
-          alt="Ownora"
+          src={logo}
+          alt={siteName}
           className="h-full w-full rounded-[10px] object-contain bg-white"
         />
       </div>
       <div className="leading-tight min-w-0">
         <span
-          className={`block font-bold tracking-tight text-[15px] sm:text-base lg:text-lg truncate ${
-            dark ? 'text-white' : 'text-slate-900'
-          }`}
+          className={`block font-bold tracking-tight text-[15px] sm:text-base lg:text-lg truncate `}
         >
-          Ownora
+          {siteName}
         </span>
         {subtitle ? (
           <span

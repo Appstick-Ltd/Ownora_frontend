@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
@@ -16,6 +17,7 @@ import {
 import {
   PageHeader,
   TableImage,
+  UserLink,
   CommonCheckbox,
   CommonFormField,
   CommonInput,
@@ -27,16 +29,14 @@ import {
 } from '../../components/common';
 import {
   StatusBadge,
-  formatEventLabel,
   toneForSubscriptionStatus,
 } from '../../components/StatusBadge';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
-import { formatDate, formatMoney } from '../../lib/format';
+import { formatMoney } from '../../lib/format';
 import { queryKeys } from '../../lib/queries';
 import type {
   AdminAssignSubscriptionPayload,
-  AdminUserDetails,
   AdminUserItem,
 } from '../../lib/types';
 
@@ -50,15 +50,8 @@ export function UsersPage() {
   // Query filters matching GET /api/admin/users
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState('');
   const [activeFilter, setActiveFilter] = useState('');
-  const [verifiedFilter, setVerifiedFilter] = useState('');
   const [planFilter, setPlanFilter] = useState('');
-
-  // Details drawer
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [fallbackUser, setFallbackUser] = useState<AdminUserItem | null>(null);
 
   // Assign subscription modal
   const [assignTarget, setAssignTarget] = useState<AdminUserItem | null>(null);
@@ -92,9 +85,8 @@ export function UsersPage() {
     page,
     limit,
     search,
-    role: roleFilter,
+    role: 'user',
     isActive: activeFilter,
-    isEmailVerified: verifiedFilter,
     plan: planFilter,
   };
 
@@ -102,22 +94,6 @@ export function UsersPage() {
     queryKey: queryKeys.users(userQueryParams),
     queryFn: () => adminApi.listUsers(userQueryParams),
   });
-
-  const detailsQuery = useQuery({
-    queryKey: queryKeys.userDetails(selectedUserId ?? ''),
-    queryFn: () => adminApi.getUserDetails(selectedUserId!),
-    enabled: Boolean(detailsOpen && selectedUserId),
-  });
-
-  useEffect(() => {
-    if (detailsQuery.error) {
-      toast.error(
-        detailsQuery.error instanceof ApiError
-          ? detailsQuery.error.message
-          : 'Failed to load user details.',
-      );
-    }
-  }, [detailsQuery.error, toast]);
 
   const assignMutation = useMutation({
     mutationFn: ({
@@ -162,11 +138,8 @@ export function UsersPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminApi.deleteUser(id),
-    onSuccess: async (msg, deletedId) => {
+    onSuccess: async (msg) => {
       toast.success(msg);
-      if (detailsOpen && selectedUserId === deletedId) {
-        setDetailsOpen(false);
-      }
       setDeleteTarget(null);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
     },
@@ -187,29 +160,10 @@ export function UsersPage() {
       ? usersQuery.error.message
       : 'Failed to load users list.'
     : null;
-  const detailsLoading = detailsQuery.isPending || detailsQuery.isFetching;
-  const selectedUserDetails: AdminUserDetails | null =
-    detailsQuery.data ??
-    (fallbackUser
-      ? {
-          ...fallbackUser,
-          totalPurchasesAmount: 0,
-          warrantiesActive: 0,
-          warrantiesExpiringSoon: 0,
-          warrantiesExpired: 0,
-          subscriptionHistory: [],
-        }
-      : null);
   const mutating =
     assignMutation.isPending ||
     statusMutation.isPending ||
     deleteMutation.isPending;
-
-  const openDetails = (user: AdminUserItem) => {
-    setFallbackUser(user);
-    setSelectedUserId(user.id);
-    setDetailsOpen(true);
-  };
 
   const openAssignModal = (user: AdminUserItem) => {
     setAssignTarget(user);
@@ -260,9 +214,11 @@ export function UsersPage() {
             fallback={u.name.charAt(0).toUpperCase()}
           />
           <div className="min-w-0">
-            <p className="font-semibold text-slate-900 truncate max-w-[180px]">
-              {u.name}
-            </p>
+            <UserLink
+              userId={u.id}
+              name={u.name}
+              className="block font-semibold text-slate-900 truncate max-w-[180px]"
+            />
             <p className="text-xs text-slate-500 truncate max-w-[200px]">
               {u.email}
             </p>
@@ -271,28 +227,17 @@ export function UsersPage() {
       ),
     },
     {
-      key: 'role',
-      header: 'Role / Verification',
-      render: (u) => (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <StatusBadge
-            label={u.role === 'admin' ? 'Admin' : 'User'}
-            tone={u.role === 'admin' ? 'purple' : 'slate'}
-          />
-          {u.isEmailVerified ? (
-            <span
-              title="Email verified"
-              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-            </span>
-          ) : (
-            <span className="text-xs text-amber-600 font-medium">
-              Unverified
-            </span>
-          )}
-        </div>
-      ),
+      key: 'verification',
+      header: 'Email',
+      render: (u) =>
+        u.isEmailVerified ? (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Verified
+          </span>
+        ) : (
+          <span className="text-xs text-amber-600 font-medium">Unverified</span>
+        ),
     },
     {
       key: 'activity',
@@ -337,14 +282,13 @@ export function UsersPage() {
       align: 'right',
       render: (u) => (
         <div className="inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => openDetails(u)}
-            title="Inspect user details"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+          <Link
+            href={`/admin/users/${u.id}`}
+            title="View user profile"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
           >
             <Eye className="h-4 w-4" />
-          </button>
+          </Link>
           <button
             type="button"
             onClick={() => openAssignModal(u)}
@@ -390,7 +334,7 @@ export function UsersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Users &amp; Accounts"
-        subtitle={<>Inspect user portfolios, suspend/activate accounts, or grant Pro plans ({total} users).</>}
+        subtitle={<>Click a user to open their full profile, suspend/activate accounts, or grant Pro plans ({total} users).</>}
       />
 
       <TableToolbar
@@ -406,20 +350,6 @@ export function UsersPage() {
       >
         <div className="w-full sm:w-32">
           <CommonSelect
-            value={roleFilter}
-            onChange={(e) => {
-              setPage(1);
-              setRoleFilter(e.target.value);
-            }}
-          >
-            <option value="">All Roles</option>
-            <option value="user">User</option>
-            <option value="admin">Admin</option>
-          </CommonSelect>
-        </div>
-
-        <div className="w-full sm:w-32">
-          <CommonSelect
             value={activeFilter}
             onChange={(e) => {
               setPage(1);
@@ -429,20 +359,6 @@ export function UsersPage() {
             <option value="">All Status</option>
             <option value="true">Active</option>
             <option value="false">Suspended</option>
-          </CommonSelect>
-        </div>
-
-        <div className="w-full sm:w-40">
-          <CommonSelect
-            value={verifiedFilter}
-            onChange={(e) => {
-              setPage(1);
-              setVerifiedFilter(e.target.value);
-            }}
-          >
-            <option value="">All Verification</option>
-            <option value="true">Email Verified</option>
-            <option value="false">Unverified</option>
           </CommonSelect>
         </div>
 
@@ -497,144 +413,6 @@ export function UsersPage() {
         }}
       />
 
-      {/* User Details Drawer */}
-      <CommonModal
-        open={detailsOpen}
-        onClose={() => setDetailsOpen(false)}
-        title={selectedUserDetails?.name || 'User Details'}
-        subtitle={selectedUserDetails?.email}
-        drawer
-        maxWidth="max-w-xl"
-      >
-        {selectedUserDetails ? (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge
-                  label={selectedUserDetails.isActive ? 'Active' : 'Suspended'}
-                  tone={selectedUserDetails.isActive ? 'emerald' : 'red'}
-                />
-                <StatusBadge
-                  label={
-                    selectedUserDetails.isEmailVerified
-                      ? 'Verified Email'
-                      : 'Unverified'
-                  }
-                  tone={selectedUserDetails.isEmailVerified ? 'blue' : 'amber'}
-                />
-                <StatusBadge
-                  label={`Currency: ${selectedUserDetails.currency}`}
-                  tone="slate"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => openAssignModal(selectedUserDetails)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
-              >
-                <Crown className="h-3.5 w-3.5" />
-                Assign Plan
-              </button>
-            </div>
-
-            {detailsLoading ? (
-              <p className="text-xs text-slate-500">Loading detailed stats...</p>
-            ) : null}
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl border border-slate-200 p-3.5">
-                <p className="text-xs text-slate-500">Purchases</p>
-                <p className="text-lg font-bold text-slate-900 mt-1">
-                  {selectedUserDetails.purchasesCount}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 p-3.5">
-                <p className="text-xs text-slate-500">Assets Tracked</p>
-                <p className="text-lg font-bold text-slate-900 mt-1">
-                  {selectedUserDetails.assetsCount}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 p-3.5 col-span-2 sm:col-span-1">
-                <p className="text-xs text-slate-500">Assets Value</p>
-                <p className="text-lg font-bold text-blue-600 mt-1">
-                  {formatMoney(
-                    selectedUserDetails.totalAssetsValue,
-                    selectedUserDetails.currency,
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 p-4 space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Warranty Summary
-              </h3>
-              <div className="flex flex-wrap gap-4 text-sm">
-                <span>
-                  Active:{' '}
-                  <strong className="text-emerald-700">
-                    {selectedUserDetails.warrantiesActive}
-                  </strong>
-                </span>
-                <span>
-                  Expiring Soon:{' '}
-                  <strong className="text-amber-600">
-                    {selectedUserDetails.warrantiesExpiringSoon}
-                  </strong>
-                </span>
-                <span>
-                  Expired:{' '}
-                  <strong className="text-red-600">
-                    {selectedUserDetails.warrantiesExpired}
-                  </strong>
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Subscription &amp; Trial History
-              </h3>
-              {selectedUserDetails.subscriptionHistory.length === 0 ? (
-                <p className="text-sm text-slate-500 rounded-xl bg-slate-50 p-4 border border-slate-100">
-                  No subscription or trial transactions recorded for this user.
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  {selectedUserDetails.subscriptionHistory.map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl border border-slate-200 p-3.5 text-sm flex items-start justify-between gap-3"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <StatusBadge
-                            label={formatEventLabel(item.event)}
-                            tone={toneForSubscriptionStatus(item.event)}
-                          />
-                          <span className="font-semibold text-slate-900">
-                            {item.planName}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-1">
-                          {formatDate(item.createdAt, true)}
-                          {item.note ? ` • ${item.note}` : ''}
-                        </p>
-                      </div>
-                      <StatusBadge
-                        label={item.isTrial ? 'Free Trial' : 'Subscribed'}
-                        tone={item.isTrial ? 'blue' : 'emerald'}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        ) : null}
-      </CommonModal>
-
       {/* Assign Subscription Common Modal */}
       <CommonModal
         open={Boolean(assignTarget)}
@@ -645,7 +423,7 @@ export function UsersPage() {
         }
       >
         <form onSubmit={handleAssignSubmit} className="space-y-4">
-          <CommonFormField label="Target Plan ID or Slug" required>
+          <CommonFormField label="Plan" required>
             {plans.length > 0 ? (
               <CommonSelect
                 value={assignPlanId}
@@ -653,8 +431,7 @@ export function UsersPage() {
               >
                 {plans.map((p) => (
                   <option key={p.id} value={p.slug || p.id}>
-                    {p.name} ({p.slug || p.id}) —{' '}
-                    {formatMoney(p.price, p.currency)}/{p.billingCycle}
+                    {p.name} — {formatMoney(p.price, p.currency)} / {p.billingCycle}
                   </option>
                 ))}
               </CommonSelect>
@@ -679,43 +456,43 @@ export function UsersPage() {
                   )
                 }
               >
-                <option value="active">active</option>
-                <option value="trialing">trialing</option>
-                <option value="cancelled">cancelled</option>
-                <option value="expired">expired</option>
+                <option value="active">Active</option>
+                <option value="trialing">Trialing</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="expired">Expired</option>
               </CommonSelect>
             </CommonFormField>
 
-            <CommonFormField label="Duration Override (Days)">
+            <CommonFormField label="Duration (days)">
               <CommonInput
                 type="number"
                 min={0}
                 value={assignDurationDays}
                 onChange={(e) => setAssignDurationDays(e.target.value)}
-                placeholder="Default from plan"
+                placeholder="Plan default"
               />
             </CommonFormField>
           </div>
 
-          <div className="flex flex-wrap gap-6 pt-1">
+          <div className="flex flex-wrap gap-x-6 gap-y-2.5 rounded-xl bg-slate-50/70 border border-slate-100 px-3.5 py-3">
             <CommonCheckbox
-              label="Mark as Trial (isTrial)"
+              label="Mark as trial"
               checked={assignIsTrial}
               onChange={(e) => setAssignIsTrial(e.target.checked)}
             />
             <CommonCheckbox
-              label="Auto Renew (autoRenew)"
+              label="Auto-renew"
               checked={assignAutoRenew}
               onChange={(e) => setAssignAutoRenew(e.target.checked)}
             />
           </div>
 
-          <CommonFormField label="Admin Note (Optional)">
+          <CommonFormField label="Note (optional)">
             <CommonInput
               type="text"
               value={assignNote}
               onChange={(e) => setAssignNote(e.target.value)}
-              placeholder="Granted complimentary pro access"
+              placeholder="e.g. Complimentary Pro access"
             />
           </CommonFormField>
 

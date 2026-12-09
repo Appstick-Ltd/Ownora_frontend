@@ -12,6 +12,7 @@ import {
   CommonSelect,
   CommonTable,
   TableToolbar,
+  UserLink,
   type CommonTableColumn,
 } from '../../components/common';
 import {
@@ -188,7 +189,7 @@ export function SubscriptionsPage() {
       header: 'User',
       render: (txn) => (
         <div>
-          <p className="font-semibold text-slate-900">{txn.userName}</p>
+          <UserLink userId={txn.userId} name={txn.userName} className="block font-semibold text-slate-900" />
           {txn.userEmail ? (
             <p className="text-xs text-slate-500">{txn.userEmail}</p>
           ) : null}
@@ -263,7 +264,7 @@ export function SubscriptionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Subscription &amp; Trial Activity"
+        title="Subscription History"
         subtitle={<>Audit user plan activations, free trials, renewals, cancellations &amp; admin grants ({total}{' '} records).</>}
       />
 

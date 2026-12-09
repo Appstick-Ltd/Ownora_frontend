@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { DM_Sans, JetBrains_Mono, Outfit } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Providers } from '../components/Providers';
+import { API_BASE_URL } from '../lib/config';
 import './globals.css';
 
 const dmSans = DM_Sans({
@@ -22,14 +23,36 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
 });
 
-export const metadata: Metadata = {
-  title: 'Ownora — Personal Purchase, Receipt & Warranty Platform',
-  description:
-    'Track personal purchases, store invoice PDFs and receipt photos, monitor asset resale value, and catch warranty and return deadlines early.',
-  icons: {
-    icon: '/ownora-logo.png',
-  },
-};
+const FALLBACK_TITLE = 'Ownora — Personal Purchase, Receipt & Warranty Platform';
+const FALLBACK_DESCRIPTION =
+  'Track personal purchases, store invoice PDFs and receipt photos, monitor asset resale value, and catch warranty and return deadlines early.';
+
+/** Title, description & favicon come from Admin → General Settings. */
+export async function generateMetadata(): Promise<Metadata> {
+  let site: Record<string, string> | null = null;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/public/site-settings`, {
+      next: { revalidate: 60 },
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { data?: Record<string, string> };
+      site = json.data ?? null;
+    }
+  } catch {
+    site = null;
+  }
+
+  const title = site?.metaTitle || FALLBACK_TITLE;
+  const description = site?.metaDescription || FALLBACK_DESCRIPTION;
+  const favicon = site?.siteFavicon || site?.siteLogo || '/ownora-logo.png';
+
+  return {
+    title,
+    description,
+    icons: { icon: favicon },
+    openGraph: { title, description, siteName: site?.siteName || 'Ownora' },
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -3,10 +3,14 @@
 import { useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { Reveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
-import { FAQ_ITEMS } from './landingData';
+import { usePublicFaqsQuery } from '../../lib/queries';
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number>(0);
+  const { data: faqs = [] } = usePublicFaqsQuery();
+  const items = (faqs ?? []).map((f) => ({ id: f.id, q: f.question, a: f.answer }));
+
+  if (items.length === 0) return null;
 
   return (
     <section id="faq" className="scroll-mt-20 py-16 sm:py-22">
@@ -28,10 +32,10 @@ export function FaqSection() {
         </Reveal>
 
         <StaggerGroup className="mt-10 sm:mt-12 max-w-3xl mx-auto space-y-3.5">
-          {FAQ_ITEMS.map((item, idx) => {
+          {items.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <StaggerItem key={item.q}>
+              <StaggerItem key={item.id}>
                 <div
                   className={`ownora-glass-card transition-all ${isOpen ? '!border-sky-400/50 bg-[#131F38]/90' : ''
                     }`}

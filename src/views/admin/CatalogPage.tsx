@@ -255,26 +255,38 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
       key: 'actions',
       header: 'Actions',
       align: 'right',
-      render: (item) => (
-        <div className="inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => openEditModal(item)}
-            aria-label={`Edit ${item.name}`}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+      render: (item) => {
+        // Items created by users can't be changed by admins.
+        const locked = item.isGlobal === false;
+        const lockedTitle = `User-created ${singular.toLowerCase()} — admins can't edit or delete it`;
+        return (
+          <div
+            className="inline-flex items-center gap-1.5"
+            title={locked ? lockedTitle : undefined}
           >
-            <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteTarget(item)}
-            aria-label={`Delete ${item.name}`}
-            className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
-        </div>
-      ),
+            <button
+              type="button"
+              onClick={() => !locked && openEditModal(item)}
+              disabled={locked}
+              title={locked ? undefined : `Edit ${item.name}`}
+              aria-label={`Edit ${item.name}`}
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none disabled:hover:bg-transparent disabled:hover:text-slate-500"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => !locked && setDeleteTarget(item)}
+              disabled={locked}
+              title={locked ? undefined : `Delete ${item.name}`}
+              aria-label={`Delete ${item.name}`}
+              className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none disabled:hover:bg-transparent"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        );
+      },
     },
   ];
 

@@ -1,5 +1,5 @@
-import { SettingsPage } from '../../../views/admin/SettingsPage';
+import { GeneralSettingsPage } from '../../../views/admin/GeneralSettingsPage';
 
 export default function AdminSettingsRoute() {
-  return <SettingsPage />;
+  return <GeneralSettingsPage />;
 }

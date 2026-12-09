@@ -1,9 +1,12 @@
+import { currencySymbol } from './currency';
 import type {
   AdminDashboardCharts,
   AdminDashboardStats,
   AdminNotificationItem,
   AdminNotificationsResult,
   AdminReferralItem,
+  FaqRecord,
+  SiteSettingsData,
   AdminReferralSettings,
   AdminReferralsResult,
   AdminUserDetails,
@@ -53,15 +56,25 @@ export function asBool(val: unknown, fallback = false): boolean {
   return fallback;
 }
 
-export function formatMoney(amount: number, currency = 'USD'): string {
-  const code = (currency || 'USD').trim().toUpperCase();
-  const symbols: Record<string, string> = {
-    USD: '$',
-    EUR: '€',
-    GBP: '£',
-    BDT: '৳',
-  };
-  const sym = symbols[code] ?? `${code} `;
+let defaultCurrency = 'USD';
+
+/** Currency used when a record carries no ISO code (set from site settings). */
+export function setDefaultCurrency(code?: string | null) {
+  const next = (code || '').trim().toUpperCase();
+  if (next) defaultCurrency = next;
+}
+
+/** Returns an ISO currency code, ignoring numeric values (some records store a number in `currency`). */
+function currencyCodeOrEmpty(val: unknown): string {
+  return typeof val === 'string' && /^[A-Za-z]{3}$/.test(val.trim())
+    ? val.trim().toUpperCase()
+    : '';
+}
+
+export function formatMoney(amount: number, currency = ''): string {
+  const code = (currency || defaultCurrency).trim().toUpperCase();
+  const symbol = currencySymbol(code);
+  const sym = symbol === code ? `${code} ` : symbol;
   const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
@@ -217,7 +230,9 @@ export function parseAdminUserDetails(raw: unknown): AdminUserDetails {
   });
   const stats = asRecord(root.stats ?? root.summary ?? userRec.stats) ?? {};
   const warranties = asRecord(root.warranties ?? stats.warranties) ?? {};
-  const rawHistory = Array.isArray(root.subscriptionHistory)
+  const rawHistory = Array.isArray(root.recentSubscriptionHistory)
+    ? root.recentSubscriptionHistory
+    : Array.isArray(root.subscriptionHistory)
     ? root.subscriptionHistory
     : Array.isArray(root.transactions)
       ? root.transactions
@@ -234,10 +249,16 @@ export function parseAdminUserDetails(raw: unknown): AdminUserDetails {
       stats.assetsCount ?? stats.totalAssets ?? base.assetsCount,
     ),
     totalAssetsValue: asNumber(
-      stats.totalAssetsValue ?? stats.assetsValue ?? base.totalAssetsValue,
+      stats.totalAssetsValue ??
+        stats.totalAssetValuation ??
+        stats.assetsValue ??
+        base.totalAssetsValue,
     ),
     totalPurchasesAmount: asNumber(
-      stats.totalPurchasesAmount ?? stats.totalSpend ?? root.totalPurchasesAmount,
+      stats.totalPurchasesAmount ??
+        stats.totalPurchaseAmount ??
+        stats.totalSpend ??
+        root.totalPurchasesAmount,
     ),
     warrantiesActive: asNumber(
       warranties.active ?? stats.warrantiesActive ?? root.warrantiesActive,
@@ -286,6 +307,16 @@ export function parseSubscriptionPlan(
   };
 }
 
+function pickUserId(
+  raw: Record<string, unknown>,
+  user: Record<string, unknown> | null,
+): string | undefined {
+  const fromObj = asString(user?._id ?? user?.id);
+  if (fromObj) return fromObj;
+  const direct = asString(raw.userId);
+  return direct && typeof raw.userId === 'string' ? direct : undefined;
+}
+
 export function parseSubscriptionTransaction(
   raw: Record<string, unknown>,
 ): SubscriptionTransactionItem {
@@ -294,6 +325,7 @@ export function parseSubscriptionTransaction(
 
   return {
     id: asString(raw._id ?? raw.id),
+    userId: pickUserId(raw, userObj),
     event: asString(raw.event ?? raw.type ?? raw.action, 'subscribed').toLowerCase(),
     userName: asString(
       raw.userName ?? userObj?.name,
@@ -777,18 +809,28 @@ export function parseMonitorPurchase(
   const brand = asRecord(raw.brand ?? raw.brandId);
   return {
     id: asString(raw._id ?? raw.id),
+    userId: pickUserId(raw, user),
     productName: asString(raw.productName ?? raw.name, 'Purchase'),
     userName: asString(raw.userName ?? user?.name, 'User'),
     userEmail: asString(raw.userEmail ?? user?.email) || undefined,
     categoryName: asString(raw.categoryName ?? category?.name) || undefined,
     brandName: asString(raw.brandName ?? brand?.name) || undefined,
     purchaseType: asString(raw.purchaseType, 'online').toLowerCase(),
-    amount: asNumber(raw.finalAmount ?? raw.amount ?? raw.unitPrice, 0),
-    currency: asString(raw.currency, 'USD').toUpperCase(),
+    amount: asNumber(
+      raw.totalAmount ?? raw.finalAmount ?? raw.amount ?? raw.subtotal ?? raw.unitPrice,
+      0,
+    ),
+    currency: currencyCodeOrEmpty(raw.currencyCode ?? raw.currency),
     addToAsset: asBool(raw.addToAsset, false),
     purchaseDate: asString(raw.purchaseDate ?? raw.createdAt) || undefined,
     createdAt: asString(raw.createdAt) || undefined,
   };
+}
+
+function lastHistoryValue(history: unknown): number | undefined {
+  if (!Array.isArray(history) || history.length === 0) return undefined;
+  const last = asRecord(history[history.length - 1]);
+  return last && last.value !== undefined ? asNumber(last.value, 0) : undefined;
 }
 
 export function parseMonitorAsset(raw: Record<string, unknown>): MonitorAssetItem {
@@ -797,16 +839,24 @@ export function parseMonitorAsset(raw: Record<string, unknown>): MonitorAssetIte
   const warranty = asRecord(raw.warranty) ?? {};
   return {
     id: asString(raw._id ?? raw.id),
+    userId: pickUserId(raw, user),
     assetName: asString(raw.assetName ?? raw.productName ?? raw.name, 'Asset'),
     userName: asString(raw.userName ?? user?.name, 'User'),
     userEmail: asString(raw.userEmail ?? user?.email) || undefined,
     categoryName: asString(raw.categoryName ?? category?.name) || undefined,
-    purchaseValue: asNumber(raw.purchasePrice ?? raw.unitPrice ?? raw.finalAmount, 0),
-    currentValue: asNumber(
-      raw.currentEstimatedValue ?? raw.currentValue ?? raw.unitPrice,
+    purchaseValue: asNumber(
+      raw.purchasePrice ?? raw.totalAmount ?? raw.finalAmount ?? raw.unitPrice,
       0,
     ),
-    currency: asString(raw.currency, 'USD').toUpperCase(),
+    currentValue: asNumber(
+      raw.currentEstimatedValue ??
+        raw.currentValue ??
+        lastHistoryValue(raw.valueHistory) ??
+        raw.totalAmount ??
+        raw.unitPrice,
+      0,
+    ),
+    currency: currencyCodeOrEmpty(raw.currencyCode ?? raw.currency),
     warrantyStatus:
       asString(raw.warrantyStatus ?? warranty.status) || undefined,
     warrantyEndDate:
@@ -822,6 +872,7 @@ export function parseMonitorWarranty(
   const purchase = asRecord(raw.purchase ?? raw.purchaseId);
   return {
     id: asString(raw._id ?? raw.id),
+    userId: pickUserId(raw, user),
     itemName: asString(
       raw.itemName ?? raw.productName ?? raw.assetName ?? purchase?.productName,
       'Warranty Item',
@@ -835,5 +886,46 @@ export function parseMonitorWarranty(
     daysRemaining:
       raw.daysRemaining !== undefined ? asNumber(raw.daysRemaining, 0) : undefined,
     provider: asString(raw.provider ?? raw.warrantyProvider) || undefined,
+  };
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
+  siteName: 'Ownora',
+  siteTagline: 'Personal Purchase Vault',
+  siteLogo: '',
+  currencyCode: 'USD',
+  siteFavicon: '',
+  metaTitle: '',
+  metaDescription: '',
+  siteDescription: '',
+  siteEmail: '',
+  sitePhone: '',
+  siteAddress: '',
+  siteFooter: '',
+  clientSideUrl: '',
+  facebookUrl: '',
+  twitterUrl: '',
+  instagramUrl: '',
+  linkedinUrl: '',
+  googlePlayUrl: '',
+  appStoreUrl: '',
+};
+
+export function parseSiteSettings(raw: unknown): SiteSettingsData {
+  const r = asRecord(raw) ?? {};
+  const out = { ...DEFAULT_SITE_SETTINGS };
+  (Object.keys(out) as Array<keyof SiteSettingsData>).forEach((key) => {
+    out[key] = asString(r[key], DEFAULT_SITE_SETTINGS[key]);
+  });
+  return out;
+}
+
+export function parseFaq(raw: Record<string, unknown>): FaqRecord {
+  return {
+    id: asString(raw._id ?? raw.id),
+    question: asString(raw.question),
+    answer: asString(raw.answer),
+    sortOrder: asNumber(raw.sortOrder, 0),
+    isActive: asBool(raw.isActive, true),
   };
 }

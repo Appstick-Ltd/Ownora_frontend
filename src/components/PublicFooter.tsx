@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Mail, MapPin, MessageCircle, Shield } from 'lucide-react';
 import { scrollToLandingSection } from '../lib/scroll';
+import { usePublicSiteSettingsQuery } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
 
 const PLATFORM_LINKS = [
@@ -27,6 +28,24 @@ const LEGAL_LINKS = [
 
 export function PublicFooter({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname();
+  const { data: site } = usePublicSiteSettingsQuery();
+  const siteName = site?.siteName || 'Ownora';
+  const email = site?.siteEmail || 'support@ownora.app';
+  const phone = site?.sitePhone || '';
+  const whatsapp = phone.replace(/[^0-9]/g, '');
+  const address = site?.siteAddress || '';
+  const footerText =
+    site?.siteFooter || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
+  const tagline = site?.siteTagline || 'Personal Purchase Vault';
+  const description =
+    site?.siteDescription ||
+    'Save receipts, monitor asset resale value, and catch return cutoffs and warranty deadlines early.';
+  const socials = [
+    { label: 'Facebook', href: site?.facebookUrl },
+    { label: 'X', href: site?.twitterUrl },
+    { label: 'Instagram', href: site?.instagramUrl },
+    { label: 'LinkedIn', href: site?.linkedinUrl },
+  ].filter((x) => x.href);
 
   const handleAnchorClick = (
     e: MouseEvent<HTMLAnchorElement>,
@@ -44,11 +63,25 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] gap-8 sm:gap-10 lg:gap-14 pb-10">
             <div className="col-span-2 lg:col-span-1 flex flex-col gap-3">
-              <BrandLogo to="/" subtitle="Personal Purchase Vault" />
+              <BrandLogo to="/" subtitle={tagline} />
               <p className="max-w-[320px] text-sm text-slate-600 leading-relaxed">
-                Save receipts, monitor asset resale value, and catch return
-                cutoffs and warranty deadlines early.
+                {description}
               </p>
+            {socials.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {socials.map((x) => (
+                  <a
+                    key={x.label}
+                    href={x.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors"
+                  >
+                    {x.label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
             </div>
 
             <div>
@@ -91,7 +124,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
           </div>
 
           <div className="border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
-            <p>© 2026 Ownora. All rights reserved.</p>
+            <p>{footerText}</p>
             <div className="flex items-center gap-3">
               <Link href="/privacy-policy" className="hover:text-blue-600">
                 Privacy Policy
@@ -126,21 +159,14 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.9fr_0.95fr_1.35fr] gap-8 lg:gap-10 pb-12">
           {/* Col 1: Brand + Quick Support Pills */}
           <div className="space-y-4">
-            <BrandLogo to="/" subtitle="Personal Purchase Vault" dark />
-            <p className="text-sm font-semibold text-white">
-              Meet Your{' '}
-              <span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
-                Smart Purchase Vault.
-              </span>
-            </p>
+            <BrandLogo to="/" subtitle={tagline} dark />
             <p className="text-xs sm:text-[13px] text-slate-400 leading-relaxed max-w-[300px]">
-              Turn order invoices, store receipts, and warranty dates into
-              organized ownership intelligence.
+              {description}
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
-                href="https://wa.me/8801404049797"
+                href={whatsapp ? `https://wa.me/${whatsapp}` : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-emerald-400/40 transition-all"
@@ -150,13 +176,28 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                 <span>WhatsApp</span>
               </a>
               <a
-                href="mailto:support@ownora.app"
+                href={`mailto:${email}`}
                 className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
               >
                 <Mail className="h-3.5 w-3.5 text-sky-400" />
                 <span>Email Us</span>
               </a>
             </div>
+            {socials.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {socials.map((x) => (
+                  <a
+                    key={x.label}
+                    href={x.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-semibold text-slate-300 hover:text-sky-300 hover:border-sky-400/40 transition-colors"
+                  >
+                    {x.label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           {/* Col 2: PLATFORM */}
@@ -211,7 +252,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
             </h4>
             <div className="space-y-3">
               <a
-                href="mailto:support@ownora.app"
+                href={`mailto:${email}`}
                 className="flex items-center gap-3 group"
               >
                 <span className="h-9 w-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
@@ -222,13 +263,13 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     Customer Support
                   </p>
                   <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    support@ownora.app
+                    {email}
                   </p>
                 </div>
               </a>
 
               <a
-                href="mailto:privacy@ownora.app"
+                href={`mailto:${email}`}
                 className="flex items-center gap-3 group"
               >
                 <span className="h-9 w-9 rounded-xl bg-blue-500/15 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0">
@@ -239,13 +280,13 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     Privacy &amp; Data Desk
                   </p>
                   <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    privacy@ownora.app
+                    {email}
                   </p>
                 </div>
               </a>
 
               <a
-                href="https://wa.me/8801404049797"
+                href={whatsapp ? `https://wa.me/${whatsapp}` : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 group"
@@ -258,7 +299,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     WhatsApp Direct
                   </p>
                   <p className="text-xs font-semibold text-slate-200 group-hover:text-emerald-400 transition-colors truncate">
-                    +880 1404-049797
+                    {phone || '-'}
                   </p>
                 </div>
               </a>
@@ -277,7 +318,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     Headquarters
                   </p>
                   <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    Appstick · Khulna, Bangladesh
+                    {address || '-'}
                   </p>
                 </div>
               </a>
@@ -288,7 +329,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
         <div className="h-px w-full bg-white/10 mb-6" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
-          <p>© 2026 Ownora. All rights reserved.</p>
+          <p>{footerText}</p>
           <div className="flex items-center gap-1.5">
             <span>Engineered &amp; Powered by</span>
             <a

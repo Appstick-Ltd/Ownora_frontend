@@ -156,6 +156,7 @@ export type SubscriptionEvent =
 
 export interface SubscriptionTransactionItem {
   id: string;
+  userId?: string;
   event: SubscriptionEvent | string;
   userName: string;
   userEmail: string;
@@ -284,6 +285,7 @@ export interface CatalogItem {
 
 export interface MonitorPurchaseItem {
   id: string;
+  userId?: string;
   productName: string;
   userName: string;
   userEmail?: string;
@@ -299,6 +301,7 @@ export interface MonitorPurchaseItem {
 
 export interface MonitorAssetItem {
   id: string;
+  userId?: string;
   assetName: string;
   userName: string;
   userEmail?: string;
@@ -313,6 +316,7 @@ export interface MonitorAssetItem {
 
 export interface MonitorWarrantyItem {
   id: string;
+  userId?: string;
   itemName: string;
   userName: string;
   userEmail?: string;
@@ -321,4 +325,34 @@ export interface MonitorWarrantyItem {
   returnEndDate?: string;
   daysRemaining?: number;
   provider?: string;
+}
+
+export interface SiteSettingsData {
+  siteName: string;
+  siteTagline: string;
+  siteLogo: string;
+  currencyCode: string;
+  siteFavicon: string;
+  metaTitle: string;
+  metaDescription: string;
+  siteDescription: string;
+  siteEmail: string;
+  sitePhone: string;
+  siteAddress: string;
+  siteFooter: string;
+  clientSideUrl: string;
+  facebookUrl: string;
+  twitterUrl: string;
+  instagramUrl: string;
+  linkedinUrl: string;
+  googlePlayUrl: string;
+  appStoreUrl: string;
+}
+
+export interface FaqRecord {
+  id: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  isActive: boolean;
 }

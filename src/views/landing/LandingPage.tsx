@@ -15,18 +15,22 @@ import { ScrollProgressBar } from '../../components/landing/MotionPrimitives';
 import { SecuritySection } from '../../components/landing/SecuritySection';
 import { SubscriptionsSection } from '../../components/landing/SubscriptionsSection';
 import { WorkflowSection } from '../../components/landing/WorkflowSection';
-import { FALLBACK_SUBSCRIPTION_PLANS } from '../../components/landing/landingData';
-import { usePublicSubscriptionPlansQuery } from '../../lib/queries';
+import {
+  usePublicSiteSettingsQuery,
+  usePublicSubscriptionPlansQuery,
+} from '../../lib/queries';
 import { scrollToLandingSection } from '../../lib/scroll';
 
 export function LandingPage() {
   const toast = useToast();
+  const { data: site } = usePublicSiteSettingsQuery();
 
-  const { data: livePlans } = usePublicSubscriptionPlansQuery();
-  const plans = useMemo(() => {
-    if (!livePlans || livePlans.length === 0) return FALLBACK_SUBSCRIPTION_PLANS;
-    return [...livePlans].sort((a, b) => a.sortOrder - b.sortOrder);
-  }, [livePlans]);
+  const { data: livePlans, isLoading: plansLoading } =
+    usePublicSubscriptionPlansQuery();
+  const plans = useMemo(
+    () => [...(livePlans ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
+    [livePlans],
+  );
 
   useEffect(() => {
     const hash = window.location.hash;
@@ -48,6 +52,11 @@ export function LandingPage() {
   };
 
   const handleStoreClick = (platform: 'Google Play' | 'App Store') => {
+    const url = platform === 'Google Play' ? site?.googlePlayUrl : site?.appStoreUrl;
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
     toast.info(
       `Ownora for ${platform} will open once the mobile store listing is published.`,
     );
@@ -66,7 +75,11 @@ export function LandingPage() {
         <WorkflowSection />
         <GuidesSection />
         <SecuritySection />
-        <SubscriptionsSection plans={plans} onSectionJump={handleInPageJump} />
+        <SubscriptionsSection
+          plans={plans}
+          isLoading={plansLoading}
+          onSectionJump={handleInPageJump}
+        />
         <FaqSection />
         <DownloadSection onStoreClick={handleStoreClick} />
       </main>

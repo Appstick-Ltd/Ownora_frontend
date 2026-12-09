@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
   CreditCard,
+  Gift,
   LayoutDashboard,
   Layers,
   Menu,
@@ -23,6 +24,7 @@ import { adminApi } from '../lib/api';
 import { queryKeys } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
 import { ProfileMenu } from './common/ProfileMenu';
+import { usePublicSiteSettingsQuery } from '../lib/queries';
 
 interface SidebarSubItem {
   to: string;
@@ -45,8 +47,14 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     to: '/admin/dashboard',
   },
   {
+    id: 'users',
+    label: 'Users',
+    icon: Users,
+    to: '/admin/users',
+  },
+  {
     id: 'records',
-    label: 'Records & Monitor',
+    label: 'Purchases & Assets',
     icon: Activity,
     children: [
       { to: '/admin/purchases', label: 'All Purchases' },
@@ -56,7 +64,7 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
   },
   {
     id: 'catalog',
-    label: 'Catalog Presets',
+    label: 'Catalog',
     icon: Layers,
     children: [
       { to: '/admin/categories', label: 'Categories' },
@@ -65,34 +73,41 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     ],
   },
   {
-    id: 'users-growth',
-    label: 'User & Growth',
-    icon: Users,
-    children: [
-      { to: '/admin/users', label: 'Users' },
-      { to: '/admin/referrals', label: 'Referrals' },
-      { to: '/admin/notifications', label: 'Notifications' },
-    ],
-  },
-  {
     id: 'subscriptions',
     label: 'Subscriptions',
     icon: CreditCard,
     children: [
-      { to: '/admin/plans', label: 'Subscription Plans' },
-      { to: '/admin/subscriptions', label: 'Subscription Logs' },
+      { to: '/admin/plans', label: 'Plans' },
+      { to: '/admin/subscriptions', label: 'Subscription History' },
     ],
+  },
+  {
+    id: 'referrals',
+    label: 'Referrals',
+    icon: Gift,
+    to: '/admin/referrals',
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: Bell,
+    to: '/admin/notifications',
   },
   {
     id: 'settings',
     label: 'Settings',
     icon: Settings,
-    to: '/admin/settings',
+    children: [
+      { to: '/admin/settings', label: 'General Settings' },
+      { to: '/admin/policy', label: 'Page Settings' },
+      { to: '/admin/faq', label: 'FAQ' },
+    ],
   },
 ];
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { data: site } = usePublicSiteSettingsQuery();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   // The sidebar is always expanded (no collapse control).
@@ -101,8 +116,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     records: true,
     catalog: true,
-    'users-growth': true,
     subscriptions: false,
+    settings: false,
   });
 
   useEffect(() => {
@@ -159,11 +174,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <Link
               href="/admin/dashboard"
               className="mx-auto h-9 w-9 ownora-gradient p-0.5 flex items-center justify-center overflow-hidden bg-white"
-              title="Ownora Admin"
+              title={`${site?.siteName || 'Ownora'} Admin`}
             >
               <img
-                src="/ownora-logo.png"
-                alt="Ownora"
+                src={site?.siteLogo || '/ownora-logo.png'}
+                alt={site?.siteName || 'Ownora'}
                 className="h-full w-full object-contain bg-white"
               />
             </Link>
@@ -192,6 +207,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             if (!hasChildren && item.to) {
               const isActive =
                 pathname === item.to || pathname.startsWith(`${item.to}/`);
+              const showBadge = item.id === 'notifications' && unreadCount > 0;
 
               return (
                 <Link
@@ -213,7 +229,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     }`}
                   />
                   {!isCompact ? (
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate flex-1">{item.label}</span>
+                  ) : null}
+                  {!isCompact && showBadge ? (
+                    <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shrink-0">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
                   ) : null}
                 </Link>
               );
@@ -255,9 +276,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
                   {!isCompact ? (
                     <span className="flex items-center gap-1.5 shrink-0">
-                      {item.id === 'users-growth' && unreadCount > 0 ? (
-                        <span className="h-2 w-2 rounded-full bg-red-500" />
-                      ) : null}
                       {isGroupExpanded ? (
                         <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
                       ) : (
@@ -290,12 +308,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                             className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-px bg-slate-200"
                           />
                           <span className="truncate">{child.label}</span>
-                          {child.to === '/admin/notifications' &&
-                          unreadCount > 0 ? (
-                            <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shrink-0">
-                              {unreadCount > 99 ? '99+' : unreadCount}
-                            </span>
-                          ) : null}
                         </Link>
                       );
                     })}

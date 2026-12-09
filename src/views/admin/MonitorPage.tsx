@@ -9,6 +9,7 @@ import {
   CommonSelect,
   CommonTable,
   TableToolbar,
+  UserLink,
   type CommonTableColumn,
 } from '../../components/common';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -61,7 +62,7 @@ const PURCHASE_COLUMNS: CommonTableColumn<MonitorPurchaseItem>[] = [
     header: 'User',
     render: (p) => (
       <div>
-        <p className="text-slate-800 font-medium">{p.userName}</p>
+        <UserLink userId={p.userId} name={p.userName} className="block text-slate-800 font-medium" />
         <p className="text-xs text-slate-400">{p.userEmail || '-'}</p>
       </div>
     ),
@@ -118,7 +119,7 @@ const ASSET_COLUMNS: CommonTableColumn<MonitorAssetItem>[] = [
     header: 'Owner',
     render: (a) => (
       <div>
-        <p className="text-slate-800 font-medium">{a.userName}</p>
+        <UserLink userId={a.userId} name={a.userName} className="block text-slate-800 font-medium" />
         <p className="text-xs text-slate-400">{a.userEmail || '-'}</p>
       </div>
     ),
@@ -174,7 +175,7 @@ const WARRANTY_COLUMNS: CommonTableColumn<MonitorWarrantyItem>[] = [
     header: 'Owner',
     render: (w) => (
       <div>
-        <p className="text-slate-800 font-medium">{w.userName}</p>
+        <UserLink userId={w.userId} name={w.userName} className="block text-slate-800 font-medium" />
         <p className="text-xs text-slate-400">{w.userEmail || '-'}</p>
       </div>
     ),

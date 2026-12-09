@@ -20,13 +20,45 @@ function formatBillingLabel(plan: SubscriptionPlanItem): string {
   return '/ month';
 }
 
+const DAYS_BY_CYCLE: Record<string, number> = {
+  monthly: 30,
+  quarterly: 90,
+  half_yearly: 180,
+  yearly: 365,
+};
+
+/** % saved per month vs. the cheapest-per-month monthly plan, if any. */
+function savingsPercent(
+  plan: SubscriptionPlanItem,
+  plans: SubscriptionPlanItem[],
+): number {
+  const days = DAYS_BY_CYCLE[plan.billingCycle];
+  if (!days || days <= 30 || plan.price <= 0) return 0;
+  const monthly = plans.find(
+    (p) => p.billingCycle === 'monthly' && p.price > 0,
+  );
+  if (!monthly) return 0;
+  const perMonth = plan.price / (days / 30);
+  const pct = Math.round((1 - perMonth / monthly.price) * 100);
+  return pct > 0 ? pct : 0;
+}
+
+function maxGridCols(count: number): string {
+  if (count <= 1) return 'md:grid-cols-1 max-w-md mx-auto';
+  if (count === 2) return 'md:grid-cols-2 max-w-3xl mx-auto';
+  if (count === 3) return 'md:grid-cols-3';
+  return 'md:grid-cols-2 xl:grid-cols-4';
+}
+
 interface SubscriptionsSectionProps {
   plans: SubscriptionPlanItem[];
+  isLoading?: boolean;
   onSectionJump: (e: MouseEvent<HTMLAnchorElement>, sectionId: string) => void;
 }
 
 export function SubscriptionsSection({
   plans,
+  isLoading = false,
   onSectionJump,
 }: SubscriptionsSectionProps) {
   return (
@@ -40,15 +72,26 @@ export function SubscriptionsSection({
             Transparent pricing for every vault
           </h2>
           <p className="mt-3 text-[15px] sm:text-base text-slate-300 leading-relaxed">
-            Start free with up to 15 purchases, or unlock unlimited receipts
-            and proactive warranty alerts in the mobile app.
+            Pick the plan that fits you. Plans, prices and trials are managed
+            live, so you always see what is currently available.
           </p>
         </Reveal>
 
-        <StaggerGroup className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+        {plans.length === 0 ? (
+          <p className="mt-10 text-center text-sm text-slate-400">
+            {isLoading
+              ? 'Loading plans...'
+              : 'Plans are not available right now. Please check back soon.'}
+          </p>
+        ) : null}
+
+        <StaggerGroup
+          className={`mt-10 sm:mt-12 grid grid-cols-1 ${maxGridCols(plans.length)} gap-5 sm:gap-6 items-stretch`}
+        >
           {plans.map((plan) => {
             const isHighlighted = plan.isPopular;
             const cycleLabel = formatBillingLabel(plan);
+            const savings = savingsPercent(plan, plans);
 
             return (
               <StaggerItem key={plan.id}>
@@ -73,17 +116,13 @@ export function SubscriptionsSection({
                       </h3>
                       {isHighlighted ? (
                         <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 text-[11px] font-bold text-sky-300 shrink-0">
-                          Most Popular
+                          Recommended
                         </span>
-                      ) : plan.billingCycle === 'yearly' ? (
+                      ) : savings > 0 ? (
                         <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-bold text-emerald-300 shrink-0">
-                          Save 30%
+                          Save {savings}%
                         </span>
-                      ) : (
-                        <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-300 shrink-0">
-                          Starter
-                        </span>
-                      )}
+                      ) : null}
                     </div>
 
                     <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
@@ -135,9 +174,9 @@ export function SubscriptionsSection({
                   >
                     <Smartphone className="h-4 w-4 shrink-0" />
                     <span>
-                      {plan.maxAssets === null
-                        ? 'Unlock in Mobile App'
-                        : `Start Free (${plan.maxAssets} Items)`}
+                      {plan.trialDays > 0
+                        ? `Start ${plan.trialDays}-Day Free Trial`
+                        : 'Get in Mobile App'}
                     </span>
                   </a>
                 </GsapTiltCard>
