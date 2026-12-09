@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, RefreshCw, Search } from 'lucide-react';
 import {
+  PageHeader,
   CommonCheckbox,
   CommonFormField,
   CommonInput,
@@ -261,15 +262,10 @@ export function SubscriptionsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-          Subscription &amp; Trial Activity
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Audit user plan activations, free trials, renewals, cancellations &amp; admin grants ({total}{' '}
-          records).
-        </p>
-      </div>
+      <PageHeader
+        title="Subscription &amp; Trial Activity"
+        subtitle={<>Audit user plan activations, free trials, renewals, cancellations &amp; admin grants ({total}{' '} records).</>}
+      />
 
       <TableToolbar
         search={

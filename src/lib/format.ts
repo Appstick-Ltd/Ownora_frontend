@@ -321,13 +321,21 @@ export function parseDashboardStats(raw: unknown): AdminDashboardStats {
   const warranties = asRecord(root.warranties) ?? {};
   const subscriptions = asRecord(root.subscriptions ?? root.billing) ?? {};
   const revenue = asRecord(root.revenue ?? subscriptions.revenue) ?? {};
+  const summary = asRecord(root.summary) ?? {};
+  const recent = asRecord(root.recentActivity) ?? {};
 
-  const recentUsersRaw = Array.isArray(root.recentUsers) ? root.recentUsers : [];
-  const recentTxnsRaw = Array.isArray(root.recentTransactions)
-    ? root.recentTransactions
-    : Array.isArray(root.recentSubscriptions)
-      ? root.recentSubscriptions
+  const recentUsersRaw = Array.isArray(recent.recentUsers)
+    ? recent.recentUsers
+    : Array.isArray(root.recentUsers)
+      ? root.recentUsers
       : [];
+  const recentTxnsRaw = Array.isArray(recent.recentSubscriptions)
+    ? recent.recentSubscriptions
+    : Array.isArray(root.recentTransactions)
+      ? root.recentTransactions
+      : Array.isArray(root.recentSubscriptions)
+        ? root.recentSubscriptions
+        : [];
 
   return {
     usersTotal: asNumber(
@@ -346,7 +354,9 @@ export function parseDashboardStats(raw: unknown): AdminDashboardStats {
       purchases.total ?? purchases.count ?? root.totalPurchases,
     ),
     purchasesSpendTotal: asNumber(
-      purchases.totalAmount ??
+      purchases.totalVolume ??
+        summary.totalPurchaseVolume ??
+        purchases.totalAmount ??
         purchases.totalSpend ??
         purchases.value ??
         root.totalPurchaseSpend,
@@ -355,7 +365,9 @@ export function parseDashboardStats(raw: unknown): AdminDashboardStats {
       assets.total ?? assets.count ?? assets.tracked ?? root.totalAssets,
     ),
     assetsTotalValue: asNumber(
-      assets.totalValue ??
+      assets.totalValuation ??
+        summary.totalAssetsValuation ??
+        assets.totalValue ??
         assets.totalAssetsValue ??
         assets.valuation ??
         root.totalAssetsValue,
@@ -370,21 +382,29 @@ export function parseDashboardStats(raw: unknown): AdminDashboardStats {
       warranties.expired ?? root.expiredWarranties,
     ),
     subscriptionsActive: asNumber(
-      subscriptions.active ??
+      users.paidSubscribers ??
+        summary.paidSubscribers ??
+        subscriptions.active ??
         subscriptions.activeCount ??
         root.activeSubscriptions,
     ),
     subscriptionsTrialing: asNumber(
-      subscriptions.trialing ??
+      users.trialing ??
+        summary.trialingUsers ??
+        subscriptions.trialing ??
         subscriptions.trials ??
         subscriptions.activeTrials ??
         root.activeTrials,
     ),
     subscriptionsCancelled: asNumber(
-      subscriptions.cancelled ?? root.cancelledSubscriptions,
+      summary.cancelledSubscriptions ??
+        subscriptions.cancelled ??
+        root.cancelledSubscriptions,
     ),
     revenueTotal: asNumber(
-      revenue.total ??
+      revenue.totalSubscriptionRevenue ??
+        summary.totalIncome ??
+        revenue.total ??
         subscriptions.totalRevenue ??
         subscriptions.revenue ??
         root.subscriptionRevenue ??
@@ -564,7 +584,10 @@ export function parseDashboardCharts(
     const pt = ensurePoint(
       asString(r.label ?? r.date ?? r.period ?? r.month ?? r._id),
     );
-    pt.users = asNumber(r.count ?? r.users ?? r.value ?? r.total, 0);
+    pt.users = asNumber(
+      r.newUsers ?? r.count ?? r.users ?? r.value ?? r.total,
+      0,
+    );
   }
 
   for (const rawItem of revenueTrend) {

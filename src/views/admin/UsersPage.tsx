@@ -14,6 +14,8 @@ import {
   UserX,
 } from 'lucide-react';
 import {
+  PageHeader,
+  TableImage,
   CommonCheckbox,
   CommonFormField,
   CommonInput,
@@ -250,17 +252,13 @@ export function UsersPage() {
       header: 'User',
       render: (u) => (
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-full bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-            {u.avatar ? (
-              <img
-                src={u.avatar}
-                alt={u.name}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              u.name.charAt(0).toUpperCase()
-            )}
-          </div>
+          <TableImage
+            src={u.avatar}
+            alt={u.name}
+            sizeClass="h-9 w-9"
+            rounded="full"
+            fallback={u.name.charAt(0).toUpperCase()}
+          />
           <div className="min-w-0">
             <p className="font-semibold text-slate-900 truncate max-w-[180px]">
               {u.name}
@@ -390,14 +388,10 @@ export function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-          Users &amp; Accounts
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Inspect user portfolios, suspend/activate accounts, or grant Pro plans ({total} users).
-        </p>
-      </div>
+      <PageHeader
+        title="Users &amp; Accounts"
+        subtitle={<>Inspect user portfolios, suspend/activate accounts, or grant Pro plans ({total} users).</>}
+      />
 
       <TableToolbar
         search={

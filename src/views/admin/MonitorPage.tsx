@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from 'lucide-react';
 import {
+  PageHeader,
   CommonInput,
   CommonSelect,
   CommonTable,
@@ -296,17 +297,7 @@ export function MonitorPage({ kind }: { kind: MonitorKind }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            {meta.title}
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">{meta.subtitle}</p>
-        </div>
-      </div>
+      <PageHeader icon={Icon} title={meta.title} subtitle={meta.subtitle} />
 
       <TableToolbar
         search={

@@ -126,10 +126,13 @@ export function GsapTiltCard({
   children,
   className = '',
   maxTilt = 8,
+  tilt = true,
 }: {
   children: ReactNode;
   className?: string;
   maxTilt?: number;
+  /** Set false to disable the card movement (tilt/lift) on hover. */
+  tilt?: boolean;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
@@ -145,7 +148,7 @@ export function GsapTiltCard({
     const normX = x / rect.width - 0.5;
     const normY = y / rect.height - 0.5;
 
-    gsap.to(card, {
+    if (tilt) gsap.to(card, {
       rotateY: normX * maxTilt * 2,
       rotateX: -normY * maxTilt * 2,
       y: -4,

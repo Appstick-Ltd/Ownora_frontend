@@ -14,7 +14,7 @@ interface TableToolbarProps {
 export function TableToolbar({ search, children, className = '' }: TableToolbarProps) {
   return (
     <div
-      className={`flex flex-col gap-3 md:flex-row md:items-center md:justify-between ${className}`}
+      className={`flex flex-col gap-3 md:flex-row md:items-center md:justify-between rounded-2xl bg-white border border-slate-200/85 shadow-xs p-4 ${className}`}
     >
       {search ? <div className="w-full md:max-w-[300px]">{search}</div> : <div />}
       {children ? (

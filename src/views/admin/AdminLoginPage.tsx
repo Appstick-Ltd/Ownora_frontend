@@ -98,7 +98,7 @@ export function AdminLoginPage() {
       {/* Centered Sign-In Glass Card */}
       <div className="gsap-login-stagger relative z-10 w-full max-w-[460px] mx-auto">
         <GsapTiltCard
-            maxTilt={4}
+            tilt={false}
             className="shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8),0_0_40px_rgba(14,165,233,0.16)]"
           >
             <div

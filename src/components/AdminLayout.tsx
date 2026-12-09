@@ -310,7 +310,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F3F7FF] via-[#F7FAFC] to-[#EFFCF8] flex flex-col">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Full-width animated top color bar */}
       <div ref={topBarRef} aria-hidden="true" className="h-[3px] w-full ownora-gradient-flow shrink-0" />
       <div className="flex flex-1 min-w-0">

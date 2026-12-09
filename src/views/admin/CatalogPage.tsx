@@ -11,20 +11,15 @@ import {
   Search,
   Tag,
   Trash2,
-  Image as ImageIcon,
 } from 'lucide-react';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
+  PageHeader,
   CommonCheckbox,
   CommonFormField,
   CommonInput,
   CommonModal,
   ImageUpload,
+  TableImage,
   CommonTable,
   CommonTextarea,
   TableToolbar,
@@ -79,7 +74,6 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const [isDefault, setIsDefault] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<CatalogItem | null>(null);
-  const [previewImage, setPreviewImage] = useState<{ src: string; name: string } | null>(null);
   const [formErrors, setFormErrors] = useState<{
     name?: string;
     rate?: string;
@@ -207,27 +201,9 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
       header: 'Name',
       render: (item) => (
         <div className="flex items-center gap-3 font-semibold text-slate-900">
-          {item.image ? (
-            <button
-              type="button"
-              onClick={() => setPreviewImage({ src: item.image!, name: item.name })}
-              aria-label={`View ${item.name} image`}
-              className="shrink-0 cursor-zoom-in"
-            >
-              <img
-                src={item.image}
-                alt={item.name}
-                className="h-20 w-20 rounded-xl object-cover border border-slate-200 hover:border-blue-400 transition-colors"
-              />
-            </button>
-          ) : kind !== 'taxes' ? (
-            <span
-              aria-hidden="true"
-              className="h-20 w-20 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center shrink-0"
-            >
-              <ImageIcon className="h-7 w-7" />
-            </span>
-          ) : null}
+          <TableImage
+            src={item.image}
+          />
           <span>{item.name}</span>
           {item.isDefault ? <StatusBadge label="Default" tone="purple" /> : null}
         </div>
@@ -304,17 +280,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            {meta.title}
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">{meta.subtitle}</p>
-        </div>
-      </div>
+      <PageHeader icon={Icon} title={meta.title} subtitle={meta.subtitle} />
 
       <TableToolbar
         search={
@@ -474,27 +440,6 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
           </div>
         </form>
       </CommonModal>
-
-      {/* Image preview */}
-      <Dialog
-        open={Boolean(previewImage)}
-        onOpenChange={(open) => {
-          if (!open) setPreviewImage(null);
-        }}
-      >
-        <DialogContent className="max-w-2xl p-3" hideCloseButton={false}>
-          <DialogTitle className="sr-only">{previewImage?.name ?? 'Image preview'}</DialogTitle>
-          <DialogDescription className="sr-only">Full size preview</DialogDescription>
-          {previewImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={previewImage.src}
-              alt={previewImage.name}
-              className="max-h-[80vh] w-full rounded-xl object-contain"
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
 
       {/* Delete Confirm */}
       <CommonModal

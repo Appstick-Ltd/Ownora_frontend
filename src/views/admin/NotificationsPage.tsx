@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { StatusBadge } from '../../components/StatusBadge';
 import {
+  PageHeader,
   CommonFormField,
   CommonInput,
   CommonModal,
@@ -220,17 +221,11 @@ export function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-            Notifications &amp; Push Broadcasts
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Monitor admin alerts and broadcast live FCM push notifications to users.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      <PageHeader
+        title="Notifications &amp; Push Broadcasts"
+        subtitle="Monitor admin alerts and broadcast live FCM push notifications to users."
+        actions={
+          <div className="flex items-center gap-2.5">
           {tab === 'inbox' && unreadCount > 0 ? (
             <button
               type="button"
@@ -252,8 +247,9 @@ export function NotificationsPage() {
             <Send className="h-3.5 w-3.5" />
             New Broadcast
           </button>
-        </div>
-      </div>
+          </div>
+        }
+      />
 
       {/* Tabs */}
       <div className="inline-flex items-center rounded-2xl bg-white border border-slate-200 p-1 shadow-xs">

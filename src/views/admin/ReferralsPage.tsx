@@ -13,6 +13,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import {
+  PageHeader,
   CommonCheckbox,
   CommonFormField,
   CommonInput,
@@ -225,14 +226,10 @@ export function ReferralsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-          Referral Program
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Track user invitations, approve rewards, and configure Pro bonus rules.
-        </p>
-      </div>
+      <PageHeader
+        title="Referral Program"
+        subtitle={<>Track user invitations, approve rewards, and configure Pro bonus rules.</>}
+      />
 
       {/* Summary Stats */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">

@@ -1,33 +1,97 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DashboardChartPoint } from '../lib/types';
 
 interface ActivityChartProps {
   points: DashboardChartPoint[];
 }
 
+/** Monotone cubic path through points (no overshoot, like d3 curveMonotoneX). */
+function monotonePath(pts: { x: number; y: number }[]): string {
+  const n = pts.length;
+  if (n === 0) return '';
+  if (n === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  const dx: number[] = [];
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(pts[i + 1].x - pts[i].x);
+    m.push((pts[i + 1].y - pts[i].y) / (pts[i + 1].x - pts[i].x || 1));
+  }
+  const t: number[] = [m[0]];
+  for (let i = 1; i < n - 1; i++) {
+    t.push(m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2);
+  }
+  t.push(m[n - 2]);
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) {
+      t[i] = 0;
+      t[i + 1] = 0;
+      continue;
+    }
+    const a = t[i] / m[i];
+    const b = t[i + 1] / m[i];
+    const h = Math.hypot(a, b);
+    if (h > 3) {
+      t[i] = (3 * a * m[i]) / h;
+      t[i + 1] = (3 * b * m[i]) / h;
+    }
+  }
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const c1x = pts[i].x + dx[i] / 3;
+    const c1y = pts[i].y + (t[i] * dx[i]) / 3;
+    const c2x = pts[i + 1].x - dx[i] / 3;
+    const c2y = pts[i + 1].y - (t[i + 1] * dx[i]) / 3;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function niceCeil(max: number, intervals: number) {
+  const raw = Math.max(1, max) / intervals;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const frac = raw / pow;
+  const step = (frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10) * pow;
+  return { step: Math.max(1, Math.ceil(step)), intervals };
+}
+
 export function ActivityAreaChart({ points }: ActivityChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [width, setWidth] = useState(0);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const update = () => setWidth(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [points.length]);
 
   if (points.length === 0) {
     return (
-      <div className="h-56 flex items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
+      <div className="h-64 flex items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
         No activity series available for this period.
       </div>
     );
   }
 
-  const width = 620;
-  const height = 210;
-  const padLeft = 48;
-  const padRight = 18;
-  const padTop = 20;
-  const padBottom = 28;
-  const plotW = width - padLeft - padRight;
+  const height = 280;
+  const padLeft = 40;
+  const padRight = 28;
+  const padTop = 16;
+  const padBottom = 30;
+  const w = Math.max(width, 240);
+  const plotW = w - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
-  const maxVal = Math.max(1, ...points.map((p) => p.purchases));
+  const peak = Math.max(1, ...points.map((p) => p.purchases));
+  const { step, intervals } = niceCeil(peak, 4);
+  const maxVal = step * intervals;
+
   const coords = points.map((p, idx) => {
     const x =
       points.length === 1
@@ -37,128 +101,151 @@ export function ActivityAreaChart({ points }: ActivityChartProps) {
     return { x, y, point: p };
   });
 
-  const linePath = coords
-    .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
-    .join(' ');
+  const baseY = padTop + plotH;
+  const linePath = monotonePath(coords);
   const areaPath =
     coords.length === 1
-      ? `M ${coords[0].x - 16} ${height - padBottom} L ${coords[0].x - 16} ${coords[0].y} L ${coords[0].x + 16} ${coords[0].y} L ${coords[0].x + 16} ${height - padBottom} Z`
-      : `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${height - padBottom} L ${coords[0].x.toFixed(1)} ${height - padBottom} Z`;
+      ? ''
+      : `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
 
-  const active = hoverIdx !== null ? coords[hoverIdx] : coords[coords.length - 1];
+  const labelEvery = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(plotW / 64))));
+  const hovered = hoverIdx !== null ? coords[hoverIdx] : null;
+
+  const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    if (points.length === 1) return setHoverIdx(0);
+    const ratio = (px - padLeft) / plotW;
+    const idx = Math.round(ratio * (points.length - 1));
+    setHoverIdx(Math.min(points.length - 1, Math.max(0, idx)));
+  };
+
+  const tipLeft = hovered ? Math.min(Math.max(hovered.x, 80), w - 80) : 0;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2 text-xs">
-        <span className="text-slate-500 font-medium">
-          Period:{' '}
-          <strong className="text-slate-950">{active.point.label}</strong>
-        </span>
-        <span className="font-extrabold text-blue-600 tabular-nums">
-          {active.point.purchases.toLocaleString()} purchases &bull;{' '}
-          {active.point.assets.toLocaleString()} assets
-        </span>
-      </div>
+    <div ref={wrapRef} className="relative w-full min-w-0 overflow-hidden">
+      {width > 0 ? (
+        <>
+          <svg
+            width="100%"
+            height={height}
+            viewBox={`0 0 ${w} ${height}`}
+            className="block max-w-full"
+            onMouseMove={onMove}
+            onMouseLeave={() => setHoverIdx(null)}
+          >
+            <defs>
+              <linearGradient id="ownoraActivityFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="#0162FD" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#0162FD" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="ownoraActivityLine" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stopColor="#0162FD" />
+                <stop offset="100%" stopColor="#11B5E3" />
+              </linearGradient>
+            </defs>
 
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-52 overflow-visible"
-        onMouseLeave={() => setHoverIdx(null)}
-      >
-        <defs>
-          <linearGradient id="ownoraActivityFill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#0162FD" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#11B5E3" stopOpacity="0.0" />
-          </linearGradient>
-        </defs>
+            {Array.from({ length: intervals + 1 }, (_, i) => i).map((i) => {
+              const y = padTop + plotH - (i / intervals) * plotH;
+              const tickVal = step * i;
+              return (
+                <g key={i}>
+                  <line
+                    x1={padLeft}
+                    x2={w - padRight}
+                    y1={y}
+                    y2={y}
+                    stroke={i === 0 ? '#cbd5e1' : '#eef2f7'}
+                  />
+                  <text
+                    x={padLeft - 10}
+                    y={y + 3.5}
+                    textAnchor="end"
+                    className="fill-slate-400 text-[11px] font-medium tabular-nums"
+                  >
+                    {tickVal >= 1000 ? `${(tickVal / 1000).toFixed(1)}k` : tickVal}
+                  </text>
+                </g>
+              );
+            })}
 
-        {[0, 0.5, 1].map((ratio) => {
-          const y = padTop + plotH * (1 - ratio);
-          const tickVal = Math.round(maxVal * ratio);
-          return (
-            <g key={ratio}>
+            {areaPath ? <path d={areaPath} fill="url(#ownoraActivityFill)" /> : null}
+            <path
+              d={linePath}
+              fill="none"
+              stroke="url(#ownoraActivityLine)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {hovered ? (
               <line
-                x1={padLeft}
-                x2={width - padRight}
-                y1={y}
-                y2={y}
-                stroke="#e2e8f0"
+                x1={hovered.x}
+                x2={hovered.x}
+                y1={padTop}
+                y2={baseY}
+                stroke="#94a3b8"
                 strokeDasharray="4 4"
               />
-              <text
-                x={padLeft - 8}
-                y={y + 3}
-                textAnchor="end"
-                className="fill-slate-400 text-[10px] font-medium tabular-nums"
-              >
-                {tickVal >= 1000
-                  ? `${(tickVal / 1000).toFixed(1)}k`
-                  : tickVal}
-              </text>
-            </g>
-          );
-        })}
+            ) : null}
 
-        <path d={areaPath} fill="url(#ownoraActivityFill)" />
-        <path
-          d={linePath}
-          fill="none"
-          stroke="#0162FD"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+            {coords.map((c, idx) => {
+              const showLabel = idx % labelEvery === 0;
+              const isHovered = hoverIdx === idx;
+              return (
+                <g key={`${c.point.label}-${idx}`}>
+                  {isHovered || points.length === 1 ? (
+                    <circle
+                      cx={c.x}
+                      cy={c.y}
+                      r={5.5}
+                      fill="#0162FD"
+                      stroke="#ffffff"
+                      strokeWidth="2.5"
+                    />
+                  ) : null}
+                  {showLabel ? (
+                    <text
+                      x={c.x}
+                      y={height - 8}
+                      textAnchor={
+                        idx === coords.length - 1 && coords.length > 1
+                          ? 'end'
+                          : idx === 0 && coords.length > 1
+                            ? 'start'
+                            : 'middle'
+                      }
+                      className={`text-[11px] font-medium ${
+                        isHovered ? 'fill-slate-900' : 'fill-slate-400'
+                      }`}
+                    >
+                      {c.point.label}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            })}
+          </svg>
 
-        {hoverIdx !== null ? (
-          <line
-            x1={active.x}
-            x2={active.x}
-            y1={padTop}
-            y2={height - padBottom}
-            stroke="#94a3b8"
-            strokeDasharray="3 3"
-          />
-        ) : null}
-
-        {coords.map((c, idx) => {
-          const isHovered = hoverIdx === idx;
-          return (
-            <g
-              key={`${c.point.label}-${idx}`}
-              onMouseEnter={() => setHoverIdx(idx)}
-              className="cursor-pointer"
+          {hovered ? (
+            <div
+              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-xl bg-slate-950 px-3 py-2 text-xs text-white shadow-lg"
+              style={{ left: tipLeft, top: Math.max(0, hovered.y - 64) }}
             >
-              <rect
-                x={c.x - plotW / Math.max(2, coords.length * 2)}
-                y={0}
-                width={plotW / Math.max(1, coords.length)}
-                height={height}
-                fill="transparent"
-              />
-              <circle
-                cx={c.x}
-                cy={c.y}
-                r={isHovered ? 6 : 3.8}
-                fill={isHovered ? '#0162FD' : '#2563eb'}
-                stroke="#ffffff"
-                strokeWidth="2.2"
-              />
-              <text
-                x={c.x}
-                y={height - 6}
-                textAnchor="middle"
-                className={`text-[10px] font-semibold ${
-                  isHovered ? 'fill-slate-900' : 'fill-slate-400'
-                }`}
-              >
-                {c.point.label.length > 8
-                  ? c.point.label.slice(0, 7)
-                  : c.point.label}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+              <p className="font-semibold text-slate-300">{hovered.point.label}</p>
+              <p className="mt-0.5 font-extrabold tabular-nums">
+                {hovered.point.purchases.toLocaleString()} purchases
+              </p>
+              <p className="text-[11px] text-slate-400 tabular-nums">
+                {hovered.point.assets.toLocaleString()} assets
+              </p>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <div style={{ height }} />
+      )}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  PageHeader,
   CommonInput,
   CommonModal,
   CommonSelect,
@@ -44,6 +45,8 @@ import type {
 const DEFAULT_DAYS_BY_CYCLE: Record<BillingCycle, number> = {
   free: 0,
   monthly: 30,
+  quarterly: 90,
+  half_yearly: 180,
   yearly: 365,
   lifetime: 0,
 };
@@ -210,7 +213,14 @@ export function PlansPage() {
     setDescription(p.description);
     setPrice(String(p.price));
     setCurrency(p.currency || 'USD');
-    const validCycle: BillingCycle = ['free', 'monthly', 'yearly', 'lifetime'].includes(
+    const validCycle: BillingCycle = [
+      'free',
+      'monthly',
+      'quarterly',
+      'half_yearly',
+      'yearly',
+      'lifetime',
+    ].includes(
       p.billingCycle,
     )
       ? (p.billingCycle as BillingCycle)
@@ -427,15 +437,10 @@ export function PlansPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-          Subscription Plans
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Configure pricing, billing cycles, trial durations, and asset quotas ({total}{' '}
-          plans).
-        </p>
-      </div>
+      <PageHeader
+        title="Subscription Plans"
+        subtitle={<>Configure pricing, billing cycles, trial durations, and asset quotas ({total}{' '}plans).</>}
+      />
 
       <TableToolbar
         search={
@@ -457,8 +462,9 @@ export function PlansPage() {
             }}
           >
             <option value="">All Cycles</option>
-            <option value="free">Free</option>
             <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="half_yearly">Half-yearly</option>
             <option value="yearly">Yearly</option>
             <option value="lifetime">Lifetime</option>
           </CommonSelect>
@@ -611,10 +617,10 @@ export function PlansPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">Free</SelectItem>
                   <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="quarterly">Quarterly</SelectItem>
+                  <SelectItem value="half_yearly">Half-yearly</SelectItem>
                   <SelectItem value="yearly">Yearly</SelectItem>
-                  <SelectItem value="lifetime">Lifetime</SelectItem>
                 </SelectContent>
               </Select>
             </Field>

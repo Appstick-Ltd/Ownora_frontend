@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Plus, RefreshCw, Save, Shield, X } from 'lucide-react';
+import { PageHeader } from '../../components/common';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
 import { DEFAULT_POLICY_LICENSE } from '../../lib/format';
@@ -130,26 +131,21 @@ export function PolicyLicensePage({ embedded = false }: { embedded?: boolean }) 
   return (
     <div className="space-y-6">
       {!embedded ? (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-              Policy, Terms &amp; License
-            </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Changes published here immediately reflect inside the Ownora mobile app.
-            </p>
-          </div>
-
-          <button
+        <PageHeader
+          title="Policy, Terms &amp; License"
+          subtitle="Changes published here immediately reflect inside the Ownora mobile app."
+          actions={
+<button
             type="button"
             onClick={loadPolicy}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Reload
           </button>
-        </div>
+          }
+        />
       ) : null}
 
       <div className="grid xl:grid-cols-12 gap-6 items-start">

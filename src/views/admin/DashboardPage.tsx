@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   BarChart3,
   BellRing,
-  Calendar,
   CreditCard,
   Crown,
   Gift,
@@ -26,6 +25,7 @@ import {
   DualBarChart,
   WarrantyDonutChart,
 } from '../../components/AnalyticsCharts';
+import { TableImage } from '../../components/common';
 import { StatCard } from '../../components/StatCard';
 import {
   StatusBadge,
@@ -148,34 +148,35 @@ export function DashboardPage() {
 
   return (
     <div ref={dashRef} className="space-y-6">
-      {/* Top Toolbar */}
-      <div className="gsap-dash-item flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200/90 px-5 py-4 shadow-2xs transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/5">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl ownora-gradient-flow text-white shadow-sm shadow-blue-600/20 flex items-center justify-center shrink-0">
-            <Calendar className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-extrabold text-slate-950">
-              Analytics Window: {range.toUpperCase()}
-            </p>
-            <p className="text-xs text-slate-500">
-              {s.usersActive.toLocaleString()} active users &bull;{' '}
-              {s.warrantiesActive.toLocaleString()} active warranties covered
-            </p>
-          </div>
+      {/* Header */}
+      <div className="gsap-dash-item flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+            Dashboard Overview
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            <span className="font-semibold text-slate-700">
+              {s.usersActive.toLocaleString()}
+            </span>{' '}
+            active users &bull;{' '}
+            <span className="font-semibold text-slate-700">
+              {s.warrantiesActive.toLocaleString()}
+            </span>{' '}
+            active warranties &bull; showing last {range.toUpperCase()}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center rounded-xl bg-slate-100 p-1">
+          <div className="inline-flex items-center rounded-xl bg-white border border-slate-200 p-1 shadow-2xs">
             {CHART_RANGES.map((item) => (
               <button
                 key={item.value}
                 type="button"
                 onClick={() => setRange(item.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   range === item.value
                     ? 'ownora-blue-gradient text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-950'
+                    : 'text-slate-500 hover:text-slate-950'
                 }`}
               >
                 {item.label}
@@ -187,12 +188,12 @@ export function DashboardPage() {
             type="button"
             onClick={loadDashboard}
             disabled={statsFetching}
-            className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2 text-xs font-bold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:border-blue-300 hover:text-blue-700 disabled:opacity-60 cursor-pointer transition-colors"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${statsFetching ? 'animate-spin' : ''}`}
             />
-            <span>Refresh Data</span>
+            <span>Refresh</span>
           </button>
         </div>
       </div>
@@ -246,7 +247,7 @@ export function DashboardPage() {
 
       {/* Primary Analytics Split Row (Area Trend + Warranty Donut) */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="gsap-dash-item lg:col-span-8 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs flex flex-col justify-between space-y-5 transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/5">
+        <div className="gsap-dash-item lg:col-span-8 min-w-0 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs space-y-5 transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
@@ -521,9 +522,13 @@ export function DashboardPage() {
                       className="py-3 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="h-9 w-9 rounded-full ownora-blue-gradient text-white shadow-xs font-bold text-xs flex items-center justify-center shrink-0">
-                          {(u.name || u.email || 'U').charAt(0).toUpperCase()}
-                        </div>
+                        <TableImage
+                          src={u.avatar}
+                          alt={u.name}
+                          sizeClass="h-9 w-9"
+                          rounded="full"
+                          fallback={(u.name || u.email || 'U').charAt(0).toUpperCase()}
+                        />
                         <div className="min-w-0">
                           <p className="text-sm font-bold text-slate-950 truncate">
                             {u.name}

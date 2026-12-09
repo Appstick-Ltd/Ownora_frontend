@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   UserCog,
 } from 'lucide-react';
-import { CommonFormField, CommonInput } from '../../components/common';
+import { CommonFormField, CommonInput, PageHeader } from '../../components/common';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
@@ -94,25 +94,19 @@ export function ChangePasswordPage({ embedded = false }: { embedded?: boolean })
   return (
     <div className="w-full space-y-6">
       {!embedded ? (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-              Change Password
-            </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Keep your Super Admin account protected by updating your password
-              regularly.
-            </p>
-          </div>
-
-          <Link
+        <PageHeader
+          title="Change Password"
+          subtitle="Keep your Super Admin account protected by updating your password regularly."
+          actions={
+<Link
             href="/admin/profile"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors"
           >
             <UserCog className="h-3.5 w-3.5" />
             <span>Profile Settings</span>
           </Link>
-        </div>
+          }
+        />
       ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

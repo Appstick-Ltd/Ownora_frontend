@@ -16,5 +16,7 @@ export {
   type CommonTableColumn,
   type CommonTablePagination,
 } from './CommonTable';
+export { PageHeader } from './PageHeader';
 export { ProfileMenu } from './ProfileMenu';
+export { TableImage } from './TableImage';
 export { TableToolbar } from './TableToolbar';

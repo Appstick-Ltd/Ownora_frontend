@@ -175,7 +175,7 @@ export function CommonTable<T>({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/85 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-gray-200 bg-white text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {columns.map((col) => (
                   <th
                     key={col.key}
@@ -217,7 +217,7 @@ export function CommonTable<T>({
       )}
 
       {pagination && total > 0 ? (
-        <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+        <div className="px-5 py-3.5 border-t border-gray-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
           <div className="flex flex-wrap items-center gap-3">
             <span>
               Showing <strong className="text-slate-900">{startEntry}</strong>–

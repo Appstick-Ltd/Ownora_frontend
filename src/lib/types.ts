@@ -105,7 +105,13 @@ export interface AdminAssignSubscriptionPayload {
   note?: string;
 }
 
-export type BillingCycle = 'free' | 'monthly' | 'yearly' | 'lifetime';
+export type BillingCycle =
+  | 'free'
+  | 'monthly'
+  | 'quarterly'
+  | 'half_yearly'
+  | 'yearly'
+  | 'lifetime';
 
 export interface SubscriptionPlanItem {
   id: string;

@@ -21,6 +21,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import {
+  PageHeader,
   CommonFormField,
   CommonInput,
 } from '../../components/common';
@@ -159,25 +160,19 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
       />
 
       {!embedded ? (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
-              Profile Settings
-            </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Update your full name and profile photo. Your email is verified and
-              cannot be changed.
-            </p>
-          </div>
-
-          <Link
+        <PageHeader
+          title="Profile Settings"
+          subtitle="Update your full name and profile photo. Your email is verified and cannot be changed."
+          actions={
+<Link
             href="/admin/change-password"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors"
           >
             <KeyRound className="h-3.5 w-3.5" />
             <span>Change Password</span>
           </Link>
-        </div>
+          }
+        />
       ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

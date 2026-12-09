@@ -14,6 +14,8 @@ import {
 function formatBillingLabel(plan: SubscriptionPlanItem): string {
   if (plan.price <= 0 || plan.billingCycle === 'free') return 'Free forever';
   if (plan.billingCycle === 'yearly') return '/ year';
+  if (plan.billingCycle === 'half_yearly') return '/ 6 months';
+  if (plan.billingCycle === 'quarterly') return '/ 3 months';
   if (plan.billingCycle === 'lifetime') return 'one-time';
   return '/ month';
 }
