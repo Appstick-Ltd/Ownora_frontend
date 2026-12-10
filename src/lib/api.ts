@@ -19,6 +19,7 @@ import {
   parseMonitorWarranty,
   parsePolicyLicense,
   parseSubscriptionPlan,
+  parseSubscriptionSummary,
   parseSubscriptionTransaction,
 } from './format';
 import type {
@@ -44,6 +45,7 @@ import type {
   PaginatedResult,
   PolicyLicenseData,
   SubscriptionPlanItem,
+  SubscriptionSummary,
   SubscriptionTransactionItem,
   UpsertSubscriptionPlanPayload,
 } from './types';
@@ -613,6 +615,7 @@ export const adminApi = {
     planSlug?: string;
     isTrial?: string;
     userId?: string;
+    currency?: string;
   }): Promise<PaginatedResult<SubscriptionTransactionItem>> {
     const res = await request<unknown>('/api/admin/subscriptions', {
       query: {
@@ -623,6 +626,7 @@ export const adminApi = {
         planSlug: params.planSlug,
         isTrial: params.isTrial,
         userId: params.userId,
+        currency: params.currency,
       },
     });
     return extractPaginated(
@@ -632,6 +636,11 @@ export const adminApi = {
       params.page ?? 1,
       params.limit ?? 15,
     );
+  },
+
+  async getSubscriptionSummary(): Promise<SubscriptionSummary> {
+    const res = await request<unknown>('/api/admin/subscriptions/summary');
+    return parseSubscriptionSummary(res.data);
   },
 
   async getPolicyLicense(): Promise<PolicyLicenseData> {

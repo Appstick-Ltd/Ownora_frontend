@@ -172,6 +172,23 @@ export interface SubscriptionTransactionItem {
   createdAt?: string;
 }
 
+export interface SubscriptionCurrencySummary {
+  currency: string;
+  records: number;
+  sales: number;
+  revenue: number;
+  active: number;
+}
+
+export interface SubscriptionSummary {
+  totalRecords: number;
+  paidCount: number;
+  trialCount: number;
+  cancelledCount: number;
+  activeCount: number;
+  byCurrency: SubscriptionCurrencySummary[];
+}
+
 export interface PolicySection {
   title: string;
   summary: string;

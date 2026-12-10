@@ -52,7 +52,7 @@ const DEFAULT_DAYS_BY_CYCLE: Record<BillingCycle, number> = {
 };
 
 type PlanErrors = Partial<
-  Record<'name' | 'price' | 'durationDays' | 'trialDays' | 'maxAssets', string>
+  Record<'name' | 'price' | 'durationDays' | 'trialDays', string>
 >;
 
 function Field({
@@ -111,8 +111,6 @@ export function PlansPage() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [durationDays, setDurationDays] = useState('30');
   const [trialDays, setTrialDays] = useState('7');
-  const [unlimitedAssets, setUnlimitedAssets] = useState(true);
-  const [maxAssets, setMaxAssets] = useState('50');
   const [features, setFeatures] = useState<string[]>([
     'Track unlimited assets',
     'Priority receipt storage',
@@ -197,10 +195,8 @@ export function PlansPage() {
     setPrice('');
     setCurrency('USD');
     setBillingCycle('monthly');
-    setDurationDays('');
+    setDurationDays(String(DEFAULT_DAYS_BY_CYCLE.monthly));
     setTrialDays('0');
-    setUnlimitedAssets(true);
-    setMaxAssets('50');
     setFeatures(['']);
     setIsPopular(false);
     setIsActive(true);
@@ -228,8 +224,6 @@ export function PlansPage() {
     setBillingCycle(validCycle);
     setDurationDays(String(p.durationDays));
     setTrialDays(String(p.trialDays));
-    setUnlimitedAssets(p.maxAssets === null);
-    setMaxAssets(p.maxAssets !== null ? String(p.maxAssets) : '50');
     setFeatures(p.features.length > 0 ? p.features : ['']);
     setIsPopular(p.isPopular);
     setIsActive(p.isActive);
@@ -302,9 +296,6 @@ export function PlansPage() {
     if (trialDays.trim() !== '' && (Number.isNaN(numericTrial) || numericTrial < 0 || numericTrial > 90)) {
       next.trialDays = 'Trial must be between 0 and 90 days.';
     }
-    if (!unlimitedAssets && !(Number(maxAssets) >= 1)) {
-      next.maxAssets = 'Enter a limit of at least 1.';
-    }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -321,7 +312,7 @@ export function PlansPage() {
       durationDays: Number.isNaN(numericDuration) ? 0 : numericDuration,
       trialDays: Number.isNaN(numericTrial) ? 0 : numericTrial,
       features: finalFeatures,
-      maxAssets: unlimitedAssets ? null : Math.max(0, Number(maxAssets) || 0),
+      maxAssets: null,
       isPopular,
       isActive,
       sortOrder: Number.isNaN(numericOrder) ? 0 : numericOrder,
@@ -661,40 +652,6 @@ export function PlansPage() {
                 onChange={(e) => setSortOrder(e.target.value)}
               />
             </Field>
-          </div>
-
-          {/* Max Assets */}
-          <div className="rounded-xl border border-slate-200 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <Label htmlFor="unlimited-assets" className="text-sm">
-                  Unlimited assets
-                </Label>
-                <p className="mt-1 text-xs text-slate-500">
-                  Turn off to set a maximum asset limit.
-                </p>
-              </div>
-              <Switch
-                id="unlimited-assets"
-                checked={unlimitedAssets}
-                onCheckedChange={setUnlimitedAssets}
-              />
-            </div>
-            {!unlimitedAssets ? (
-              <Field label="Max Assets" required error={errors.maxAssets}>
-                <Input
-                  type="number"
-                  min={1}
-                  value={maxAssets}
-                  onChange={(e) => {
-                    setMaxAssets(e.target.value);
-                    clearError('maxAssets');
-                  }}
-                  aria-invalid={Boolean(errors.maxAssets)}
-                  placeholder="e.g. 50"
-                />
-              </Field>
-            ) : null}
           </div>
 
           {/* Features List */}

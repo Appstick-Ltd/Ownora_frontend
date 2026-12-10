@@ -51,7 +51,9 @@ export const queryKeys = {
     planSlug?: string;
     isTrial?: string;
     userId?: string;
+    currency?: string;
   }) => ['admin', 'subscriptions', params] as const,
+  subscriptionSummary: ['admin', 'subscriptions', 'summary'] as const,
   referrals: (params: {
     page?: number;
     limit?: number;

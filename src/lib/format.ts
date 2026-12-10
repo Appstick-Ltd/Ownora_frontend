@@ -19,6 +19,7 @@ import type {
   PaginatedResult,
   PolicyLicenseData,
   SubscriptionPlanItem,
+  SubscriptionSummary,
   SubscriptionTransactionItem,
   UserSubscriptionSummary,
 } from './types';
@@ -342,6 +343,28 @@ export function parseSubscriptionTransaction(
     transactionId: asString(raw.transactionId) || undefined,
     note: asString(raw.note) || undefined,
     createdAt: asString(raw.createdAt ?? raw.date ?? raw.updatedAt) || undefined,
+  };
+}
+
+export function parseSubscriptionSummary(raw: unknown): SubscriptionSummary {
+  const root = asRecord(raw) ?? {};
+  const rows = Array.isArray(root.byCurrency) ? root.byCurrency : [];
+  return {
+    totalRecords: asNumber(root.totalRecords),
+    paidCount: asNumber(root.paidCount),
+    trialCount: asNumber(root.trialCount),
+    cancelledCount: asNumber(root.cancelledCount),
+    activeCount: asNumber(root.activeCount),
+    byCurrency: rows
+      .map((r) => asRecord(r))
+      .filter((r): r is Record<string, unknown> => r !== null)
+      .map((r) => ({
+        currency: asString(r.currency, 'USD').toUpperCase(),
+        records: asNumber(r.records),
+        sales: asNumber(r.sales),
+        revenue: asNumber(r.revenue),
+        active: asNumber(r.active),
+      })),
   };
 }
 

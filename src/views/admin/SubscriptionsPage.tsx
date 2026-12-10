@@ -2,7 +2,17 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw, Search } from 'lucide-react';
+import {
+  CheckCircle2,
+  CircleDollarSign,
+  Globe2,
+  Layers,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  TrendingUp,
+} from 'lucide-react';
 import {
   PageHeader,
   CommonCheckbox,
@@ -22,12 +32,38 @@ import {
 } from '../../components/StatusBadge';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
-import { formatDate } from '../../lib/format';
+import { currencyName, currencySymbol } from '../../lib/currency';
+import { toUsd, useUsdRates } from '../../lib/fx';
+import { formatDate, formatMoney } from '../../lib/format';
 import { queryKeys } from '../../lib/queries';
 import type {
   AdminAssignSubscriptionPayload,
   SubscriptionTransactionItem,
 } from '../../lib/types';
+
+/** Country flag for a currency (first two letters of an ISO 4217 code are the country). */
+function CurrencyFlag({ code }: { code: string }) {
+  const [failed, setFailed] = useState(false);
+  const cc = code.slice(0, 2).toLowerCase();
+  if (failed || !/^[a-z]{2}$/.test(cc)) {
+    return (
+      <span className="h-5 w-7 rounded bg-slate-100 text-[11px] font-bold text-slate-600 flex items-center justify-center">
+        {currencySymbol(code)}
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`https://flagcdn.com/w40/${cc}.png`}
+      alt=""
+      width={28}
+      height={20}
+      onError={() => setFailed(true)}
+      className="h-5 w-7 rounded object-cover border border-slate-200"
+    />
+  );
+}
 
 export function SubscriptionsPage() {
   const toast = useToast();
@@ -42,6 +78,7 @@ export function SubscriptionsPage() {
   const [eventFilter, setEventFilter] = useState('');
   const [planSlugFilter, setPlanSlugFilter] = useState('');
   const [trialFilter, setTrialFilter] = useState('');
+  const [currencyFilter, setCurrencyFilter] = useState('');
 
   // Assign / Create subscription modal state
   const [assignOpen, setAssignOpen] = useState(false);
@@ -70,6 +107,7 @@ export function SubscriptionsPage() {
     event: eventFilter,
     planSlug: planSlugFilter.trim(),
     isTrial: trialFilter,
+    currency: currencyFilter,
   };
 
   const {
@@ -82,6 +120,25 @@ export function SubscriptionsPage() {
     queryKey: queryKeys.subscriptions(queryParams),
     queryFn: () => adminApi.listSubscriptions(queryParams),
   });
+
+  const summaryQuery = useQuery({
+    queryKey: queryKeys.subscriptionSummary,
+    queryFn: () => adminApi.getSubscriptionSummary(),
+    retry: false,
+  });
+  const summary = summaryQuery.data;
+  const ratesQuery = useUsdRates();
+  const topCurrency = summary?.byCurrency[0];
+  const combinedUsd = (() => {
+    if (!summary || summary.byCurrency.length === 0) return null;
+    let sum = 0;
+    for (const c of summary.byCurrency) {
+      const usd = toUsd(c.revenue, c.currency, ratesQuery.data);
+      if (usd === null) return null;
+      sum += usd;
+    }
+    return sum;
+  })();
 
   const usersQuery = useQuery({
     queryKey: queryKeys.users({ page: 1, limit: 50 }),
@@ -221,6 +278,19 @@ export function SubscriptionsPage() {
       ),
     },
     {
+      key: 'price',
+      header: 'Price',
+      align: 'right',
+      render: (txn) =>
+        txn.isTrial || txn.amount <= 0 ? (
+          <span className="text-xs font-semibold text-slate-400">Free</span>
+        ) : (
+          <span className="font-bold text-slate-900 tabular-nums">
+            {formatMoney(txn.amount, txn.currency)}
+          </span>
+        ),
+    },
+    {
       key: 'tierType',
       header: 'Tier Type',
       render: (txn) =>
@@ -267,6 +337,174 @@ export function SubscriptionsPage() {
         title="Subscription History"
         subtitle={<>Audit user plan activations, free trials, renewals, cancellations &amp; admin grants ({total}{' '} records).</>}
       />
+
+      {summary ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {[
+              { title: 'Total Subscriptions', value: summary.totalRecords, icon: Layers, text: 'text-slate-950', tile: 'bg-violet-50 text-violet-600' },
+              { title: 'Active Subscriptions', value: summary.activeCount, icon: CheckCircle2, text: 'text-emerald-600', tile: 'bg-emerald-50 text-emerald-600' },
+              { title: 'Cancelled / Revoked', value: summary.cancelledCount, icon: RotateCcw, text: 'text-red-600', tile: 'bg-red-50 text-red-500' },
+            ].map((c) => (
+              <div
+                key={c.title}
+                className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/90 px-5 py-5 shadow-2xs"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-500">{c.title}</p>
+                  <p className={`mt-2 text-3xl font-black tabular-nums leading-none ${c.text}`}>
+                    {c.value.toLocaleString()}
+                  </p>
+                </div>
+                <span className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${c.tile}`}>
+                  <c.icon className="h-5 w-5" />
+                </span>
+              </div>
+            ))}
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/90 px-5 py-5 shadow-2xs">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-500">Total Revenue</p>
+                {topCurrency ? (
+                  <p className="mt-2 text-3xl font-black tabular-nums leading-none text-slate-950 truncate">
+                    {formatMoney(topCurrency.revenue, topCurrency.currency)}{' '}
+                    <span className="text-xs font-semibold text-slate-400">
+                      {topCurrency.currency}
+                    </span>
+                  </p>
+                ) : (
+                  <p className="mt-2 text-3xl font-black leading-none text-slate-950">0</p>
+                )}
+                {combinedUsd !== null ? (
+                  <p className="mt-1.5 text-xs font-semibold text-emerald-600 tabular-nums">
+                    = {formatMoney(combinedUsd, 'USD')} USD
+                  </p>
+                ) : null}
+              </div>
+              <span className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 bg-violet-50 text-violet-600">
+                <TrendingUp className="h-5 w-5" />
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <CircleDollarSign className="h-4 w-4 text-violet-500" />
+                <h2 className="text-sm font-extrabold text-slate-950">
+                  Revenue by Currency
+                </h2>
+                <span className="text-xs text-slate-400">
+                  Click a currency to filter the table
+                </span>
+              </div>
+              {combinedUsd !== null ? (
+                <p className="text-xs text-slate-500">
+                  Combined:{' '}
+                  <strong className="text-slate-900 tabular-nums">
+                    {formatMoney(combinedUsd, 'USD')} USD
+                  </strong>
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col lg:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrencyFilter('');
+                  setPage(1);
+                }}
+                aria-pressed={currencyFilter === ''}
+                className={`lg:w-52 shrink-0 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
+                  currencyFilter === ''
+                    ? 'border-violet-400 bg-violet-50/60 ring-2 ring-violet-500/10'
+                    : 'border-slate-200 bg-white hover:border-violet-300 hover:bg-slate-50'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <Globe2 className="h-4 w-4 text-violet-500" />
+                  All ({summary.totalRecords})
+                  {currencyFilter === '' ? (
+                    <span className="rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
+                      Active
+                    </span>
+                  ) : null}
+                </span>
+                <span className="mt-1.5 block text-xl font-black text-slate-950 tabular-nums leading-tight">
+                  {combinedUsd !== null ? (
+                    <>
+                      {formatMoney(combinedUsd, 'USD')}{' '}
+                      <span className="text-xs font-semibold text-slate-400">USD</span>
+                    </>
+                  ) : (
+                    <>
+                      {summary.byCurrency.length}{' '}
+                      <span className="text-sm font-bold text-slate-500">
+                        {summary.byCurrency.length === 1 ? 'currency' : 'currencies'}
+                      </span>
+                    </>
+                  )}
+                </span>
+                <span className="block text-[11px] text-slate-500">
+                  {summary.activeCount} active subscriptions
+                </span>
+              </button>
+
+              <div className="flex-1 grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(210px,1fr))]">
+                {summary.byCurrency.map((c) => {
+                  const selected = currencyFilter === c.currency;
+                  return (
+                    <button
+                      key={c.currency}
+                      type="button"
+                      onClick={() => {
+                        setCurrencyFilter(selected ? '' : c.currency);
+                        setPage(1);
+                      }}
+                      aria-pressed={selected}
+                      title={`Click to filter table by ${c.currency}`}
+                      className={`rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/10'
+                          : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <CurrencyFlag code={c.currency} />
+                          <span className="text-sm font-extrabold text-slate-950">
+                            {c.currency}
+                          </span>
+                          <span className="text-[11px] text-slate-400 truncate">
+                            ({currencyName(c.currency)})
+                          </span>
+                        </span>
+                        <span className="text-[11px] text-slate-400 shrink-0">
+                          {c.sales} {c.sales === 1 ? 'sale' : 'sales'}
+                        </span>
+                      </span>
+                      <span className="mt-1.5 block text-xl font-black text-slate-950 tabular-nums leading-tight">
+                        {formatMoney(c.revenue, c.currency)}
+                      </span>
+                      <span
+                        className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${
+                          c.active > 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'
+                        }`}
+                      >
+                        {c.active > 0 ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        ) : null}
+                        {c.active} active
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : null}
 
       <TableToolbar
         search={
