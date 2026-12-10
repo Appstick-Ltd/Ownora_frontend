@@ -457,7 +457,6 @@ export function PlansPage() {
             <option value="quarterly">Quarterly</option>
             <option value="half_yearly">Half-yearly</option>
             <option value="yearly">Yearly</option>
-            <option value="lifetime">Lifetime</option>
           </CommonSelect>
         </div>
 

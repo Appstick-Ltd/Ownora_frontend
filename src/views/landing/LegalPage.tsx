@@ -564,8 +564,8 @@ function buildLegalContent(
           colorClass: 'text-blue-600',
         },
         {
-          value: '4 Currencies',
-          label: 'USD, EUR, GBP & BDT',
+          value: '150+ Currencies',
+          label: 'Every major currency',
           colorClass: 'text-emerald-600',
         },
         {

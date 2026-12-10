@@ -1,11 +1,9 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
-  CircleDollarSign,
-  Globe2,
   Layers,
   Plus,
   RefreshCw,
@@ -32,7 +30,6 @@ import {
 } from '../../components/StatusBadge';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
-import { currencyName, currencySymbol } from '../../lib/currency';
 import { toUsd, useUsdRates } from '../../lib/fx';
 import { formatDate, formatMoney } from '../../lib/format';
 import { queryKeys } from '../../lib/queries';
@@ -40,30 +37,6 @@ import type {
   AdminAssignSubscriptionPayload,
   SubscriptionTransactionItem,
 } from '../../lib/types';
-
-/** Country flag for a currency (first two letters of an ISO 4217 code are the country). */
-function CurrencyFlag({ code }: { code: string }) {
-  const [failed, setFailed] = useState(false);
-  const cc = code.slice(0, 2).toLowerCase();
-  if (failed || !/^[a-z]{2}$/.test(cc)) {
-    return (
-      <span className="h-5 w-7 rounded bg-slate-100 text-[11px] font-bold text-slate-600 flex items-center justify-center">
-        {currencySymbol(code)}
-      </span>
-    );
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`https://flagcdn.com/w40/${cc}.png`}
-      alt=""
-      width={28}
-      height={20}
-      onError={() => setFailed(true)}
-      className="h-5 w-7 rounded object-cover border border-slate-200"
-    />
-  );
-}
 
 export function SubscriptionsPage() {
   const toast = useToast();
@@ -78,7 +51,7 @@ export function SubscriptionsPage() {
   const [eventFilter, setEventFilter] = useState('');
   const [planSlugFilter, setPlanSlugFilter] = useState('');
   const [trialFilter, setTrialFilter] = useState('');
-  const [currencyFilter, setCurrencyFilter] = useState('');
+  const [currencyFilter] = useState('');
 
   // Assign / Create subscription modal state
   const [assignOpen, setAssignOpen] = useState(false);
@@ -207,18 +180,6 @@ export function SubscriptionsPage() {
     }
   }, [assignOpen, selectedPlanSlug, plans]);
 
-  const openAssignModal = () => {
-    setSelectedUserId(users[0]?.id || '');
-    setSelectedPlanSlug(plans[0]?.slug || plans[0]?.id || '');
-    setAssignStatus('active');
-    setDurationDays('');
-    setIsTrial(false);
-    setAutoRenew(false);
-    setNote('Assigned via Admin Console');
-    setAssignErrors({});
-    setAssignOpen(true);
-  };
-
   const handleAssignSubmit = (e: FormEvent) => {
     e.preventDefault();
     // Sent to the API as-is; its validation errors show under the fields.
@@ -309,7 +270,7 @@ export function SubscriptionsPage() {
             <p className="font-medium text-slate-800 truncate">
               {[txn.paymentMethod?.toUpperCase(), txn.transactionId]
                 .filter(Boolean)
-                .join(' • ')}
+                .join(' â€¢ ')}
             </p>
           ) : null}
           {txn.note ? (
@@ -387,122 +348,6 @@ export function SubscriptionsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <CircleDollarSign className="h-4 w-4 text-violet-500" />
-                <h2 className="text-sm font-extrabold text-slate-950">
-                  Revenue by Currency
-                </h2>
-                <span className="text-xs text-slate-400">
-                  Click a currency to filter the table
-                </span>
-              </div>
-              {combinedUsd !== null ? (
-                <p className="text-xs text-slate-500">
-                  Combined:{' '}
-                  <strong className="text-slate-900 tabular-nums">
-                    {formatMoney(combinedUsd, 'USD')} USD
-                  </strong>
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col lg:flex-row gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrencyFilter('');
-                  setPage(1);
-                }}
-                aria-pressed={currencyFilter === ''}
-                className={`lg:w-52 shrink-0 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
-                  currencyFilter === ''
-                    ? 'border-violet-400 bg-violet-50/60 ring-2 ring-violet-500/10'
-                    : 'border-slate-200 bg-white hover:border-violet-300 hover:bg-slate-50'
-                }`}
-              >
-                <span className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                  <Globe2 className="h-4 w-4 text-violet-500" />
-                  All ({summary.totalRecords})
-                  {currencyFilter === '' ? (
-                    <span className="rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
-                      Active
-                    </span>
-                  ) : null}
-                </span>
-                <span className="mt-1.5 block text-xl font-black text-slate-950 tabular-nums leading-tight">
-                  {combinedUsd !== null ? (
-                    <>
-                      {formatMoney(combinedUsd, 'USD')}{' '}
-                      <span className="text-xs font-semibold text-slate-400">USD</span>
-                    </>
-                  ) : (
-                    <>
-                      {summary.byCurrency.length}{' '}
-                      <span className="text-sm font-bold text-slate-500">
-                        {summary.byCurrency.length === 1 ? 'currency' : 'currencies'}
-                      </span>
-                    </>
-                  )}
-                </span>
-                <span className="block text-[11px] text-slate-500">
-                  {summary.activeCount} active subscriptions
-                </span>
-              </button>
-
-              <div className="flex-1 grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(210px,1fr))]">
-                {summary.byCurrency.map((c) => {
-                  const selected = currencyFilter === c.currency;
-                  return (
-                    <button
-                      key={c.currency}
-                      type="button"
-                      onClick={() => {
-                        setCurrencyFilter(selected ? '' : c.currency);
-                        setPage(1);
-                      }}
-                      aria-pressed={selected}
-                      title={`Click to filter table by ${c.currency}`}
-                      className={`rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
-                        selected
-                          ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/10'
-                          : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 min-w-0">
-                          <CurrencyFlag code={c.currency} />
-                          <span className="text-sm font-extrabold text-slate-950">
-                            {c.currency}
-                          </span>
-                          <span className="text-[11px] text-slate-400 truncate">
-                            ({currencyName(c.currency)})
-                          </span>
-                        </span>
-                        <span className="text-[11px] text-slate-400 shrink-0">
-                          {c.sales} {c.sales === 1 ? 'sale' : 'sales'}
-                        </span>
-                      </span>
-                      <span className="mt-1.5 block text-xl font-black text-slate-950 tabular-nums leading-tight">
-                        {formatMoney(c.revenue, c.currency)}
-                      </span>
-                      <span
-                        className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${
-                          c.active > 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'
-                        }`}
-                      >
-                        {c.active > 0 ? (
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        ) : null}
-                        {c.active} active
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
         </>
       ) : null}
 
@@ -526,11 +371,11 @@ export function SubscriptionsPage() {
             }}
           >
             <option value="">All Events</option>
-            <option value="trial_started">trial_started</option>
-            <option value="subscribed">subscribed</option>
-            <option value="renewed">renewed</option>
-            <option value="cancelled">cancelled</option>
-            <option value="admin_assigned">admin_assigned</option>
+            <option value="trial_started">Trial Started</option>
+            <option value="subscribed">Subscribed</option>
+            <option value="renewed">Renewed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="admin_assigned">Admin Assigned</option>
           </CommonSelect>
         </div>
 
@@ -568,14 +413,6 @@ export function SubscriptionsPage() {
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
-        </button>
-        <button
-          type="button"
-          onClick={openAssignModal}
-          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Create Subscription
         </button>
       </TableToolbar>
 

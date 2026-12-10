@@ -1,7 +1,7 @@
 'use client';
 
-import type { MouseEvent } from 'react';
-import { Check, Smartphone } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
+import { Check, ChevronDown, Smartphone } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
 import type { SubscriptionPlanItem } from '../../lib/types';
 import {
@@ -43,11 +43,177 @@ function savingsPercent(
   return pct > 0 ? pct : 0;
 }
 
+const CYCLE_CHIP: Record<string, string> = {
+  free: 'Free',
+  monthly: 'Monthly',
+  quarterly: 'Quarterly',
+  half_yearly: '6 months',
+  yearly: 'Yearly',
+  lifetime: 'Lifetime',
+};
+
+function cycleChip(plan: SubscriptionPlanItem): string {
+  return CYCLE_CHIP[plan.billingCycle] ?? 'Plan';
+}
+
+/** Monthly equivalent for multi-month plans (null when not applicable). */
+function perMonthPrice(plan: SubscriptionPlanItem): number | null {
+  const days = DAYS_BY_CYCLE[plan.billingCycle];
+  if (!days || days <= 30 || plan.price <= 0) return null;
+  return Math.round((plan.price / (days / 30)) * 100) / 100;
+}
+
 function maxGridCols(count: number): string {
   if (count <= 1) return 'md:grid-cols-1 max-w-md mx-auto';
-  if (count === 2) return 'md:grid-cols-2 max-w-3xl mx-auto';
-  if (count === 3) return 'md:grid-cols-3';
-  return 'md:grid-cols-2 xl:grid-cols-4';
+  if (count === 2) return 'sm:grid-cols-2 max-w-3xl mx-auto';
+  if (count === 3) return 'md:grid-cols-2 lg:grid-cols-3';
+  return 'sm:grid-cols-2 xl:grid-cols-4';
+}
+
+const VISIBLE_FEATURES = 4;
+
+function PlanCard({
+  plan,
+  plans,
+  onSectionJump,
+}: {
+  plan: SubscriptionPlanItem;
+  plans: SubscriptionPlanItem[];
+  onSectionJump: (e: MouseEvent<HTMLAnchorElement>, sectionId: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const isHighlighted = plan.isPopular;
+  const cycleLabel = formatBillingLabel(plan);
+  const savings = savingsPercent(plan, plans);
+  const perMonth = perMonthPrice(plan);
+  const features = plan.features;
+  const hasMore = features.length > VISIBLE_FEATURES;
+  const shown = expanded ? features : features.slice(0, VISIBLE_FEATURES);
+
+  return (
+    <GsapTiltCard
+      maxTilt={3}
+      className={`relative h-full flex flex-col overflow-hidden ${
+        isHighlighted
+          ? '!border-sky-400/50 shadow-[0_24px_60px_-20px_rgba(14,165,233,0.45)]'
+          : ''
+      }`}
+    >
+      {isHighlighted ? (
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-1 ownora-gradient-flow"
+        />
+      ) : null}
+
+      <div className="flex-1 flex flex-col p-6">
+        <div className="flex items-center justify-between gap-3 h-7">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sky-300/80">
+            {cycleChip(plan)}
+          </p>
+          {isHighlighted ? (
+            <span className="shrink-0 rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 text-[11px] font-bold text-sky-300 whitespace-nowrap">
+              Recommended
+            </span>
+          ) : null}
+        </div>
+        <h3
+          title={plan.name}
+          className="mt-2 text-lg font-bold text-white leading-snug whitespace-nowrap overflow-hidden text-ellipsis"
+        >
+          {plan.name}
+        </h3>
+
+        <div className="mt-5 flex flex-wrap items-end gap-x-2 gap-y-1">
+          <span className="text-4xl font-extrabold tracking-tight text-white tabular-nums leading-none">
+            {plan.price <= 0 ? 'Free' : formatMoney(plan.price, plan.currency)}
+          </span>
+          <span className="pb-0.5 text-sm font-medium text-slate-400">
+            {cycleLabel}
+          </span>
+        </div>
+
+        <div className="mt-3 min-h-[26px] flex flex-wrap items-center gap-2">
+          {savings > 0 || perMonth || plan.trialDays > 0 ? (
+            <>
+            {savings > 0 ? (
+              <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                Save {savings}%
+              </span>
+            ) : null}
+            {plan.trialDays > 0 ? (
+              <span className="rounded-full bg-sky-500/10 border border-sky-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+                {plan.trialDays}-day free trial
+              </span>
+            ) : null}
+            {perMonth ? (
+              <span className="text-xs text-slate-400">
+                {formatMoney(perMonth, plan.currency)} / month
+              </span>
+            ) : null}
+            </>
+          ) : null}
+        </div>
+
+        <p className="mt-4 text-sm text-slate-300 leading-relaxed line-clamp-2 min-h-[2.9rem]">
+          {plan.description ||
+            (plan.maxAssets === null
+              ? 'Unlimited personal purchases & warranties.'
+              : `Up to ${plan.maxAssets} personal items.`)}
+        </p>
+
+        <div className="my-5 h-px bg-white/10" />
+
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          What&apos;s included
+        </p>
+        <ul className="mt-3 space-y-2.5">
+          {shown.map((feat) => (
+            <li
+              key={feat}
+              className="flex items-start gap-2.5 text-sm text-slate-200"
+            >
+              <Check className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+
+        {hasMore ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="mt-3 inline-flex items-center gap-1 self-start text-xs font-semibold text-sky-300 hover:text-sky-200 transition-colors cursor-pointer"
+          >
+            {expanded ? 'Show less' : 'See all features'}
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                expanded ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        ) : null}
+
+        <div className="mt-auto pt-6">
+          <a
+            href="#download"
+            onClick={(e) => onSectionJump(e, 'download')}
+            className={`w-full min-h-[46px] px-4 py-2.5 text-sm ${
+              isHighlighted ? 'ownora-btn-primary' : 'ownora-btn-secondary'
+            }`}
+          >
+            <Smartphone className="h-4 w-4 shrink-0" />
+            <span>
+              {plan.trialDays > 0
+                ? `Start ${plan.trialDays}-Day Free Trial`
+                : 'Get in Mobile App'}
+            </span>
+          </a>
+        </div>
+      </div>
+    </GsapTiltCard>
+  );
 }
 
 interface SubscriptionsSectionProps {
@@ -86,103 +252,13 @@ export function SubscriptionsSection({
         ) : null}
 
         <StaggerGroup
-          className={`mt-10 sm:mt-12 grid grid-cols-1 ${maxGridCols(plans.length)} gap-5 sm:gap-6 items-stretch`}
+          className={`mt-10 sm:mt-12 grid grid-cols-1 ${maxGridCols(plans.length)} gap-5 sm:gap-6 items-start`}
         >
-          {plans.map((plan) => {
-            const isHighlighted = plan.isPopular;
-            const cycleLabel = formatBillingLabel(plan);
-            const savings = savingsPercent(plan, plans);
-
-            return (
-              <StaggerItem key={plan.id}>
-                <GsapTiltCard
-                  maxTilt={6}
-                  className={`relative h-full p-6 sm:p-7 flex flex-col justify-between ${isHighlighted
-                    ? '!border-sky-400/60 shadow-[0_24px_56px_-18px_rgba(14,165,233,0.32)]'
-                    : ''
-                    }`}
-                >
-                  {isHighlighted ? (
-                    <div
-                      aria-hidden="true"
-                      className="absolute top-0 inset-x-0 h-1.5 ownora-gradient-flow"
-                    />
-                  ) : null}
-
-                  <div>
-                    <div className="flex items-center justify-between gap-2.5">
-                      <h3 className="text-lg font-bold text-white">
-                        {plan.name}
-                      </h3>
-                      {isHighlighted ? (
-                        <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 text-[11px] font-bold text-sky-300 shrink-0">
-                          Recommended
-                        </span>
-                      ) : savings > 0 ? (
-                        <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-bold text-emerald-300 shrink-0">
-                          Save {savings}%
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
-                      <span className="text-[2rem] sm:text-[2.4rem] font-extrabold tracking-tight text-white tabular-nums">
-                        {plan.price <= 0
-                          ? 'Free'
-                          : formatMoney(plan.price, plan.currency)}
-                      </span>
-                      <span className="text-xs sm:text-sm font-medium text-slate-400">
-                        {cycleLabel}
-                      </span>
-                    </div>
-
-                    {plan.trialDays > 0 ? (
-                      <p className="mt-1 text-xs font-semibold text-emerald-400">
-                        Includes {plan.trialDays}-day free trial
-                      </p>
-                    ) : null}
-
-                    <p className="mt-2.5 text-sm text-slate-300 leading-relaxed">
-                      {plan.description ||
-                        (plan.maxAssets === null
-                          ? 'Unlimited personal purchases & warranties.'
-                          : `Up to ${plan.maxAssets} personal items.`)}
-                    </p>
-
-                    <div className="my-5 h-px bg-white/10" />
-
-                    <ul className="space-y-2.5">
-                      {plan.features.map((feat) => (
-                        <li
-                          key={feat}
-                          className="flex items-start gap-2.5 text-sm text-slate-200"
-                        >
-                          <Check className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <a
-                    href="#download"
-                    onClick={(e) => onSectionJump(e, 'download')}
-                    className={`mt-7 min-h-[46px] px-4 py-2.5 text-xs sm:text-sm ${isHighlighted
-                      ? 'ownora-btn-primary'
-                      : 'ownora-btn-secondary'
-                      }`}
-                  >
-                    <Smartphone className="h-4 w-4 shrink-0" />
-                    <span>
-                      {plan.trialDays > 0
-                        ? `Start ${plan.trialDays}-Day Free Trial`
-                        : 'Get in Mobile App'}
-                    </span>
-                  </a>
-                </GsapTiltCard>
-              </StaggerItem>
-            );
-          })}
+          {plans.map((plan) => (
+            <StaggerItem key={plan.id}>
+              <PlanCard plan={plan} plans={plans} onSectionJump={onSectionJump} />
+            </StaggerItem>
+          ))}
         </StaggerGroup>
       </div>
     </section>

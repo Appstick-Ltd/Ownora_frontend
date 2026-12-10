@@ -3,7 +3,17 @@
 import type { MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Mail, MapPin, MessageCircle, Shield } from 'lucide-react';
+import {
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Shield,
+  Twitter,
+  type LucideIcon,
+} from 'lucide-react';
 import { scrollToLandingSection } from '../lib/scroll';
 import { usePublicSiteSettingsQuery } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
@@ -40,11 +50,11 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
   const description =
     site?.siteDescription ||
     'Save receipts, monitor asset resale value, and catch return cutoffs and warranty deadlines early.';
-  const socials = [
-    { label: 'Facebook', href: site?.facebookUrl },
-    { label: 'X', href: site?.twitterUrl },
-    { label: 'Instagram', href: site?.instagramUrl },
-    { label: 'LinkedIn', href: site?.linkedinUrl },
+  const socials: { label: string; href?: string; icon: LucideIcon }[] = [
+    { label: 'Facebook', href: site?.facebookUrl, icon: Facebook },
+    { label: 'X (Twitter)', href: site?.twitterUrl, icon: Twitter },
+    { label: 'Instagram', href: site?.instagramUrl, icon: Instagram },
+    { label: 'LinkedIn', href: site?.linkedinUrl, icon: Linkedin },
   ].filter((x) => x.href);
 
   const handleAnchorClick = (
@@ -75,9 +85,11 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     href={x.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors"
+                    aria-label={x.label}
+                    title={x.label}
+                    className="h-9 w-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition-colors"
                   >
-                    {x.label}
+                    <x.icon className="h-4 w-4" />
                   </a>
                 ))}
               </div>
@@ -169,10 +181,9 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                 href={whatsapp ? `https://wa.me/${whatsapp}` : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-emerald-400/40 transition-all"
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
               >
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+                <MessageCircle className="h-3.5 w-3.5 text-sky-400" />
                 <span>WhatsApp</span>
               </a>
               <a
@@ -191,9 +202,11 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     href={x.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-semibold text-slate-300 hover:text-sky-300 hover:border-sky-400/40 transition-colors"
+                    aria-label={x.label}
+                    title={x.label}
+                    className="h-9 w-9 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center text-slate-300 hover:text-sky-300 hover:border-sky-400/40 hover:bg-white/[0.08] transition-colors"
                   >
-                    {x.label}
+                    <x.icon className="h-4 w-4" />
                   </a>
                 ))}
               </div>
@@ -291,14 +304,14 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 group"
               >
-                <span className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
                   <MessageCircle className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     WhatsApp Direct
                   </p>
-                  <p className="text-xs font-semibold text-slate-200 group-hover:text-emerald-400 transition-colors truncate">
+                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
                     {phone || '-'}
                   </p>
                 </div>

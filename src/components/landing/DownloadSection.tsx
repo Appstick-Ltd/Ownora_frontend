@@ -28,8 +28,8 @@ const MOBILE_HIGHLIGHTS = [
   {
     icon: BellRing,
     iconStyle: 'bg-amber-500/15 text-amber-300 border border-amber-400/25',
-    title: '4 Currencies + VAT',
-    desc: 'USD, EUR, GBP & BDT supported with category presets.',
+    title: '150+ Currencies + VAT',
+    desc: 'Every major currency supported with category presets.',
   },
 ];
 

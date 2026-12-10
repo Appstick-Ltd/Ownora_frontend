@@ -42,8 +42,8 @@ const FEATURES = [
   {
     icon: Coins,
     iconStyle: 'bg-blue-500/15 text-blue-300 border border-blue-400/25',
-    title: '4 Currencies & VAT Presets',
-    desc: 'Switch effortlessly across USD, EUR, GBP, and BDT using built-in category, brand, and regional tax presets.',
+    title: '150+ Currencies & VAT Presets',
+    desc: 'Switch effortlessly across every major currency using built-in category, brand, and regional tax presets.',
   },
   {
     icon: FileCheck2,

@@ -131,23 +131,13 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
                 <span>Dashboard</span>
               </Link>
             ) : null}
-
-            <Link
-              href="/admin/settings"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
-            >
-              <Settings className="h-4 w-4 text-slate-500 shrink-0" />
-              <span>Admin Settings</span>
-            </Link>
-
             <Link
               href="/admin/profile"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-3 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
             >
               <UserCog className="h-4 w-4 text-slate-500 shrink-0" />
-              <span>Profile Update</span>
+              <span>Profile</span>
             </Link>
 
             <Link

@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
 import { GsapTiltCard } from './MotionPrimitives';
+import { useUsdRates } from '../../lib/fx';
+import { CurrencySelect } from './CurrencySelect';
 import { CURRENCY_RATES, type SupportedCurrency } from './landingData';
 
 type AppTabKey = 'purchase' | 'assets' | 'warranty' | 'more';
@@ -57,7 +59,8 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
   const summaryRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
-  const rate = CURRENCY_RATES[currency];
+  const { data: liveRates } = useUsdRates();
+  const rate = liveRates?.[currency] ?? CURRENCY_RATES[currency] ?? 1;
   const convert = (usd: number) => Math.round(usd * rate);
 
   useEffect(() => {
@@ -168,7 +171,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
 
           <p className="text-[15.5px] sm:text-[17.5px] text-slate-300 leading-[1.65] max-w-xl">
             Store invoice PDFs and receipt photos, monitor asset depreciation
-            across four currencies, and catch return cutoffs and warranty
+            across every major currency, and catch return cutoffs and warranty
             deadlines early.
           </p>
 
@@ -192,7 +195,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
 
           <div className="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x sm:divide-white/10">
             {[
-              { value: '4 Currencies', label: 'USD · EUR · GBP · BDT' },
+              { value: '150+ Currencies', label: 'Every country supported' },
               { value: 'PDF & Photo', label: 'Verified receipt proof' },
               { value: '30d & 7d', label: 'Proactive expiry alerts' },
             ].map((stat, idx) => (
@@ -232,26 +235,11 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                   </span>
                 </div>
 
-                <div className="inline-flex rounded-lg bg-white/[0.06] border border-white/10 p-0.5 shrink-0">
-                  {(['USD', 'EUR', 'GBP', 'BDT'] as SupportedCurrency[]).map(
-                    (code) => {
-                      const active = currency === code;
-                      return (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => setCurrency(code)}
-                          className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${active
-                              ? 'bg-gradient-to-r from-[#0EA5E9] to-[#0162FD] text-white shadow-sm'
-                              : 'text-slate-400 hover:text-white'
-                            }`}
-                        >
-                          {code}
-                        </button>
-                      );
-                    },
-                  )}
-                </div>
+                <CurrencySelect
+                  value={currency}
+                  onChange={setCurrency}
+                  className="h-8 w-[84px] shrink-0 rounded-lg px-2 text-[11px]"
+                />
               </div>
 
               {/* Summary Card */}
@@ -369,7 +357,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                     {activeTab === 'more'
                       ? [
                         { label: 'Membership', value: 'Ownora Pro (7d Trial)' },
-                        { label: 'Currencies', value: 'USD · EUR · GBP · BDT' },
+                        { label: 'Currencies', value: '150+ supported' },
                         { label: 'Referral Bonus', value: '+7 Pro Days / Invite' },
                         { label: 'Alerts', value: '30d & 7d Before Expiry' },
                       ].map((row) => (

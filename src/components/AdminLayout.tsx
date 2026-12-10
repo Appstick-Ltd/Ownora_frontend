@@ -7,6 +7,18 @@ import { useQuery } from '@tanstack/react-query';
 import gsap from 'gsap';
 import {
   Activity,
+  CircleHelp,
+  FileText,
+  History,
+  Package,
+  Percent,
+  ShieldCheck,
+  ShoppingBag,
+  SlidersHorizontal,
+  Tag,
+  Tags,
+  Wallet,
+
   Bell,
   ChevronDown,
   ChevronRight,
@@ -29,6 +41,7 @@ import { usePublicSiteSettingsQuery } from '../lib/queries';
 interface SidebarSubItem {
   to: string;
   label: string;
+  icon: LucideIcon;
 }
 
 interface SidebarMenuItem {
@@ -57,9 +70,9 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'Purchases & Assets',
     icon: Activity,
     children: [
-      { to: '/admin/purchases', label: 'All Purchases' },
-      { to: '/admin/assets', label: 'All Assets' },
-      { to: '/admin/warranties', label: 'Warranties' },
+      { to: '/admin/purchases', label: 'All Purchases', icon: ShoppingBag },
+      { to: '/admin/assets', label: 'All Assets', icon: Wallet },
+      { to: '/admin/warranties', label: 'Warranties', icon: ShieldCheck },
     ],
   },
   {
@@ -67,9 +80,9 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'Catalog',
     icon: Layers,
     children: [
-      { to: '/admin/categories', label: 'Categories' },
-      { to: '/admin/brands', label: 'Brands' },
-      { to: '/admin/taxes', label: 'Taxes / VAT' },
+      { to: '/admin/categories', label: 'Categories', icon: Tags },
+      { to: '/admin/brands', label: 'Brands', icon: Tag },
+      { to: '/admin/taxes', label: 'Taxes / VAT', icon: Percent },
     ],
   },
   {
@@ -77,8 +90,8 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'Subscriptions',
     icon: CreditCard,
     children: [
-      { to: '/admin/plans', label: 'Plans' },
-      { to: '/admin/subscriptions', label: 'Subscription History' },
+      { to: '/admin/plans', label: 'Plans', icon: Package },
+      { to: '/admin/subscriptions', label: 'Subscription History', icon: History },
     ],
   },
   {
@@ -98,9 +111,9 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'Settings',
     icon: Settings,
     children: [
-      { to: '/admin/settings', label: 'General Settings' },
-      { to: '/admin/policy', label: 'Page Settings' },
-      { to: '/admin/faq', label: 'FAQ' },
+      { to: '/admin/settings', label: 'General Settings', icon: SlidersHorizontal },
+      { to: '/admin/policy', label: 'Page Settings', icon: FileText },
+      { to: '/admin/faq', label: 'FAQ', icon: CircleHelp },
     ],
   },
 ];
@@ -173,13 +186,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           {isCompact ? (
             <Link
               href="/admin/dashboard"
-              className="mx-auto h-9 w-9 ownora-gradient p-0.5 flex items-center justify-center overflow-hidden bg-white"
+              className="mx-auto h-10 w-10 flex items-center justify-center"
               title={`${site?.siteName || 'Ownora'} Admin`}
             >
               <img
                 src={site?.siteLogo || '/ownora-logo.png'}
                 alt={site?.siteName || 'Ownora'}
-                className="h-full w-full object-contain bg-white"
+                className="h-full w-full object-contain"
               />
             </Link>
           ) : (
@@ -307,7 +320,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                             aria-hidden="true"
                             className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-px bg-slate-200"
                           />
-                          <span className="truncate">{child.label}</span>
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <child.icon
+                              className={`h-4 w-4 shrink-0 ${
+                                isChildActive ? 'text-white' : 'text-slate-400'
+                              }`}
+                            />
+                            <span className="truncate">{child.label}</span>
+                          </span>
                         </Link>
                       );
                     })}

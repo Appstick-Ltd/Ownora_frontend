@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Calculator } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
 import { GsapTiltCard, Reveal } from './MotionPrimitives';
+import { CurrencySelect } from './CurrencySelect';
 import type { SupportedCurrency } from './landingData';
 
 export function GuidesSection() {
@@ -53,7 +54,7 @@ export function GuidesSection() {
           </h2>
           <p className="mt-3 text-[15px] sm:text-base text-slate-300 leading-relaxed">
             Estimate retained resale value and remaining warranty coverage in
-            seconds across four currencies.
+            seconds in any currency.
           </p>
         </Reveal>
 
@@ -87,19 +88,12 @@ export function GuidesSection() {
                   >
                     Currency
                   </label>
-                  <select
+                  <CurrencySelect
                     id="est-currency"
                     value={currency}
-                    onChange={(e) =>
-                      setCurrency(e.target.value as SupportedCurrency)
-                    }
-                    className="w-full h-11 rounded-xl bg-[#0D1526] border border-white/15 px-3.5 text-sm font-semibold text-white focus:border-sky-400 focus:outline-none transition-colors"
-                  >
-                    <option value="USD">USD ($)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="GBP">GBP (£)</option>
-                    <option value="BDT">BDT (৳)</option>
-                  </select>
+                    onChange={setCurrency}
+                    className="w-full h-11 rounded-xl px-3.5 text-sm"
+                  />
                 </div>
 
                 <div>
