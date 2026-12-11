@@ -301,7 +301,7 @@ export function SubscriptionsPage() {
 
       {summary ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
             {[
               { title: 'Total Subscriptions', value: summary.totalRecords, icon: Layers, text: 'text-slate-950', tile: 'bg-violet-50 text-violet-600' },
               { title: 'Active Subscriptions', value: summary.activeCount, icon: CheckCircle2, text: 'text-emerald-600', tile: 'bg-emerald-50 text-emerald-600' },

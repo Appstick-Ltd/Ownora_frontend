@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BellRing,
+  Check,
   CheckCheck,
   History,
   Inbox,
@@ -11,7 +12,6 @@ import {
   Send,
   Trash2,
 } from 'lucide-react';
-import { StatusBadge } from '../../components/StatusBadge';
 import {
   PageHeader,
   CommonFormField,
@@ -19,16 +19,46 @@ import {
   CommonModal,
   CommonSelect,
   CommonTextarea,
+  CommonTable,
   TableToolbar,
+  TableImage,
+  UserLink,
+  type CommonTableColumn,
 } from '../../components/common';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
-import { formatDate } from '../../lib/format';
 import { queryKeys } from '../../lib/queries';
 import type {
   AdminNotificationItem,
   AdminSendNotificationPayload,
 } from '../../lib/types';
+
+const EMAIL_RE = /([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
+
+/** Wraps e-mail addresses in a message with a highlight. */
+function highlightEmails(text: string) {
+  return text.split(EMAIL_RE).map((part, i) =>
+    i % 2 === 1 ? (
+      <a
+        key={i}
+        href={gmailCompose(part)}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={`Send an email to ${part}`}
+        onClick={(e) => e.stopPropagation()}
+        className="cursor-pointer rounded-md bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700 ring-1 ring-blue-200/70 break-all hover:bg-blue-100 hover:underline underline-offset-2 transition-colors"
+      >
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+}
+
+/** Opens Gmail's compose window addressed to the given e-mail. */
+const gmailCompose = (email: string) =>
+  `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
 
 export function NotificationsPage() {
   const toast = useToast();
@@ -218,6 +248,169 @@ export function NotificationsPage() {
       forceDeliver,
     });
   };
+
+  const typeTone = (t: string) =>
+    ({
+      warranty: 'bg-amber-50 text-amber-700 ring-amber-200/80',
+      service: 'bg-violet-50 text-violet-700 ring-violet-200/80',
+      purchase: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
+      account: 'bg-blue-50 text-blue-700 ring-blue-200/80',
+    })[t] ?? 'bg-slate-50 text-slate-700 ring-slate-200';
+
+  const dateColumn: CommonTableColumn<AdminNotificationItem> = {
+    key: 'date',
+    header: 'Date',
+    className: 'whitespace-nowrap',
+    render: (item) => {
+      const d = item.createdAt ? new Date(item.createdAt) : null;
+      const valid = d && !Number.isNaN(d.getTime());
+      return valid ? (
+        <div>
+          <p className="text-sm font-semibold text-slate-800">
+            {d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          </p>
+          <p className="text-xs text-slate-400">
+            {d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+          </p>
+        </div>
+      ) : null;
+    },
+  };
+
+  const messageColumn: CommonTableColumn<AdminNotificationItem> = {
+    key: 'info',
+    header: 'Information',
+    render: (item) => {
+      const unread = tab === 'inbox' && !item.isRead;
+      return (
+        <div className="min-w-[16rem] max-w-xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className={`text-sm text-slate-900 ${unread ? 'font-extrabold' : 'font-semibold'}`}>
+              {item.title}
+            </p>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ring-1 ${typeTone(item.type)}`}
+            >
+              {item.type}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+            {highlightEmails(item.message)}
+          </p>
+        </div>
+      );
+    },
+  };
+
+  const columns: CommonTableColumn<AdminNotificationItem>[] =
+    tab === 'inbox'
+      ? [
+          dateColumn,
+          {
+            key: 'user',
+            header: 'User',
+            render: (item) =>
+              item.actorName ? (
+                <div className="flex items-center gap-3 min-w-[12rem]">
+                  <TableImage
+                    src={item.actorImage}
+                    alt={item.actorName}
+                    sizeClass="h-9 w-9"
+                    rounded="full"
+                    fallback={item.actorName.charAt(0).toUpperCase()}
+                  />
+                  <div className="min-w-0">
+                    <UserLink
+                      userId={item.actorId}
+                      name={item.actorName}
+                      className="text-sm font-semibold text-slate-900"
+                    />
+                    {item.actorEmail ? (
+                      <a
+                        href={gmailCompose(item.actorEmail)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Send an email to ${item.actorEmail}`}
+                        className="cursor-pointer text-xs text-slate-500 break-all hover:text-blue-700 hover:underline underline-offset-2"
+                      >
+                        {item.actorEmail}
+                      </a>
+                    ) : (
+                      <p className="text-xs text-slate-500">-</p>
+                    )}
+                  </div>
+                </div>
+              ) : null,
+          },
+          messageColumn,
+          {
+            key: 'status',
+            header: 'Status',
+            render: (item) =>
+              item.isRead ? (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
+                  <CheckCheck className="h-3.5 w-3.5" /> Read
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" /> Unread
+                </span>
+              ),
+          },
+          {
+            key: 'actions',
+            header: 'Action',
+            align: 'right',
+            render: (item) => (
+              <div className="flex items-center justify-end gap-1.5">
+                {!item.isRead ? (
+                  <button
+                    type="button"
+                    onClick={() => handleMarkRead(item)}
+                    title="Mark as read"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 bg-white text-blue-600 hover:bg-blue-50 cursor-pointer"
+                  >
+                    <Check className="h-4 w-4" />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(item)}
+                  title="Delete notification"
+                  aria-label="Delete notification"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer transition-colors"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ),
+          },
+        ]
+      : [
+          dateColumn,
+          messageColumn,
+          {
+            key: 'audience',
+            header: 'Audience',
+            render: (item) => (
+              <div className="text-xs text-slate-600">
+                <p className="font-semibold capitalize">{item.targetAudience ?? 'all'}</p>
+                {item.planSlug ? <p className="text-slate-400">Plan: {item.planSlug}</p> : null}
+              </div>
+            ),
+          },
+          {
+            key: 'recipients',
+            header: 'Recipients',
+            align: 'right',
+            render: (item) =>
+              item.recipientCount !== undefined ? (
+                <span className="text-sm font-bold tabular-nums text-slate-800">
+                  {item.recipientCount}
+                </span>
+              ) : null,
+          },
+        ];
 
   return (
     <div className="space-y-6">
@@ -452,23 +645,32 @@ export function NotificationsPage() {
                   }}
                   placeholder="Search sent title or message..."
                 />
-              ) : undefined
+              ) : (
+                <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                  {[
+                    { v: 'all', l: 'All' },
+                    { v: 'unread', l: `Unread${unreadCount > 0 ? ` (${unreadCount})` : ''}` },
+                  ].map((o) => (
+                    <button
+                      key={o.v}
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter(o.v);
+                        setPage(1);
+                      }}
+                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        statusFilter === o.v
+                          ? 'bg-white text-slate-950 shadow-xs'
+                          : 'text-slate-500 hover:text-slate-900'
+                      }`}
+                    >
+                      {o.l}
+                    </button>
+                  ))}
+                </div>
+              )
             }
           >
-            {tab !== 'history' ? (
-              <div className="w-full sm:w-40">
-                <CommonSelect
-                  value={statusFilter}
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value);
-                    setPage(1);
-                  }}
-                >
-                  <option value="all">All Alerts</option>
-                  <option value="unread">Unread Only</option>
-                </CommonSelect>
-              </div>
-            ) : null}
 
             <div className="w-full sm:w-40">
               <CommonSelect
@@ -496,108 +698,25 @@ export function NotificationsPage() {
             </button>
           </TableToolbar>
 
-          <div className="ownora-card overflow-hidden">
-            {loading && items.length === 0 ? (
-              <div className="p-10 text-center text-sm text-slate-500">
-                Loading notifications...
-              </div>
-            ) : items.length === 0 ? (
-              <div className="p-10 text-center text-sm text-slate-500">
-                No notifications found.
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors ${
-                      tab === 'inbox' && !item.isRead
-                        ? 'bg-blue-50/40'
-                        : 'hover:bg-slate-50/70'
-                    }`}
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-bold text-slate-900">
-                          {item.title}
-                        </p>
-                        <StatusBadge
-                          label={item.type}
-                          tone={
-                            item.type === 'warranty'
-                              ? 'amber'
-                              : item.type === 'service'
-                                ? 'purple'
-                                : 'blue'
-                          }
-                        />
-                        {tab === 'inbox' && !item.isRead ? (
-                          <span className="h-2 w-2 rounded-full bg-blue-600" />
-                        ) : null}
-                      </div>
-                      <p className="text-sm text-slate-600">{item.message}</p>
-                      <p className="text-xs text-slate-400">
-                        {formatDate(item.createdAt, true)}
-                        {item.recipientCount !== undefined
-                          ? ` • ${item.recipientCount} recipients`
-                          : ''}
-                        {item.planSlug ? ` • Plan: ${item.planSlug}` : ''}
-                      </p>
-                    </div>
-
-                    {tab === 'inbox' ? (
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {!item.isRead ? (
-                          <button
-                            type="button"
-                            onClick={() => handleMarkRead(item)}
-                            title="Mark read"
-                            className="rounded-lg p-1.5 text-blue-600 hover:bg-blue-50 cursor-pointer"
-                          >
-                            <CheckCheck className="h-4 w-4" />
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(item)}
-                          title="Delete notification"
-                          className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {totalPages > 1 ? (
-              <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-                <span>
-                  Page <strong>{page}</strong> of <strong>{totalPages}</strong>
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    type="button"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold disabled:opacity-40"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </div>
+          <CommonTable
+            columns={columns}
+            data={items}
+            rowKey={(item) => item.id}
+            loading={loading}
+            emptyTitle="No notifications found"
+            emptyDescription={
+              tab === 'inbox'
+                ? 'New admin alerts will appear here.'
+                : 'Sent broadcasts will appear here.'
+            }
+            pagination={{
+              page,
+              totalPages,
+              total: activeQuery.data?.total ?? items.length,
+              limit: 15,
+              onPageChange: setPage,
+            }}
+          />
         </>
       )}
 

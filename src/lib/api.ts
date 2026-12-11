@@ -289,6 +289,7 @@ async function request<T>(
   const response = await fetch(buildUrl(path, query), {
     method,
     headers,
+    cache: 'no-store',
     body:
       body === undefined
         ? undefined
@@ -769,9 +770,12 @@ export const adminApi = {
   async updateReferralSettings(
     payload: AdminReferralSettings,
   ): Promise<{ data: AdminReferralSettings; msg: string }> {
+    // The reward applies to whatever plan the user buys, so no plan slug is sent.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { rewardPlanSlug: _omit, ...body } = payload;
     const res = await request<unknown>('/api/admin/referrals/settings', {
       method: 'PUT',
-      body: payload,
+      body,
     });
     return {
       data: parseAdminReferralSettings(res.data ?? payload),
@@ -781,7 +785,10 @@ export const adminApi = {
 
   async updateReferralStatus(
     id: string,
-    payload: { status: 'pending' | 'rewarded' | 'rejected'; adminNote?: string },
+    payload: {
+      status: 'pending' | 'rewarded' | 'rejected';
+      adminNote?: string;
+    },
   ): Promise<string> {
     const res = await request<unknown>(`/api/admin/referrals/${id}/status`, {
       method: 'PATCH',
@@ -1065,10 +1072,12 @@ export const adminApi = {
     }
   },
 
+  /** Public (no login) Privacy Policy / Terms / License for the landing site. */
   async tryFetchPolicyWithSession(): Promise<PolicyLicenseData | null> {
-    if (!sessionStore.getAccessToken()) return null;
     try {
-      const res = await request<unknown>('/api/settings/policy-license');
+      const res = await request<unknown>('/api/public/policy-license', {
+        requiresAuth: false,
+      });
       return parsePolicyLicense(res.data);
     } catch {
       return null;

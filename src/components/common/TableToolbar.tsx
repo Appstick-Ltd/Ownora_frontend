@@ -14,11 +14,11 @@ interface TableToolbarProps {
 export function TableToolbar({ search, children, className = '' }: TableToolbarProps) {
   return (
     <div
-      className={`flex flex-col gap-3 md:flex-row md:items-center md:justify-between rounded-2xl bg-white border border-slate-200/85 shadow-xs p-4 ${className}`}
+      className={`flex flex-col gap-3 md:flex-row md:items-center md:justify-between rounded-2xl bg-white border border-slate-200/85 shadow-xs p-3 sm:p-4 ${className}`}
     >
       {search ? <div className="w-full md:max-w-[300px]">{search}</div> : <div />}
       {children ? (
-        <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+        <div className="flex flex-wrap items-center gap-2.5 md:justify-end [&>*]:max-md:flex-1 [&>*]:max-md:min-w-[8rem]">
           {children}
         </div>
       ) : null}

@@ -38,6 +38,17 @@ interface LegalFaqItem {
   a: string;
 }
 
+/** Admin descriptions are HTML; the hero subtitle needs a short plain-text version. */
+function plainText(html: string, max = 220): string {
+  const text = html
+    .replace(/<\/(p|div|h[1-6]|li|br)>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
 export function LegalPage({ section }: LegalPageProps) {
   const { data: livePolicy } = usePublicPolicyQuery();
   const policy = livePolicy ?? DEFAULT_POLICY_LICENSE;
@@ -436,7 +447,7 @@ function buildLegalContent(
       badge: 'PRIVACY POLICY',
       titleLead: 'Privacy Policy &',
       titleAccent: 'Vault Data Protection',
-      subtitle: policy.privacyPolicy.summary,
+      subtitle: plainText(policy.privacyPolicy.summary),
       highlights: policy.privacyPolicy.highlights,
       stageEyebrow: 'OWNORA SECURITY STANDARD',
       stageSubtitle:
@@ -552,7 +563,7 @@ function buildLegalContent(
       badge: 'TERMS OF SERVICE',
       titleLead: 'Terms of Service &',
       titleAccent: 'Platform Guidelines',
-      subtitle: policy.termsOfService.summary,
+      subtitle: plainText(policy.termsOfService.summary),
       highlights: policy.termsOfService.highlights,
       stageEyebrow: 'OWNORA PLATFORM STANDARD',
       stageSubtitle:

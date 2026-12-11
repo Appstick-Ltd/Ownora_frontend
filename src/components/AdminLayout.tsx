@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import gsap from 'gsap';
 import {
   Activity,
@@ -26,6 +26,7 @@ import {
   Gift,
   LayoutDashboard,
   Layers,
+  LogOut,
   Menu,
   Settings,
   Users,
@@ -35,6 +36,8 @@ import {
 import { adminApi } from '../lib/api';
 import { queryKeys } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
+import { useToast } from './Toast';
+import { NotificationBell } from './NotificationBell';
 import { ProfileMenu } from './common/ProfileMenu';
 import { usePublicSiteSettingsQuery } from '../lib/queries';
 
@@ -162,11 +165,32 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     return () => ctx.revert();
   }, []);
 
-  const { data: unreadCount = 0 } = useQuery({
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  // Near real-time: poll the unread count every 10s (and on tab focus).
+  const { data: unreadCount = 0, isSuccess: unreadLoaded } = useQuery({
     queryKey: queryKeys.unreadCount,
     queryFn: () => adminApi.getAdminNotificationUnreadCount(),
-    refetchInterval: 60 * 1000,
+    refetchInterval: 10 * 1000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
+
+  // When new notifications arrive: refresh the bell / inbox lists and show a toast.
+  const prevUnread = useRef<number | null>(null);
+  useEffect(() => {
+    if (!unreadLoaded) return;
+    const prev = prevUnread.current;
+    prevUnread.current = unreadCount;
+    if (prev !== null && unreadCount > prev) {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'notifications'] });
+      const added = unreadCount - prev;
+      toast.info(
+        added === 1 ? 'You have a new notification.' : `You have ${added} new notifications.`,
+      );
+    }
+  }, [unreadCount, unreadLoaded, queryClient, toast]);
 
   const toggleGroup = (groupId: string) => {
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
@@ -220,7 +244,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             if (!hasChildren && item.to) {
               const isActive =
                 pathname === item.to || pathname.startsWith(`${item.to}/`);
-              const showBadge = item.id === 'notifications' && unreadCount > 0;
 
               return (
                 <Link
@@ -243,11 +266,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   />
                   {!isCompact ? (
                     <span className="truncate flex-1">{item.label}</span>
-                  ) : null}
-                  {!isCompact && showBadge ? (
-                    <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shrink-0">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
                   ) : null}
                 </Link>
               );
@@ -364,7 +382,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-[68px] bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-[26px] flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-[68px] bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-[26px] flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -376,28 +394,19 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/"
-              title="Open landing page"
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open live site"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 transition-colors"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live</span>
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Live Site</span>
             </Link>
 
-            <Link
-              href="/admin/notifications"
-              title="Notifications & Push Broadcasts"
-              className="relative rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:border-blue-300 hover:text-blue-600 transition-colors"
-            >
-              <Bell className="h-4 w-4" />
-              {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              ) : null}
-            </Link>
+            <NotificationBell />
 
             <div className="pl-1">
               <ProfileMenu context="admin" />
@@ -405,7 +414,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-[26px] w-full">
+        <main className="flex-1 min-w-0 p-3 sm:p-[26px] w-full">
           {children}
         </main>
       </div>

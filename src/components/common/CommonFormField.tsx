@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import type {
   InputHTMLAttributes,
   ReactNode,
@@ -76,6 +77,34 @@ export function CommonInput({
   className = '',
   ...props
 }: CommonInputProps) {
+  // Number fields keep their own text so the user can clear them completely
+  // (the parent usually coerces "" to 0, which would otherwise snap back).
+  const isNumber = props.type === 'number' && props.value !== undefined;
+  const [text, setText] = useState(String(props.value ?? ''));
+  const emitted = useRef(false);
+
+  useEffect(() => {
+    if (isNumber && !emitted.current) setText(String(props.value ?? ''));
+  }, [props.value, isNumber]);
+  useEffect(() => {
+    emitted.current = false;
+  });
+
+  const numberProps = isNumber
+    ? {
+        value: text,
+        onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+          emitted.current = true;
+          setText(e.target.value);
+          props.onChange?.(e);
+        },
+        onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+          if (text.trim() === '') setText(String(props.value ?? ''));
+          props.onBlur?.(e);
+        },
+      }
+    : {};
+
   return (
     <div className="relative">
       {leftIcon ? (
@@ -85,6 +114,7 @@ export function CommonInput({
       ) : null}
       <input
         {...props}
+        {...numberProps}
         aria-invalid={invalid || undefined}
         className={`${COMMON_INPUT_CLASS} ${leftIcon ? 'pl-10' : ''} ${
           rightElement ? 'pr-10' : ''

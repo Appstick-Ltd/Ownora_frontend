@@ -112,7 +112,7 @@ export function DashboardPage() {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="h-10 w-72 rounded-xl bg-slate-200" />
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
@@ -199,7 +199,7 @@ export function DashboardPage() {
       </div>
 
       {/* Primary KPIs */}
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4.5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4.5">
         <div className="gsap-dash-item">
           <StatCard
             title="Total Users"

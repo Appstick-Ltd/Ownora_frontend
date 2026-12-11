@@ -1,4 +1,3 @@
-import { currencySymbol } from './currency';
 import type {
   AdminDashboardCharts,
   AdminDashboardStats,
@@ -57,14 +56,6 @@ export function asBool(val: unknown, fallback = false): boolean {
   return fallback;
 }
 
-let defaultCurrency = 'USD';
-
-/** Currency used when a record carries no ISO code (set from site settings). */
-export function setDefaultCurrency(code?: string | null) {
-  const next = (code || '').trim().toUpperCase();
-  if (next) defaultCurrency = next;
-}
-
 /** Returns an ISO currency code, ignoring numeric values (some records store a number in `currency`). */
 function currencyCodeOrEmpty(val: unknown): string {
   return typeof val === 'string' && /^[A-Za-z]{3}$/.test(val.trim())
@@ -72,15 +63,13 @@ function currencyCodeOrEmpty(val: unknown): string {
     : '';
 }
 
-export function formatMoney(amount: number, currency = ''): string {
-  const code = (currency || defaultCurrency).trim().toUpperCase();
-  const symbol = currencySymbol(code);
-  const sym = symbol === code ? `${code} ` : symbol;
+/** The platform is USD-only: amounts are always shown with a dollar sign. */
+export function formatMoney(amount: number, _currency = ''): string {
   const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount || 0);
-  return `${sym}${formatted}`;
+  return `$${formatted}`;
 }
 
 export function formatDate(raw?: string | null, withTime = false): string {
@@ -676,6 +665,7 @@ export function parseAdminNotification(
   raw: Record<string, unknown>,
 ): AdminNotificationItem {
   const userObj = asRecord(raw.user ?? raw.userId);
+  const actor = asRecord(raw.actor);
   return {
     id: asString(raw._id ?? raw.id),
     title: asString(raw.title, 'Notification'),
@@ -684,6 +674,10 @@ export function parseAdminNotification(
     isRead: asBool(raw.isRead ?? raw.read, false),
     userName: asString(raw.userName ?? userObj?.name) || undefined,
     userEmail: asString(raw.userEmail ?? userObj?.email) || undefined,
+    actorId: asString(actor?.id ?? actor?._id) || undefined,
+    actorName: asString(actor?.name) || undefined,
+    actorEmail: asString(actor?.email) || undefined,
+    actorImage: asString(actor?.image ?? actor?.avatar) || undefined,
     targetAudience: asString(raw.targetAudience ?? raw.audience) || undefined,
     planSlug: asString(raw.planSlug) || undefined,
     recipientCount:
@@ -717,6 +711,19 @@ export function parseAdminNotificationsResult(
   return { ...pageData, unreadCount, allCount };
 }
 
+function pickImage(direct: unknown, user: Record<string, unknown> | null): string | undefined {
+  return (
+    asString(
+      direct ??
+        user?.avatar ??
+        user?.image ??
+        user?.profileImage ??
+        user?.profilePicture ??
+        user?.photo,
+    ) || undefined
+  );
+}
+
 export function parseAdminReferral(
   raw: Record<string, unknown>,
 ): AdminReferralItem {
@@ -726,6 +733,10 @@ export function parseAdminReferral(
   return {
     id: asString(raw._id ?? raw.id),
     referralCode: asString(raw.referralCode ?? raw.code ?? referrer?.referralCode),
+    referrerId: asString(referrer?._id ?? referrer?.id ?? raw.referrerId) || undefined,
+    referrerImage: pickImage(raw.referrerImage ?? raw.referrerAvatar, referrer),
+    refereeId: asString(referee?._id ?? referee?.id ?? raw.refereeId) || undefined,
+    refereeImage: pickImage(raw.refereeImage ?? raw.refereeAvatar, referee),
     referrerName: asString(
       raw.referrerName ?? referrer?.name,
       asString(raw.referrerEmail ?? referrer?.email, 'Referrer'),
@@ -738,8 +749,15 @@ export function parseAdminReferral(
     refereeEmail: asString(raw.refereeEmail ?? referee?.email) || undefined,
     status: asString(raw.status, 'pending').toLowerCase(),
     rewardDays:
-      raw.rewardDays !== undefined || raw.rewardProDays !== undefined
-        ? asNumber(raw.rewardDays ?? raw.rewardProDays, 0)
+      raw.rewardDaysGranted !== undefined
+        ? asNumber(raw.rewardDaysGranted, 0) +
+          asNumber(raw.milestoneBonusDaysGranted, 0)
+        : raw.rewardDays !== undefined || raw.rewardProDays !== undefined
+          ? asNumber(raw.rewardDays ?? raw.rewardProDays, 0)
+          : undefined,
+    refereeBonusDays:
+      raw.refereeBonusDaysGranted !== undefined
+        ? asNumber(raw.refereeBonusDaysGranted, 0)
         : undefined,
     adminNote: asString(raw.adminNote) || undefined,
     createdAt: asString(raw.createdAt) || undefined,
@@ -769,13 +787,15 @@ export function parseAdminReferralsResult(
       pageData.total,
     ),
     rewardedCount: asNumber(
-      stats.rewarded ?? stats.rewardedCount,
+      stats.rewardedReferrals ?? stats.rewarded ?? stats.rewardedCount,
       pageData.items.filter((i) => i.status === 'rewarded').length,
     ),
     pendingCount: asNumber(
-      stats.pending ?? stats.pendingCount,
+      stats.pendingReferrals ?? stats.pending ?? stats.pendingCount,
       pageData.items.filter((i) => i.status === 'pending').length,
     ),
+    rejectedCount: asNumber(stats.rejectedReferrals ?? stats.rejectedCount, 0),
+    totalRewardDaysGranted: asNumber(stats.totalRewardDaysGranted, 0),
     topReferrers: topRaw
       .map((r) => asRecord(r))
       .filter((r): r is Record<string, unknown> => r !== null)
@@ -786,7 +806,10 @@ export function parseAdminReferralsResult(
           name: asString(r.name ?? userObj.name, 'User'),
           email: asString(r.email ?? userObj.email) || undefined,
           referralCode: asString(r.referralCode ?? userObj.referralCode) || undefined,
-          count: asNumber(r.count ?? r.referralsCount ?? r.totalReferrals, 0),
+          count: asNumber(
+            r.count ?? r.referralCount ?? r.referralsCount ?? r.totalReferrals,
+            0,
+          ),
         };
       }),
   };
@@ -798,6 +821,10 @@ export function parseAdminReferralSettings(raw: unknown): AdminReferralSettings 
   return {
     isEnabled: asBool(s.isEnabled, true),
     rewardPlanSlug: asString(s.rewardPlanSlug, 'premium-monthly'),
+    referralsRequiredForReward: Math.max(
+      1,
+      asNumber(s.referralsRequiredForReward ?? s.referralsPerReward, 1),
+    ),
     rewardProDaysPerReferral: asNumber(
       s.rewardProDaysPerReferral ?? s.rewardDaysPerReferral,
       7,
@@ -807,6 +834,14 @@ export function parseAdminReferralSettings(raw: unknown): AdminReferralSettings 
       3,
     ),
     maxReferralsPerUser: asNumber(s.maxReferralsPerUser, 50),
+    milestones: (Array.isArray(s.milestones) ? s.milestones : [])
+      .map((m) => asRecord(m))
+      .filter((m): m is Record<string, unknown> => m !== null)
+      .map((m) => ({
+        referrals: asNumber(m.referrals, 0),
+        bonusDays: asNumber(m.bonusDays, 0),
+      }))
+      .filter((m) => m.referrals > 0 && m.bonusDays > 0),
   };
 }
 
@@ -916,7 +951,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   siteName: 'Ownora',
   siteTagline: 'Personal Purchase Vault',
   siteLogo: '',
-  currencyCode: 'USD',
   siteFavicon: '',
   metaTitle: '',
   metaDescription: '',

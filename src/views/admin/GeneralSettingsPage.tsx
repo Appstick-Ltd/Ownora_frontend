@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
-  Coins,
   Facebook,
   FileText,
   Globe,
@@ -25,11 +24,9 @@ import {
   CommonTextarea,
   ImageUpload,
   PageHeader,
-  SearchableSelect,
 } from '../../components/common';
 import { useToast } from '../../components/Toast';
 import { ApiError, adminApi } from '../../lib/api';
-import { currencySymbol, listCurrencies } from '../../lib/currency';
 import { DEFAULT_SITE_SETTINGS } from '../../lib/format';
 import { queryKeys } from '../../lib/queries';
 import type { SiteSettingsData } from '../../lib/types';
@@ -55,13 +52,6 @@ function SectionCard({
     </section>
   );
 }
-
-const currencyOptions = listCurrencies().map((c) => ({
-  value: c.code,
-  label: `${c.code} — ${c.name}`,
-  keywords: `${c.name} ${c.symbol}`,
-  hint: c.symbol,
-}));
 
 export function GeneralSettingsPage() {
   const toast = useToast();
@@ -168,37 +158,6 @@ export function GeneralSettingsPage() {
           JPG, PNG or WEBP, up to 1 MB. Shown in the navbar, footer and admin
           sidebar. Remember to save after uploading.
         </p>
-      </SectionCard>
-
-      <SectionCard icon={Coins} title="Currency">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <CommonFormField
-            label="Default Currency"
-            error={errors.currencyCode}
-            hint="Default for new user accounts and money shown across the platform."
-          >
-            <SearchableSelect
-              value={form.currencyCode}
-              onChange={(code) => {
-                setForm((p) => ({ ...p, currencyCode: code }));
-                setErrors((p) => ({ ...p, currencyCode: undefined }));
-              }}
-              options={currencyOptions}
-              placeholder="Select currency"
-              searchPlaceholder="Search by code, name or symbol..."
-              invalid={Boolean(errors.currencyCode)}
-              leftIcon={<Coins className={ICON} />}
-            />
-          </CommonFormField>
-          <CommonFormField label="Currency Symbol">
-            <CommonInput
-              value={currencySymbol(form.currencyCode)}
-              readOnly
-              leftIcon={<Type className={ICON} />}
-              className="cursor-default"
-            />
-          </CommonFormField>
-        </div>
       </SectionCard>
 
       <SectionCard icon={Search} title="Favicon & SEO (Browser Tab)">

@@ -234,6 +234,11 @@ export interface AdminNotificationItem {
   isRead: boolean;
   userName?: string;
   userEmail?: string;
+  /** The user this alert is about (admin inbox), when known. */
+  actorId?: string;
+  actorName?: string;
+  actorEmail?: string;
+  actorImage?: string;
   targetAudience?: string;
   planSlug?: string;
   recipientCount?: number;
@@ -257,12 +262,17 @@ export interface AdminSendNotificationPayload {
 export interface AdminReferralItem {
   id: string;
   referralCode: string;
+  referrerId?: string;
   referrerName: string;
   referrerEmail?: string;
+  referrerImage?: string;
+  refereeId?: string;
   refereeName: string;
   refereeEmail?: string;
+  refereeImage?: string;
   status: 'pending' | 'rewarded' | 'rejected' | string;
   rewardDays?: number;
+  refereeBonusDays?: number;
   adminNote?: string;
   createdAt?: string;
 }
@@ -271,6 +281,8 @@ export interface AdminReferralsResult extends PaginatedResult<AdminReferralItem>
   totalReferrals: number;
   rewardedCount: number;
   pendingCount: number;
+  rejectedCount: number;
+  totalRewardDaysGranted: number;
   topReferrers: {
     userId: string;
     name: string;
@@ -283,9 +295,12 @@ export interface AdminReferralsResult extends PaginatedResult<AdminReferralItem>
 export interface AdminReferralSettings {
   isEnabled: boolean;
   rewardPlanSlug: string;
+  /** How many successful referrals are needed to earn one reward (1 = every referral). */
+  referralsRequiredForReward: number;
   rewardProDaysPerReferral: number;
   refereeBonusDays: number;
   maxReferralsPerUser: number;
+  milestones: { referrals: number; bonusDays: number }[];
 }
 
 export interface CatalogItem {
@@ -348,7 +363,6 @@ export interface SiteSettingsData {
   siteName: string;
   siteTagline: string;
   siteLogo: string;
-  currencyCode: string;
   siteFavicon: string;
   metaTitle: string;
   metaDescription: string;

@@ -7,20 +7,23 @@ import {
   CheckCircle2,
   Clock,
   Gift,
+  Plus,
   RefreshCw,
   Search,
   Settings,
   Sliders,
+  Trash2,
 } from 'lucide-react';
 import {
   PageHeader,
-  CommonCheckbox,
   CommonFormField,
   CommonInput,
   CommonModal,
   CommonSelect,
   CommonTable,
   TableToolbar,
+  TableImage,
+  UserLink,
   type CommonTableColumn,
 } from '../../components/common';
 import { StatCard } from '../../components/StatCard';
@@ -41,9 +44,11 @@ export function ReferralsPage() {
   const [settings, setSettings] = useState<AdminReferralSettings>({
     isEnabled: true,
     rewardPlanSlug: 'premium-monthly',
+    referralsRequiredForReward: 1,
     rewardProDaysPerReferral: 7,
     refereeBonusDays: 3,
     maxReferralsPerUser: 50,
+    milestones: [],
   });
 
   const [page, setPage] = useState(1);
@@ -64,11 +69,6 @@ export function ReferralsPage() {
   const settingsQuery = useQuery({
     queryKey: queryKeys.referralSettings,
     queryFn: () => adminApi.getReferralSettings(),
-  });
-
-  const plansQuery = useQuery({
-    queryKey: queryKeys.plans({ limit: 50 }),
-    queryFn: () => adminApi.listSubscriptionPlans({ limit: 50 }),
   });
 
   useEffect(() => {
@@ -109,7 +109,10 @@ export function ReferralsPage() {
       payload,
     }: {
       id: string;
-      payload: { status: 'pending' | 'rewarded' | 'rejected'; adminNote?: string };
+      payload: {
+        status: 'pending' | 'rewarded' | 'rejected';
+        adminNote?: string;
+      };
     }) => adminApi.updateReferralStatus(id, payload),
     onSuccess: async (msg) => {
       toast.success(msg);
@@ -124,14 +127,18 @@ export function ReferralsPage() {
   });
 
   const data = referralsQuery.data ?? null;
-  const plans = plansQuery.data?.items ?? [];
   const loading = referralsQuery.isPending || referralsQuery.isFetching;
   const savingSettings = saveSettingsMutation.isPending;
   const updatingStatus = updateStatusMutation.isPending;
 
   const handleSaveSettings = (e: FormEvent) => {
     e.preventDefault();
-    saveSettingsMutation.mutate(settings);
+    saveSettingsMutation.mutate({
+      ...settings,
+      milestones: settings.milestones.filter(
+        (m) => m.referrals > 0 && m.bonusDays > 0,
+      ),
+    });
   };
 
   const handleUpdateStatus = (e: FormEvent) => {
@@ -151,9 +158,22 @@ export function ReferralsPage() {
       key: 'referrer',
       header: 'Referrer',
       render: (item) => (
-        <div>
-          <p className="font-semibold text-slate-900">{item.referrerName}</p>
-          <p className="text-xs text-slate-500">{item.referrerEmail || '-'}</p>
+        <div className="flex items-center gap-3">
+          <TableImage
+            src={item.referrerImage}
+            alt={item.referrerName}
+            sizeClass="h-9 w-9"
+            rounded="full"
+            fallback={item.referrerName.charAt(0).toUpperCase()}
+          />
+          <div className="min-w-0">
+            <UserLink
+              userId={item.referrerId}
+              name={item.referrerName}
+              className="font-semibold text-slate-900"
+            />
+            <p className="text-xs text-slate-500">{item.referrerEmail || '-'}</p>
+          </div>
         </div>
       ),
     },
@@ -161,9 +181,22 @@ export function ReferralsPage() {
       key: 'referee',
       header: 'Invited User',
       render: (item) => (
-        <div>
-          <p className="font-medium text-slate-800">{item.refereeName}</p>
-          <p className="text-xs text-slate-500">{item.refereeEmail || '-'}</p>
+        <div className="flex items-center gap-3">
+          <TableImage
+            src={item.refereeImage}
+            alt={item.refereeName}
+            sizeClass="h-9 w-9"
+            rounded="full"
+            fallback={item.refereeName.charAt(0).toUpperCase()}
+          />
+          <div className="min-w-0">
+            <UserLink
+              userId={item.refereeId}
+              name={item.refereeName}
+              className="font-medium text-slate-800"
+            />
+            <p className="text-xs text-slate-500">{item.refereeEmail || '-'}</p>
+          </div>
         </div>
       ),
     },
@@ -181,7 +214,9 @@ export function ReferralsPage() {
       header: 'Status',
       render: (item) => (
         <StatusBadge
-          label={item.status}
+          label={
+            item.status === 'pending' ? 'Awaiting purchase' : item.status
+          }
           tone={
             item.status === 'rewarded'
               ? 'emerald'
@@ -191,6 +226,22 @@ export function ReferralsPage() {
           }
         />
       ),
+    },
+    {
+      key: 'reward',
+      header: 'Reward',
+      render: (item) =>
+        item.status === 'rewarded' && item.rewardDays ? (
+          <span className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2 py-0.5 text-xs font-bold text-violet-700 tabular-nums">
+            +{item.rewardDays} {item.rewardDays === 1 ? 'day' : 'days'}
+          </span>
+        ) : (
+          <span className="text-xs text-slate-400">
+            {item.status === 'pending'
+              ? `${settings.rewardProDaysPerReferral}d on purchase`
+              : '-'}
+          </span>
+        ),
     },
     {
       key: 'date',
@@ -228,11 +279,11 @@ export function ReferralsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Referral Program"
-        subtitle={<>Track user invitations, approve rewards, and configure Pro bonus rules.</>}
+        subtitle={<>Rewards are granted only after the invited user buys a plan. Set how many free days referrers earn.</>}
       />
 
       {/* Summary Stats */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         <StatCard
           title="Total Referrals"
           value={(data?.totalReferrals ?? 0).toLocaleString()}
@@ -246,14 +297,18 @@ export function ReferralsPage() {
           accent="emerald"
         />
         <StatCard
-          title="Pending Review"
+          title="Awaiting Purchase"
           value={(data?.pendingCount ?? 0).toLocaleString()}
           icon={Clock}
           accent="amber"
         />
         <StatCard
-          title="Reward Per Referral"
-          value={`${settings.rewardProDaysPerReferral}d Pro`}
+          title={
+            settings.referralsRequiredForReward > 1
+              ? `Reward / ${settings.referralsRequiredForReward} Referrals`
+              : 'Reward Per Referral'
+          }
+          value={`${settings.rewardProDaysPerReferral} days free`}
           hint={
             settings.isEnabled
               ? `Referee bonus: +${settings.refereeBonusDays}d`
@@ -320,7 +375,7 @@ export function ReferralsPage() {
           >
             <option value="">All Statuses</option>
             <option value="rewarded">Rewarded</option>
-            <option value="pending">Pending</option>
+            <option value="pending">Awaiting purchase</option>
             <option value="rejected">Rejected</option>
           </CommonSelect>
         </div>
@@ -330,7 +385,7 @@ export function ReferralsPage() {
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
           <Settings className="h-3.5 w-3.5" />
-          Reward Rules
+          Reward Management
         </button>
         <button
           type="button"
@@ -367,103 +422,260 @@ export function ReferralsPage() {
       <CommonModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        title="Referral Reward Rules"
-        subtitle="Configure Pro bonus days granted per verified referral"
-        maxWidth="max-w-md"
-      >
-        <form onSubmit={handleSaveSettings} className="space-y-4">
-          <div className="rounded-xl border border-slate-200 p-3.5">
-            <CommonCheckbox
-              label="Enable Referral Program"
-              checked={settings.isEnabled}
-              onChange={(e) =>
-                setSettings((s) => ({ ...s, isEnabled: e.target.checked }))
-              }
-            />
-          </div>
-
-          <CommonFormField label="Reward Plan Slug">
-            <CommonSelect
-              value={settings.rewardPlanSlug}
-              onChange={(e) =>
-                setSettings((s) => ({ ...s, rewardPlanSlug: e.target.value }))
-              }
-            >
-              {plans.length > 0 ? (
-                plans.map((p) => (
-                  <option key={p.id} value={p.slug}>
-                    {p.name} ({p.slug})
-                  </option>
-                ))
-              ) : (
-                <option value="premium-monthly">premium-monthly</option>
-              )}
-            </CommonSelect>
-          </CommonFormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <CommonFormField label="Referrer Reward (Days)">
-              <CommonInput
-                type="number"
-                min={1}
-                max={365}
-                value={settings.rewardProDaysPerReferral}
-                onChange={(e) =>
-                  setSettings((s) => ({
-                    ...s,
-                    rewardProDaysPerReferral: Number(e.target.value) || 1,
-                  }))
-                }
-              />
-            </CommonFormField>
-
-            <CommonFormField label="Invited Bonus (Days)">
-              <CommonInput
-                type="number"
-                min={0}
-                max={365}
-                value={settings.refereeBonusDays}
-                onChange={(e) =>
-                  setSettings((s) => ({
-                    ...s,
-                    refereeBonusDays: Number(e.target.value) || 0,
-                  }))
-                }
-              />
-            </CommonFormField>
-          </div>
-
-          <CommonFormField label="Max Referrals Per User (0 = Unlimited)">
-            <CommonInput
-              type="number"
-              min={0}
-              max={10000}
-              value={settings.maxReferralsPerUser}
-              onChange={(e) =>
-                setSettings((s) => ({
-                  ...s,
-                  maxReferralsPerUser: Number(e.target.value) || 0,
-                }))
-              }
-            />
-          </CommonFormField>
-
-          <div className="flex justify-end gap-2.5 pt-2">
+        title="Reward Management"
+        subtitle="Free days are added to the referrer's subscription after the invited user buys any plan."
+        maxWidth="max-w-xl"
+        footer={
+          <>
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
+              form="referral-settings-form"
               disabled={savingSettings}
               className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {savingSettings ? 'Saving...' : 'Save Settings'}
             </button>
-          </div>
+          </>
+        }
+      >
+        <form
+          id="referral-settings-form"
+          onSubmit={handleSaveSettings}
+          className="space-y-4"
+        >
+          {/* Program switch */}
+          <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3.5 cursor-pointer">
+            <span>
+              <span className="block text-sm font-bold text-slate-900">
+                Referral Program
+              </span>
+              <span className="block text-xs text-slate-500">
+                {settings.isEnabled
+                  ? 'Active — users can invite friends and earn rewards.'
+                  : 'Paused — no new rewards are granted.'}
+              </span>
+            </span>
+            <span className="relative inline-flex shrink-0">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settings.isEnabled}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, isEnabled: e.target.checked }))
+                }
+                className="peer sr-only"
+              />
+              <span className="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-blue-600" />
+              <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+            </span>
+          </label>
+
+          {/* Referrer reward */}
+          <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/60">
+              <h3 className="text-sm font-bold text-slate-900">Referrer reward</h3>
+              <p className="text-xs text-slate-500">
+                What the user who shares their code earns.
+              </p>
+            </div>
+            <div className="p-4 space-y-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-700">
+                <span>Give</span>
+                <div className="w-32">
+                  <CommonInput
+                    type="number"
+                    min={1}
+                    max={365}
+                    aria-label="Reward days"
+                    value={settings.rewardProDaysPerReferral}
+                    rightElement={<span className="text-xs text-slate-400">days</span>}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        rewardProDaysPerReferral: Number(e.target.value) || 1,
+                      }))
+                    }
+                  />
+                </div>
+                <span>free for every</span>
+                <div className="w-28">
+                  <CommonInput
+                    type="number"
+                    min={1}
+                    max={1000}
+                    aria-label="Referrals needed"
+                    value={settings.referralsRequiredForReward}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        referralsRequiredForReward: Number(e.target.value) || 1,
+                      }))
+                    }
+                  />
+                </div>
+                <span>
+                  successful {settings.referralsRequiredForReward === 1 ? 'referral' : 'referrals'}
+                </span>
+              </div>
+              <p className="rounded-lg bg-blue-50/70 px-3 py-2 text-xs text-blue-800">
+                {settings.referralsRequiredForReward <= 1
+                  ? `Every successful referral earns the referrer ${settings.rewardProDaysPerReferral} free days.`
+                  : `After every ${settings.referralsRequiredForReward} successful referrals the referrer earns ${settings.rewardProDaysPerReferral} free days.`}
+              </p>
+            </div>
+          </section>
+
+          {/* Invited user + limits */}
+          <section className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-4 py-3.5">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Invited user bonus</p>
+                <p className="text-xs text-slate-500">
+                  Free days the new user gets for joining with a code.
+                </p>
+              </div>
+              <div className="w-full sm:w-36 sm:shrink-0">
+                <CommonInput
+                  type="number"
+                  min={0}
+                  max={365}
+                  aria-label="Invited user bonus days"
+                  value={settings.refereeBonusDays}
+                  rightElement={<span className="text-xs text-slate-400">days</span>}
+                  onChange={(e) =>
+                    setSettings((s) => ({
+                      ...s,
+                      refereeBonusDays: Number(e.target.value) || 0,
+                    }))
+                  }
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-4 py-3.5">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">
+                  Max referrals per user
+                </p>
+                <p className="text-xs text-slate-500">Set 0 for unlimited.</p>
+              </div>
+              <div className="w-full sm:w-36 sm:shrink-0">
+                <CommonInput
+                  type="number"
+                  min={0}
+                  max={10000}
+                  aria-label="Max referrals per user"
+                  value={settings.maxReferralsPerUser}
+                  onChange={(e) =>
+                    setSettings((s) => ({
+                      ...s,
+                      maxReferralsPerUser: Number(e.target.value) || 0,
+                    }))
+                  }
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Milestones */}
+          <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/60">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Milestone bonuses</h3>
+                <p className="text-xs text-slate-500">
+                  Extra free days when a user reaches a referral count.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSettings((s) => ({
+                    ...s,
+                    milestones: [...s.milestones, { referrals: 5, bonusDays: 30 }],
+                  }))
+                }
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
+            </div>
+
+            {settings.milestones.length === 0 ? (
+              <p className="px-4 py-6 text-center text-xs text-slate-400">
+                No milestones yet.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {settings.milestones.map((m, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm text-slate-700"
+                  >
+                    <span>At</span>
+                    <div className="w-32">
+                      <CommonInput
+                        type="number"
+                        min={1}
+                        aria-label="Referrals required"
+                        value={m.referrals}
+                        rightElement={<span className="text-xs text-slate-400">refs</span>}
+                        onChange={(e) =>
+                          setSettings((st) => ({
+                            ...st,
+                            milestones: st.milestones.map((x, j) =>
+                              j === i
+                                ? { ...x, referrals: Number(e.target.value) || 0 }
+                                : x,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                    <span>Give Extra</span>
+                    <div className="w-32">
+                      <CommonInput
+                        type="number"
+                        min={1}
+                        aria-label="Bonus days"
+                        value={m.bonusDays}
+                        rightElement={<span className="text-xs text-slate-400">days</span>}
+                        onChange={(e) =>
+                          setSettings((st) => ({
+                            ...st,
+                            milestones: st.milestones.map((x, j) =>
+                              j === i
+                                ? { ...x, bonusDays: Number(e.target.value) || 0 }
+                                : x,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Remove milestone"
+                      onClick={() =>
+                        setSettings((st) => ({
+                          ...st,
+                          milestones: st.milestones.filter((_, j) => j !== i),
+                        }))
+                      }
+                      className="ml-auto rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </form>
       </CommonModal>
 
@@ -482,8 +694,8 @@ export function ReferralsPage() {
                 setNextStatus(e.target.value as typeof nextStatus)
               }
             >
-              <option value="rewarded">Rewarded</option>
-              <option value="pending">Pending</option>
+              <option value="rewarded">Rewarded (grant reward now)</option>
+              <option value="pending">Awaiting purchase</option>
               <option value="rejected">Rejected</option>
             </CommonSelect>
           </CommonFormField>

@@ -57,7 +57,7 @@ export function StatCard({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:-translate-y-1 transition-all duration-300 ${styles.borderHover}`}
+      className={`group relative overflow-hidden rounded-2xl bg-white border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs sm:hover:-translate-y-0.5 transition-all duration-300 ${styles.borderHover}`}
     >
       <div
         aria-hidden="true"
@@ -65,32 +65,34 @@ export function StatCard({
       />
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-bold text-slate-500 truncate">{title}</p>
+        <p className="text-xs sm:text-[13px] font-bold text-slate-500 truncate">{title}</p>
         <div
-          className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${styles.icon}`}
+          className={`h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${styles.icon}`}
         >
-          <Icon className="h-4.5 w-4.5" />
+          <Icon className="h-4 w-4" />
         </div>
       </div>
 
-      <p className="mt-3 text-[28px] sm:text-[30px] font-black text-slate-950 tracking-tight tabular-nums leading-tight truncate">
+      <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-slate-950 tracking-tight tabular-nums leading-tight truncate">
         {value}
       </p>
 
-      <div className="mt-2.5 flex items-center justify-between gap-2 min-h-[20px]">
-        {hint ? (
-          <p className="text-xs font-medium text-slate-500 truncate">{hint}</p>
-        ) : (
-          <span />
-        )}
-        {badge ? (
-          <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${styles.badge}`}
-          >
-            {badge}
-          </span>
-        ) : null}
-      </div>
+      {hint || badge ? (
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          {hint ? (
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{hint}</p>
+          ) : (
+            <span />
+          )}
+          {badge ? (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${styles.badge}`}
+            >
+              {badge}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -335,7 +335,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
       <div className="space-y-6 animate-pulse">
         <div className="h-5 w-32 rounded bg-slate-200" />
         <div className="h-52 rounded-2xl bg-white border border-slate-200" />
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-32 rounded-2xl bg-white border border-slate-200" />
           ))}
@@ -441,7 +441,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
       </div>
 
       {/* Stats */}
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
         <StatCard
           title="Purchases"
           value={user.purchasesCount.toLocaleString()}

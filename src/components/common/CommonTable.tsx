@@ -34,6 +34,8 @@ interface CommonTableProps<T> {
   onRowClick?: (row: T) => void;
   pagination?: CommonTablePagination;
   toolbar?: ReactNode;
+  /** Show an auto-numbered "#" column (continues across pages). Default true. */
+  showSerial?: boolean;
 }
 
 function buildPageNumbers(current: number, totalPages: number): (number | '...')[] {
@@ -124,6 +126,7 @@ export function CommonTable<T>({
   onRowClick,
   pagination,
   toolbar,
+  showSerial = true,
 }: CommonTableProps<T>) {
   const alignClass = (align?: 'left' | 'center' | 'right') => {
     if (align === 'right') return 'text-right';
@@ -176,10 +179,13 @@ export function CommonTable<T>({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-gray-200 bg-white text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                {showSerial ? (
+                  <th className="py-3.5 pl-5 pr-2 w-14 whitespace-nowrap text-left">#</th>
+                ) : null}
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`py-3.5 px-4 first:pl-5 last:pr-5 whitespace-nowrap ${alignClass(
+                    className={`py-3.5 px-4 last:pr-5 ${showSerial ? '' : 'first:pl-5'} whitespace-nowrap ${alignClass(
                       col.align,
                     )} ${col.headerClassName ?? ''}`}
                   >
@@ -199,10 +205,15 @@ export function CommonTable<T>({
                       : 'hover:bg-slate-50/70'
                   }`}
                 >
+                  {showSerial ? (
+                    <td className="py-3.5 pl-5 pr-2 w-14 text-left text-xs font-semibold tabular-nums text-slate-500">
+                      {(page - 1) * limit + rowIndex + 1}
+                    </td>
+                  ) : null}
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`py-3.5 px-4 first:pl-5 last:pr-5 ${alignClass(
+                      className={`py-3.5 px-4 last:pr-5 ${showSerial ? '' : 'first:pl-5'} ${alignClass(
                         col.align,
                       )} ${col.className ?? ''}`}
                     >

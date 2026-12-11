@@ -113,7 +113,7 @@ export function FaqPage() {
   const columns: CommonTableColumn<FaqRecord>[] = [
     {
       key: 'order',
-      header: '#',
+      header: 'Order',
       render: (f) => (
         <span className="tabular-nums text-slate-500">{f.sortOrder}</span>
       ),

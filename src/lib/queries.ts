@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { adminApi } from './api';
-import { setDefaultCurrency } from './format';
 import type { DashboardChartRange } from './types';
 
 export const queryKeys = {
@@ -111,11 +110,7 @@ export function usePublicPolicyQuery() {
 export function usePublicSiteSettingsQuery() {
   return useQuery({
     queryKey: queryKeys.publicSite,
-    queryFn: async () => {
-      const data = await adminApi.fetchPublicSiteSettings();
-      setDefaultCurrency(data?.currencyCode);
-      return data;
-    },
+    queryFn: () => adminApi.fetchPublicSiteSettings(),
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
