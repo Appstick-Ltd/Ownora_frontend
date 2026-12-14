@@ -48,7 +48,6 @@ export function SubscriptionsPage() {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [eventFilter, setEventFilter] = useState('');
-  const [planSlugFilter, setPlanSlugFilter] = useState('');
   const [trialFilter, setTrialFilter] = useState('');
   const [currencyFilter] = useState('');
 
@@ -77,7 +76,6 @@ export function SubscriptionsPage() {
     limit,
     search,
     event: eventFilter,
-    planSlug: planSlugFilter.trim(),
     isTrial: trialFilter,
     currency: currencyFilter,
   };
@@ -361,7 +359,7 @@ export function SubscriptionsPage() {
           />
         }
       >
-        <div className="w-full sm:w-40">
+        <div className="w-full sm:w-auto sm:min-w-[10rem] sm:max-w-[18rem]">
           <CommonSelect
             value={eventFilter}
             onChange={(e) => {
@@ -376,18 +374,6 @@ export function SubscriptionsPage() {
             <option value="cancelled">Cancelled</option>
             <option value="admin_assigned">Admin Assigned</option>
           </CommonSelect>
-        </div>
-
-        <div className="w-full sm:w-40">
-          <CommonInput
-            type="text"
-            value={planSlugFilter}
-            onChange={(e) => {
-              setPage(1);
-              setPlanSlugFilter(e.target.value);
-            }}
-            placeholder="Filter planSlug..."
-          />
         </div>
 
         <div className="w-full sm:w-36">

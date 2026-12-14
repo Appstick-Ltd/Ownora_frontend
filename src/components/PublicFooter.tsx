@@ -10,7 +10,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Shield,
+  Phone,
   Twitter,
   type LucideIcon,
 } from 'lucide-react';
@@ -20,6 +20,7 @@ import { BrandLogo } from './BrandLogo';
 
 const PLATFORM_LINKS = [
   { label: 'Home', to: '/#home', hash: 'home' },
+  { label: 'About Ownora', to: '/#about', hash: 'about' },
   { label: 'Core Features', to: '/#features', hash: 'features' },
   { label: 'Capture Channels', to: '/#channels', hash: 'channels' },
   { label: 'How It Works', to: '/#workflow', hash: 'workflow' },
@@ -32,7 +33,6 @@ const LEGAL_LINKS = [
   { label: 'Pricing & Plans', to: '/#subscriptions', hash: 'subscriptions', badge: 'PRO' },
   { label: 'Privacy Policy', to: '/privacy-policy' },
   { label: 'Terms of Service', to: '/terms-condition' },
-  { label: 'Software License', to: '/license' },
   { label: 'Admin Portal', to: '/mc-portal/auth' },
 ];
 
@@ -40,10 +40,48 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname();
   const { data: site } = usePublicSiteSettingsQuery();
   const siteName = site?.siteName || 'Ownora';
-  const email = site?.siteEmail || 'support@ownora.app';
-  const phone = site?.sitePhone || '';
+  const email = site?.siteEmail?.trim() || '';
+  const phone = site?.sitePhone?.trim() || '';
   const whatsapp = phone.replace(/[^0-9]/g, '');
-  const address = site?.siteAddress || '';
+  const address = site?.siteAddress?.trim() || '';
+
+  // Contact options appear only when the admin has filled them in (General Settings).
+  const contacts: {
+    key: string;
+    label: string;
+    value: string;
+    href?: string;
+    icon: LucideIcon;
+    tone: string;
+  }[] = [
+    email && {
+      key: 'email',
+      label: 'Email Support',
+      value: email,
+      href: `mailto:${email}`,
+      icon: Mail,
+      tone: 'bg-sky-500/15 border-sky-400/30 text-sky-400',
+    },
+    phone && {
+      key: 'phone',
+      label: 'Call Us',
+      value: phone,
+      href: `tel:${phone.replace(/[^0-9+]/g, '')}`,
+      icon: Phone,
+      tone: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300',
+    },
+    address && {
+      key: 'address',
+      label: 'Address',
+      value: address,
+      icon: MapPin,
+      tone: 'bg-cyan-500/15 border-cyan-400/30 text-cyan-300',
+    },
+  ].filter(Boolean) as never;
+  const storeLinks = [
+    { label: 'Google Play', href: site?.googlePlayUrl },
+    { label: 'App Store', href: site?.appStoreUrl },
+  ].filter((x) => x.href);
   const footerText =
     site?.siteFooter || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
   const tagline = site?.siteTagline || 'Personal Purchase Vault';
@@ -77,6 +115,22 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
               <p className="max-w-[320px] text-sm text-slate-600 leading-relaxed">
                 {description}
               </p>
+              {contacts.length > 0 ? (
+                <ul className="space-y-2 pt-1 text-sm">
+                  {contacts.map((c) => (
+                    <li key={c.key} className="flex items-start gap-2.5">
+                      <c.icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                      {c.href ? (
+                        <a href={c.href} className="hover:text-blue-600 transition-colors break-all">
+                          {c.value}
+                        </a>
+                      ) : (
+                        <span>{c.value}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             {socials.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {socials.map((x) => (
@@ -168,7 +222,13 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-px w-full bg-gradient-to-r from-transparent via-sky-400/25 to-transparent mb-12" />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.9fr_0.95fr_1.35fr] gap-8 lg:gap-10 pb-12">
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-10 pb-12 ${
+            contacts.length > 0 || storeLinks.length > 0
+              ? 'lg:grid-cols-[1.45fr_0.9fr_0.95fr_1.35fr]'
+              : 'lg:grid-cols-[1.6fr_1fr_1fr]'
+          }`}
+        >
           {/* Col 1: Brand + Quick Support Pills */}
           <div className="space-y-4">
             <BrandLogo to="/" subtitle={tagline} dark />
@@ -176,24 +236,30 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
               {description}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <a
-                href={whatsapp ? `https://wa.me/${whatsapp}` : undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
-              >
-                <MessageCircle className="h-3.5 w-3.5 text-sky-400" />
-                <span>WhatsApp</span>
-              </a>
-              <a
-                href={`mailto:${email}`}
-                className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
-              >
-                <Mail className="h-3.5 w-3.5 text-sky-400" />
-                <span>Email Us</span>
-              </a>
-            </div>
+            {email || whatsapp ? (
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {whatsapp ? (
+                  <a
+                    href={`https://wa.me/${whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-sky-400" />
+                    <span>WhatsApp</span>
+                  </a>
+                ) : null}
+                {email ? (
+                  <a
+                    href={`mailto:${email}`}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-sky-400" />
+                    <span>Email Us</span>
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
             {socials.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {socials.map((x) => (
@@ -258,85 +324,63 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
             </ul>
           </div>
 
-          {/* Col 4: SUPPORT & CONTACT */}
-          <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white mb-4">
-              Support &amp; Contact
-            </h4>
-            <div className="space-y-3">
-              <a
-                href={`mailto:${email}`}
-                className="flex items-center gap-3 group"
-              >
-                <span className="h-9 w-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
-                  <Mail className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Customer Support
-                  </p>
-                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    {email}
-                  </p>
-                </div>
-              </a>
-
-              <a
-                href={`mailto:${email}`}
-                className="flex items-center gap-3 group"
-              >
-                <span className="h-9 w-9 rounded-xl bg-blue-500/15 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0">
-                  <Shield className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Privacy &amp; Data Desk
-                  </p>
-                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    {email}
-                  </p>
-                </div>
-              </a>
-
-              <a
-                href={whatsapp ? `https://wa.me/${whatsapp}` : undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 group"
-              >
-                <span className="h-9 w-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
-                  <MessageCircle className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    WhatsApp Direct
-                  </p>
-                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    {phone || '-'}
-                  </p>
-                </div>
-              </a>
-
-              <a
-                href="https://appstick.com.bd/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 group"
-              >
-                <span className="h-9 w-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center shrink-0">
-                  <MapPin className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Headquarters
-                  </p>
-                  <p className="text-xs font-semibold text-slate-200 group-hover:text-sky-400 transition-colors truncate">
-                    {address || '-'}
-                  </p>
-                </div>
-              </a>
+          {/* Col 4: SUPPORT & CONTACT (only what the API provides) */}
+          {contacts.length > 0 || storeLinks.length > 0 ? (
+            <div>
+              <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white mb-4">
+                Support &amp; Contact
+              </h4>
+              <div className="space-y-3">
+                {contacts.map((c) => {
+                  const inner = (
+                    <>
+                      <span
+                        className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 ${c.tone}`}
+                      >
+                        <c.icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          {c.label}
+                        </p>
+                        <p
+                          className={`text-xs font-semibold text-slate-200 ${
+                            c.href ? 'group-hover:text-sky-400 transition-colors' : ''
+                          } ${c.key === 'address' ? 'leading-relaxed' : 'truncate'}`}
+                        >
+                          {c.value}
+                        </p>
+                      </div>
+                    </>
+                  );
+                  return c.href ? (
+                    <a key={c.key} href={c.href} className="flex items-center gap-3 group">
+                      {inner}
+                    </a>
+                  ) : (
+                    <div key={c.key} className="flex items-start gap-3">
+                      {inner}
+                    </div>
+                  );
+                })}
+                {storeLinks.length > 0 ? (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {storeLinks.map((x) => (
+                      <a
+                        key={x.label}
+                        href={x.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-white hover:border-sky-400/40 hover:bg-white/[0.1] transition-all"
+                      >
+                        {x.label}
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
 
         <div className="h-px w-full bg-white/10 mb-6" />

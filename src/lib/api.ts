@@ -529,6 +529,17 @@ export const adminApi = {
     return res.msg || (isActive ? 'User activated' : 'User suspended');
   },
 
+  async updateUser(
+    id: string,
+    payload: { name?: string; email?: string },
+  ): Promise<string> {
+    const res = await request<unknown>(`/api/admin/users/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    return res.msg || 'User updated';
+  },
+
   async deleteUser(id: string): Promise<string> {
     const res = await request<unknown>(`/api/admin/users/${id}`, {
       method: 'DELETE',

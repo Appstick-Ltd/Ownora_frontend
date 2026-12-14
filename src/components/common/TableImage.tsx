@@ -18,6 +18,14 @@ interface TableImageProps {
   hideWhenEmpty?: boolean;
   fallback?: React.ReactNode;
 }
+/** Social avatars come as tiny thumbnails (e.g. Google `=s96-c`); ask for a large version in the preview. */
+function highResUrl(url: string): string {
+  if (/googleusercontent\.com/.test(url)) {
+    return url.replace(/=s\d+(-c)?$/, '=s1024').replace(/\/s\d+(-c)?\//, '/s1024/');
+  }
+  return url;
+}
+
 export function TableImage({
   src,
   alt = 'Image',
@@ -72,9 +80,13 @@ export function TableImage({
           <DialogDescription className="sr-only">Full size preview</DialogDescription>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={src!}
+            src={highResUrl(src!)}
             alt={alt}
-            className="max-h-[80vh] w-full rounded-xl object-contain"
+            onError={(e) => {
+              // Fall back to the original if the large version is unavailable.
+              if (e.currentTarget.src !== src) e.currentTarget.src = src!;
+            }}
+            className="mx-auto max-h-[80vh] max-w-full w-auto rounded-xl object-contain"
           />
         </DialogContent>
       </Dialog>

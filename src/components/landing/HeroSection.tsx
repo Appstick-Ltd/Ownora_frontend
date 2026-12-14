@@ -14,9 +14,6 @@ import {
 } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
 import { GsapTiltCard } from './MotionPrimitives';
-import { useUsdRates } from '../../lib/fx';
-import { CurrencySelect } from './CurrencySelect';
-import { CURRENCY_RATES, type SupportedCurrency } from './landingData';
 
 type AppTabKey = 'purchase' | 'assets' | 'warranty' | 'more';
 
@@ -51,7 +48,6 @@ interface HeroSectionProps {
 
 export function HeroSection({ onSectionJump }: HeroSectionProps) {
   const [activeTab, setActiveTab] = useState<AppTabKey>('purchase');
-  const [currency, setCurrency] = useState<SupportedCurrency>('USD');
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const pulseDotRef = useRef<HTMLSpanElement | null>(null);
@@ -59,9 +55,9 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
   const summaryRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
-  const { data: liveRates } = useUsdRates();
-  const rate = liveRates?.[currency] ?? CURRENCY_RATES[currency] ?? 1;
-  const convert = (usd: number) => Math.round(usd * rate);
+  // The phone preview is a static demo, so amounts are always shown in USD.
+  const currency = 'USD';
+  const convert = (usd: number) => usd;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -69,12 +65,24 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
+      // Staggered entrance for the hero copy.
+      gsap.from('.hero-in', {
+        autoAlpha: 0,
+        y: 30,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,visibility',
+      });
       if (showcaseRef.current) {
         gsap.from(showcaseRef.current, {
-          y: 24,
-          duration: 0.8,
+          autoAlpha: 0,
+          x: 40,
+          scale: 0.96,
+          duration: 1,
+          delay: 0.25,
           ease: 'power3.out',
-          clearProps: 'transform',
+          clearProps: 'transform,opacity,visibility',
         });
         gsap.to(showcaseRef.current, {
           y: -8,
@@ -82,7 +90,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
-          delay: 0.8,
+          delay: 1.3,
         });
       }
       if (pulseDotRef.current) {
@@ -118,7 +126,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
     return () => {
       tween.kill();
     };
-  }, [activeTab, currency]);
+  }, [activeTab]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -151,7 +159,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Copy */}
         <div className="lg:col-span-6 min-w-0 space-y-5 sm:space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+          <span className="hero-in inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
             <span className="relative flex h-2 w-2">
               <span
                 ref={pulseDotRef}
@@ -162,20 +170,20 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
             Personal Purchase &amp; Warranty Vault
           </span>
 
-          <h1 className="text-[2rem] sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.035em] text-white leading-[1.08]">
+          <h1 className="hero-in text-[2rem] sm:text-5xl lg:text-[3.35rem] text-white">
             Keep every receipt, resale value &amp; warranty in{' '}
-            <span className="bg-gradient-to-r from-[#60A5FA] via-[#22D3EE] to-[#34D399] bg-clip-text text-transparent">
+            <span className="ownora-text-flow">
               one smart vault.
             </span>
           </h1>
 
-          <p className="text-[15.5px] sm:text-[17.5px] text-slate-300 leading-[1.65] max-w-xl">
+          <p className="hero-in text-[15.5px] sm:text-[17.5px] text-slate-300 leading-[1.65] max-w-xl">
             Store invoice PDFs and receipt photos, monitor asset depreciation
             across every major currency, and catch return cutoffs and warranty
             deadlines early.
           </p>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
+          <div className="hero-in flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
             <a
               href="#subscriptions"
               onClick={(e) => onSectionJump(e, 'subscriptions')}
@@ -193,7 +201,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
             </a>
           </div>
 
-          <div className="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x sm:divide-white/10">
+          <div className="hero-in pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x sm:divide-white/10">
             {[
               { value: '150+ Currencies', label: 'Every country supported' },
               { value: 'PDF & Photo', label: 'Verified receipt proof' },
@@ -235,11 +243,6 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                   </span>
                 </div>
 
-                <CurrencySelect
-                  value={currency}
-                  onChange={setCurrency}
-                  className="h-8 w-[84px] shrink-0 rounded-lg px-2 text-[11px]"
-                />
               </div>
 
               {/* Summary Card */}
@@ -275,7 +278,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                         ? '76% Retained'
                         : activeTab === 'warranty'
                           ? '2 Alerts'
-                          : currency}
+                          : 'Active'}
                   </span>
                 </div>
 

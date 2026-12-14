@@ -444,7 +444,7 @@ export function PlansPage() {
           />
         }
       >
-        <div className="w-full sm:w-40">
+        <div className="w-full sm:w-auto sm:min-w-[10rem] sm:max-w-[18rem]">
           <CommonSelect
             value={cycleFilter}
             onChange={(e) => {
@@ -460,7 +460,7 @@ export function PlansPage() {
           </CommonSelect>
         </div>
 
-        <div className="w-full sm:w-44">
+        <div className="w-full sm:w-auto sm:min-w-[10rem] sm:max-w-[18rem]">
           <CommonSelect
             value={activeFilter}
             onChange={(e) => {

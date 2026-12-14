@@ -63,7 +63,7 @@ export function SecuritySection() {
               href="/terms-condition"
               className="ownora-btn-secondary px-5 py-2.5 text-xs sm:text-sm"
             >
-              <span>Terms &amp; License</span>
+              <span>Terms &amp; Conditions</span>
             </Link>
           </div>
         </Reveal>

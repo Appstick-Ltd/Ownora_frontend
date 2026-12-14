@@ -2,6 +2,7 @@ export const PUBLIC_NAV_OFFSET = 72;
 
 export const LANDING_SECTION_IDS = [
   'home',
+  'about',
   'features',
   'channels',
   'workflow',

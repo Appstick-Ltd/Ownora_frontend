@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Crown,
   Eye,
+  Pencil,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -52,6 +53,11 @@ export function UsersPage() {
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('');
   const [planFilter, setPlanFilter] = useState('');
+
+  // Edit user modal
+  const [editTarget, setEditTarget] = useState<AdminUserItem | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
 
   // Assign subscription modal
   const [assignTarget, setAssignTarget] = useState<AdminUserItem | null>(null);
@@ -136,6 +142,54 @@ export function UsersPage() {
     },
   });
 
+  const editMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: { name?: string; email?: string };
+    }) => adminApi.updateUser(id, payload),
+    onSuccess: async (msg) => {
+      toast.success(msg);
+      setEditTarget(null);
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : 'Failed to update user.',
+      );
+    },
+  });
+
+  const openEditModal = (user: AdminUserItem) => {
+    setEditTarget(user);
+    setEditName(user.name);
+    setEditEmail(user.email);
+  };
+
+  const handleEditSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editTarget) return;
+    const name = editName.trim();
+    const email = editEmail.trim().toLowerCase();
+    if (name.length < 2) {
+      toast.error('Name must be at least 2 characters.');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      toast.error('Enter a valid email address.');
+      return;
+    }
+    editMutation.mutate({
+      id: editTarget.id,
+      payload: {
+        ...(name !== editTarget.name && { name }),
+        ...(email !== editTarget.email && { email }),
+      },
+    });
+  };
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminApi.deleteUser(id),
     onSuccess: async (msg) => {
@@ -163,6 +217,7 @@ export function UsersPage() {
   const mutating =
     assignMutation.isPending ||
     statusMutation.isPending ||
+    editMutation.isPending ||
     deleteMutation.isPending;
 
   const openAssignModal = (user: AdminUserItem) => {
@@ -301,6 +356,14 @@ export function UsersPage() {
             <>
               <button
                 type="button"
+                onClick={() => openEditModal(u)}
+                title="Edit user"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              >
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setStatusConfirmTarget(u)}
                 title={u.isActive ? 'Suspend account' : 'Activate account'}
                 className={`rounded-lg p-1.5 cursor-pointer ${
@@ -348,7 +411,7 @@ export function UsersPage() {
           />
         }
       >
-        <div className="w-full sm:w-32">
+        <div className="w-full sm:w-auto sm:min-w-[9rem] sm:max-w-[18rem]">
           <CommonSelect
             value={activeFilter}
             onChange={(e) => {
@@ -362,7 +425,7 @@ export function UsersPage() {
           </CommonSelect>
         </div>
 
-        <div className="w-full sm:w-32">
+        <div className="w-full sm:w-auto sm:min-w-[9rem] sm:max-w-[18rem]">
           <CommonSelect
             value={planFilter}
             onChange={(e) => {
@@ -372,11 +435,14 @@ export function UsersPage() {
           >
             <option value="">All Plans</option>
             <option value="free">Free</option>
-            {plans.map((p) => (
-              <option key={p.id} value={p.slug || p.id}>
-                {p.name}
-              </option>
-            ))}
+            <option value="paid">Paid (any plan)</option>
+            {plans
+              .filter((p) => p.slug !== 'free')
+              .map((p) => (
+                <option key={p.id} value={p.slug || p.id}>
+                  {p.name}
+                </option>
+              ))}
           </CommonSelect>
         </div>
 
@@ -568,6 +634,47 @@ export function UsersPage() {
             </div>
           </div>
         ) : null}
+      </CommonModal>
+
+      {/* Edit User Modal */}
+      <CommonModal
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        title="Edit User"
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleEditSubmit} className="space-y-4">
+          <CommonFormField label="Name">
+            <CommonInput
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              maxLength={100}
+            />
+          </CommonFormField>
+          <CommonFormField label="Email">
+            <CommonInput
+              type="email"
+              value={editEmail}
+              onChange={(e) => setEditEmail(e.target.value)}
+            />
+          </CommonFormField>
+          <div className="flex justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setEditTarget(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={editMutation.isPending}
+              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+            >
+              {editMutation.isPending ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
       </CommonModal>
 
       {/* Delete User Confirm Modal */}

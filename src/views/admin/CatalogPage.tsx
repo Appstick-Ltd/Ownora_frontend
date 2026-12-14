@@ -201,9 +201,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
       header: 'Name',
       render: (item) => (
         <div className="flex items-center gap-3 font-semibold text-slate-900">
-          <TableImage
-            src={item.image}
-          />
+          {kind !== 'taxes' ? <TableImage src={item.image} /> : null}
           <span>{item.name}</span>
           {item.isDefault ? <StatusBadge label="Default" tone="purple" /> : null}
         </div>
@@ -256,31 +254,23 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
       header: 'Actions',
       align: 'right',
       render: (item) => {
-        // Items created by users can't be changed by admins.
-        const locked = item.isGlobal === false;
-        const lockedTitle = `User-created ${singular.toLowerCase()} — admins can't edit or delete it`;
         return (
-          <div
-            className="inline-flex items-center gap-1.5"
-            title={locked ? lockedTitle : undefined}
-          >
+          <div className="inline-flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => !locked && openEditModal(item)}
-              disabled={locked}
-              title={locked ? undefined : `Edit ${item.name}`}
+              onClick={() => openEditModal(item)}
+              title={`Edit ${item.name}`}
               aria-label={`Edit ${item.name}`}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none disabled:hover:bg-transparent disabled:hover:text-slate-500"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
             >
               <Pencil className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => !locked && setDeleteTarget(item)}
-              disabled={locked}
-              title={locked ? undefined : `Delete ${item.name}`}
+              onClick={() => setDeleteTarget(item)}
+              title={`Delete ${item.name}`}
               aria-label={`Delete ${item.name}`}
-              className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none disabled:hover:bg-transparent"
+              className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
             </button>

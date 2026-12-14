@@ -239,7 +239,9 @@ export function ReferralsPage() {
           <span className="text-xs text-slate-400">
             {item.status === 'pending'
               ? `${settings.rewardProDaysPerReferral}d on purchase`
-              : '-'}
+              : item.status === 'rewarded'
+                ? 'Counted · no days yet'
+                : '-'}
           </span>
         ),
     },
@@ -365,7 +367,7 @@ export function ReferralsPage() {
           />
         }
       >
-        <div className="w-full sm:w-44">
+        <div className="w-full sm:w-auto sm:min-w-[10rem] sm:max-w-[18rem]">
           <CommonSelect
             value={status}
             onChange={(e) => {
@@ -495,7 +497,7 @@ export function ReferralsPage() {
                     max={365}
                     aria-label="Reward days"
                     value={settings.rewardProDaysPerReferral}
-                    rightElement={<span className="text-xs text-slate-400">days</span>}
+                    rightElement={<span className="text-xs text-slate-400">Days</span>}
                     onChange={(e) =>
                       setSettings((s) => ({
                         ...s,
@@ -504,7 +506,7 @@ export function ReferralsPage() {
                     }
                   />
                 </div>
-                <span>free for every</span>
+                <span>Free for every</span>
                 <div className="w-28">
                   <CommonInput
                     type="number"
@@ -521,7 +523,7 @@ export function ReferralsPage() {
                   />
                 </div>
                 <span>
-                  successful {settings.referralsRequiredForReward === 1 ? 'referral' : 'referrals'}
+                  Successful {settings.referralsRequiredForReward === 1 ? 'referral' : 'referrals'}
                 </span>
               </div>
               <p className="rounded-lg bg-blue-50/70 px-3 py-2 text-xs text-blue-800">
@@ -548,7 +550,7 @@ export function ReferralsPage() {
                   max={365}
                   aria-label="Invited user bonus days"
                   value={settings.refereeBonusDays}
-                  rightElement={<span className="text-xs text-slate-400">days</span>}
+                  rightElement={<span className="text-xs text-slate-400">Days</span>}
                   onChange={(e) =>
                     setSettings((s) => ({
                       ...s,
@@ -645,7 +647,7 @@ export function ReferralsPage() {
                         min={1}
                         aria-label="Bonus days"
                         value={m.bonusDays}
-                        rightElement={<span className="text-xs text-slate-400">days</span>}
+                        rightElement={<span className="text-xs text-slate-400">Days</span>}
                         onChange={(e) =>
                           setSettings((st) => ({
                             ...st,

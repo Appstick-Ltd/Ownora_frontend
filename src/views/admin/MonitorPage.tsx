@@ -146,18 +146,26 @@ const ASSET_COLUMNS: CommonTableColumn<MonitorAssetItem>[] = [
     key: 'warranty',
     header: 'Warranty',
     render: (a) => (
-      <StatusBadge
-        label={a.warrantyStatus || 'none'}
-        tone={
-          a.warrantyStatus === 'active'
-            ? 'emerald'
-            : a.warrantyStatus === 'expiring_soon'
-              ? 'amber'
-              : a.warrantyStatus === 'expired'
-                ? 'red'
-                : 'slate'
-        }
-      />
+      <div className="space-y-1">
+        <StatusBadge
+          label={a.warrantyStatus || 'none'}
+          tone={
+            a.warrantyStatus === 'active'
+              ? 'emerald'
+              : a.warrantyStatus === 'expiring_soon'
+                ? 'amber'
+                : a.warrantyStatus === 'expired'
+                  ? 'red'
+                  : 'slate'
+          }
+        />
+        {a.warrantyEndDate ? (
+          <p className="text-[11px] text-slate-400">
+            {a.warrantyStatus === 'expired' ? 'Ended' : 'Ends'}{' '}
+            {formatDate(a.warrantyEndDate)}
+          </p>
+        ) : null}
+      </div>
     ),
   },
 ];
@@ -314,7 +322,7 @@ export function MonitorPage({ kind }: { kind: MonitorKind }) {
           />
         }
       >
-        <div className="w-full sm:w-40">
+        <div className="w-full sm:w-auto sm:min-w-[10rem] sm:max-w-[18rem]">
           <CommonSelect
             value={filter}
             onChange={(e) => {

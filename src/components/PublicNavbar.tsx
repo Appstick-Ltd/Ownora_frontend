@@ -22,6 +22,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/#home', sectionId: 'home' },
+  { label: 'About', to: '/#about', sectionId: 'about' },
   { label: 'Features', to: '/#features', sectionId: 'features' },
   { label: 'Workflow', to: '/#workflow', sectionId: 'workflow' },
   { label: 'Security', to: '/#security', sectionId: 'security' },

@@ -4,6 +4,7 @@ import { useEffect, useMemo, type MouseEvent } from 'react';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { useToast } from '../../components/Toast';
+import { AboutSection } from '../../components/landing/AboutSection';
 import { AmbientBackground } from '../../components/landing/AmbientBackground';
 import { CaptureChannelsSection } from '../../components/landing/CaptureChannelsSection';
 import { DownloadSection } from '../../components/landing/DownloadSection';
@@ -63,13 +64,14 @@ export function LandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050811] text-slate-50 overflow-x-clip flex flex-col">
+    <div className="landing-theme relative min-h-screen bg-[#060914] text-slate-50 overflow-x-clip flex flex-col">
       <AmbientBackground variant="dark" />
       <ScrollProgressBar />
       <PublicNavbar dark />
 
       <main className="relative z-10 flex-1 overflow-x-clip">
         <HeroSection onSectionJump={handleInPageJump} />
+        <AboutSection />
         <FeaturesSection />
         <CaptureChannelsSection />
         <WorkflowSection />

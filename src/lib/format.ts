@@ -915,12 +915,29 @@ export function parseMonitorAsset(raw: Record<string, unknown>): MonitorAssetIte
       0,
     ),
     currency: currencyCodeOrEmpty(raw.currencyCode ?? raw.currency),
-    warrantyStatus:
+    warrantyStatus: deriveWarrantyStatus(
       asString(raw.warrantyStatus ?? warranty.status) || undefined,
+      asString(raw.warrantyEndDate ?? warranty.endDate) || undefined,
+    ),
     warrantyEndDate:
       asString(raw.warrantyEndDate ?? warranty.endDate) || undefined,
     createdAt: asString(raw.createdAt) || undefined,
   };
+}
+
+/** The API sends only the warranty end date for assets; derive the status from it. */
+function deriveWarrantyStatus(
+  given: string | undefined,
+  endDate: string | undefined,
+): string | undefined {
+  if (given) return given;
+  if (!endDate) return undefined;
+  const end = new Date(endDate).getTime();
+  if (Number.isNaN(end)) return undefined;
+  const now = Date.now();
+  if (end < now) return 'expired';
+  if (end <= now + 30 * 86400000) return 'expiring_soon';
+  return 'active';
 }
 
 export function parseMonitorWarranty(

@@ -672,7 +672,7 @@ export function NotificationsPage() {
             }
           >
 
-            <div className="w-full sm:w-40">
+            <div className="w-full sm:w-auto sm:min-w-[10rem] sm:max-w-[18rem]">
               <CommonSelect
                 value={typeFilter}
                 onChange={(e) => {

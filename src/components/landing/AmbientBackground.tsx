@@ -13,6 +13,29 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
   const orbOneRef = useRef<HTMLDivElement | null>(null);
   const orbTwoRef = useRef<HTMLDivElement | null>(null);
   const orbThreeRef = useRef<HTMLDivElement | null>(null);
+  const spotRef = useRef<HTMLDivElement | null>(null);
+
+  // Soft spotlight that follows the pointer (desktop only).
+  useEffect(() => {
+    const spot = spotRef.current;
+    if (!spot || variant !== 'dark') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        spot.style.setProperty('--mx', `${e.clientX}px`);
+        spot.style.setProperty('--my', `${e.clientY}px`);
+        spot.style.opacity = '1';
+      });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [variant]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -133,49 +156,88 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#050811]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#060914]"
     >
-      {/* Subtle dark gradient wash */}
+      {/* Deep ink base with a gentle vertical falloff */}
       <div
         ref={sheetRef}
         className="absolute top-0 left-0 h-[160%] w-[160%]"
         style={{
           background:
-            'linear-gradient(135deg, #050811 0%, #070D1C 50%, #050811 100%)',
+            'linear-gradient(180deg, #060914 0%, #081022 45%, #060914 100%)',
           willChange: 'transform',
         }}
       />
 
-      {/* Orb 1: Electric Cobalt Blue glow */}
+      {/* Top-centre aurora */}
+      <div
+        className="absolute -top-[22%] left-1/2 h-[620px] w-[1100px] max-w-[140vw] -translate-x-1/2 rounded-full opacity-70"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(37,99,235,0.28) 0%, rgba(14,165,233,0.10) 42%, transparent 70%)',
+          filter: 'blur(8px)',
+        }}
+      />
+
+      {/* Drifting colour orbs */}
       <div
         ref={orbOneRef}
-        className="absolute -top-36 -left-28 h-[520px] w-[520px] sm:h-[720px] sm:w-[720px] rounded-full opacity-50"
+        className="absolute -top-24 -left-32 h-[520px] w-[520px] sm:h-[680px] sm:w-[680px] rounded-full opacity-60"
         style={{
           background:
-            'radial-gradient(circle, rgba(1,98,253,0.16) 0%, rgba(14,165,233,0.06) 45%, transparent 70%)',
+            'radial-gradient(circle, rgba(1,98,253,0.20) 0%, rgba(14,165,233,0.06) 48%, transparent 70%)',
           willChange: 'transform, opacity',
         }}
       />
-
-      {/* Orb 2: Cyan -> Emerald Teal glow */}
       <div
         ref={orbTwoRef}
-        className="absolute top-[16%] -right-28 h-[480px] w-[480px] sm:h-[680px] sm:w-[680px] rounded-full opacity-50"
+        className="absolute top-[18%] -right-32 h-[480px] w-[480px] sm:h-[640px] sm:w-[640px] rounded-full opacity-60"
         style={{
           background:
-            'radial-gradient(circle, rgba(6,182,212,0.10) 0%, rgba(16,185,129,0.05) 46%, transparent 70%)',
+            'radial-gradient(circle, rgba(16,185,129,0.14) 0%, rgba(6,182,212,0.07) 48%, transparent 70%)',
+          willChange: 'transform, opacity',
+        }}
+      />
+      <div
+        ref={orbThreeRef}
+        className="absolute bottom-[-160px] left-[18%] h-[500px] w-[500px] sm:h-[700px] sm:w-[700px] rounded-full opacity-55"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(37,99,235,0.06) 48%, transparent 70%)',
           willChange: 'transform, opacity',
         }}
       />
 
-      {/* Orb 3: Deep Sapphire -> Emerald glow */}
+      {/* Fine grid, fading out towards the edges */}
       <div
-        ref={orbThreeRef}
-        className="absolute bottom-[-140px] left-[22%] h-[500px] w-[500px] sm:h-[720px] sm:w-[720px] rounded-full opacity-50"
+        className="absolute inset-0 opacity-[0.5]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(148,163,184,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.07) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage:
+            'radial-gradient(ellipse 80% 60% at 50% 25%, #000 25%, transparent 78%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 80% 60% at 50% 25%, #000 25%, transparent 78%)',
+        }}
+      />
+
+      {/* Cursor spotlight */}
+      <div
+        ref={spotRef}
+        className="absolute inset-0 opacity-0 transition-opacity duration-500"
         style={{
           background:
-            'radial-gradient(circle, rgba(37,99,235,0.12) 0%, rgba(16,185,129,0.05) 48%, transparent 70%)',
-          willChange: 'transform, opacity',
+            'radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(56,189,248,0.10), transparent 60%)',
+        }}
+      />
+
+      {/* Edge vignette keeps text contrast high */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, transparent 55%, rgba(3,5,12,0.55) 100%)',
         }}
       />
     </div>

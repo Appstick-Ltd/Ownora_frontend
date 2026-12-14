@@ -214,3 +214,82 @@
 .ownora-drawer-content[data-state='closed'] {
   animation: ownora-drawer-out 180ms ease-in forwards;
 }
+
+
+/* ───────── Landing page theme ───────── */
+.landing-theme {
+  --font-display: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.landing-theme h1,
+.landing-theme h2,
+.landing-theme h3 {
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+.landing-theme h1 {
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.landing-theme p {
+  text-wrap: pretty;
+}
+
+/* Flowing gradient on key words */
+.ownora-text-flow {
+  background-image: linear-gradient(100deg, #60a5fa 0%, #22d3ee 35%, #34d399 65%, #60a5fa 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ownora-text-flow 7s ease-in-out infinite alternate;
+}
+
+@keyframes ownora-text-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Sweeping shine on the primary button */
+.ownora-btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.ownora-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms ease;
+  pointer-events: none;
+}
+
+.ownora-btn-primary:hover::after {
+  transform: translateX(120%);
+}
+
+/* Soft divider glow between landing sections */
+.landing-theme main > section + section {
+  position: relative;
+}
+
+.landing-theme main > section + section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(70%, 720px);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.22), transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ownora-text-flow { animation: none; }
+}
