@@ -2,10 +2,21 @@
 
 import { useMemo, useState } from 'react';
 import { Calculator } from 'lucide-react';
-import { formatMoney } from '../../lib/format';
 import { GsapTiltCard, Reveal } from './MotionPrimitives';
+import { currencySymbol } from '../../lib/currency';
 import { CurrencySelect } from './CurrencySelect';
 import type { SupportedCurrency } from './landingData';
+
+/** Amount with the same symbol the currency dropdown shows (e.g. ৳1,200, €900, UYI 324). */
+function formatInCurrency(amount: number, currency: string): string {
+  const value = Number.isFinite(amount) ? amount : 0;
+  const number = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: value % 1 === 0 ? 0 : 2,
+  }).format(value);
+  const symbol = currencySymbol(currency);
+  // Letter-only symbols (codes like UYI, CHF) read better with a space.
+  return /^[A-Za-z]+$/.test(symbol) ? `${symbol} ${number}` : `${symbol}${number}`;
+}
 
 export function GuidesSection() {
   const [purchasePrice, setPurchasePrice] = useState<number>(1500);
@@ -165,7 +176,7 @@ export function GuidesSection() {
                     </span>
                   </div>
                   <p className="text-[clamp(1.75rem,3.4vw,2.2rem)] font-extrabold mt-2 tabular-nums">
-                    {formatMoney(estimate.currentValue, currency)}
+                    {formatInCurrency(estimate.currentValue, currency)}
                   </p>
                 </div>
               </GsapTiltCard>
@@ -176,7 +187,7 @@ export function GuidesSection() {
                     Depreciated
                   </p>
                   <p className="text-base sm:text-lg font-bold text-white mt-1 tabular-nums truncate">
-                    {formatMoney(estimate.valueLost, currency)}
+                    {formatInCurrency(estimate.valueLost, currency)}
                   </p>
                 </GsapTiltCard>
                 <GsapTiltCard maxTilt={6} className="p-4">

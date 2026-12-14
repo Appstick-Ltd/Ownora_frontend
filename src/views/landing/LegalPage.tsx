@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Calendar, Lock, Mail, Scale } from 'lucide-react';
+import { ArrowRight, Calendar, Mail } from 'lucide-react';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { AmbientBackground } from '../../components/landing/AmbientBackground';
@@ -102,7 +102,6 @@ export function LegalPage({ section }: LegalPageProps) {
   const { data: site } = usePublicSiteSettingsQuery();
   const policy = livePolicy ?? DEFAULT_POLICY_LICENSE;
   const doc = section === 'privacy' ? policy.privacyPolicy : policy.termsOfService;
-  const Icon = section === 'privacy' ? Lock : Scale;
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => {

@@ -256,6 +256,9 @@ export interface AdminSendNotificationPayload {
   type: 'warranty' | 'service' | 'purchase' | 'account';
   planSlug?: string;
   userIds?: string[];
+  emails?: string[];
+  imageUrl?: string;
+  sendEmail?: boolean;
   forceDeliver?: boolean;
 }
 

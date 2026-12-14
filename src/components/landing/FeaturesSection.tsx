@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 import {
   BellRing,
   Coins,
   FileCheck2,
-  FileText,
   Gift,
   ReceiptText,
   TrendingUp,
@@ -24,14 +21,12 @@ const FEATURES = [
     iconStyle: 'bg-sky-500/15 text-sky-400 border border-sky-400/25',
     title: 'Invoice & Receipt Vault',
     desc: 'Save online orders and in-store buys with merchant names, serial numbers, SKUs, and attached PDFs or photos.',
-    hasScanner: true,
   },
   {
     icon: TrendingUp,
     iconStyle: 'bg-emerald-500/15 text-emerald-400 border border-emerald-400/25',
     title: 'Asset Resale Tracking',
     desc: 'Promote big-ticket electronics or appliances into tracked assets and follow resale value over time.',
-    hasProgress: true,
   },
   {
     icon: BellRing,
@@ -60,31 +55,6 @@ const FEATURES = [
 ];
 
 export function FeaturesSection() {
-  const scanBeamRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const beam = scanBeamRef.current;
-    if (!beam) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        beam,
-        { yPercent: -100, opacity: 0.2 },
-        {
-          yPercent: 420,
-          opacity: 0.95,
-          duration: 2.2,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        },
-      );
-    }, beam);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section id="features" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -118,37 +88,6 @@ export function FeaturesSection() {
                     {item.desc}
                   </p>
                 </div>
-
-                {item.hasScanner ? (
-                  <div className="relative overflow-hidden rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                    <div
-                      ref={scanBeamRef}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_14px_rgba(56,189,248,0.9)]"
-                    />
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200 truncate">
-                      <FileText className="h-3.5 w-3.5 text-sky-400 shrink-0" />
-                      apple-invoice.pdf
-                    </span>
-                    <span className="rounded-md bg-emerald-500/15 border border-emerald-400/25 px-2 py-0.5 text-[10px] font-bold text-emerald-300 shrink-0">
-                      5% VAT
-                    </span>
-                  </div>
-                ) : null}
-
-                {item.hasProgress ? (
-                  <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-400">Retained Value</span>
-                      <span className="font-bold text-emerald-400 tabular-nums">
-                        79% ($1,580)
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                      <div className="h-full w-[79%] rounded-full ownora-gradient" />
-                    </div>
-                  </div>
-                ) : null}
               </GsapTiltCard>
             </StaggerItem>
           ))}

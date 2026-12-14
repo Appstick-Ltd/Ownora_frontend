@@ -19,6 +19,7 @@ import {
   CommonModal,
   CommonSelect,
   CommonTextarea,
+  ImageUpload,
   CommonTable,
   TableToolbar,
   TableImage,
@@ -75,13 +76,16 @@ export function NotificationsPage() {
     title?: string;
     message?: string;
     userIds?: string;
+    emails?: string;
   }>({});
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [type, setType] = useState<'warranty' | 'service' | 'purchase' | 'account'>('account');
   const [audience, setAudience] = useState<'all' | 'plan' | 'selected'>('all');
   const [planSlug, setPlanSlug] = useState('');
-  const [userIdsText, setUserIdsText] = useState('');
+  const [emailsText, setEmailsText] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [sendEmail, setSendEmail] = useState(true);
   const [forceDeliver, setForceDeliver] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminNotificationItem | null>(null);
 
@@ -185,7 +189,8 @@ export function NotificationsPage() {
       toast.success(msg);
       setTitle('');
       setMessage('');
-      setUserIdsText('');
+      setEmailsText('');
+      setImageUrl('');
       setTab('history');
       setPage(1);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'notifications'] });
@@ -196,6 +201,7 @@ export function NotificationsPage() {
         title: f.title,
         message: f.message ?? f.body,
         userIds: f.userIds,
+        emails: f.emails,
       };
       setBroadcastErrors(mapped);
       if (!Object.values(mapped).some(Boolean)) {
@@ -231,20 +237,37 @@ export function NotificationsPage() {
 
   const handleSendBroadcast = (e: FormEvent) => {
     e.preventDefault();
-    const parsedIds = userIdsText
-      .split(/[,\s]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const parsedEmails = [
+      ...new Set(
+        emailsText
+          .split(/[,;\s]+/)
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ];
 
-    // Sent to the API as-is; its validation errors show under the fields.
     setBroadcastErrors({});
+    if (audience === 'selected') {
+      const bad = parsedEmails.find((m) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m));
+      if (parsedEmails.length === 0) {
+        setBroadcastErrors({ emails: 'Enter at least one email address.' });
+        return;
+      }
+      if (bad) {
+        setBroadcastErrors({ emails: `"${bad}" is not a valid email.` });
+        return;
+      }
+    }
 
     sendMutation.mutate({
       title: title.trim(),
       message: message.trim(),
       type,
       ...(audience === 'plan' && planSlug ? { planSlug } : {}),
-      ...(audience === 'selected' ? { userIds: parsedIds } : {}),
+      ...(audience === 'selected'
+        ? { emails: parsedEmails, sendEmail }
+        : {}),
+      ...(imageUrl ? { imageUrl } : {}),
       forceDeliver,
     });
   };
@@ -555,7 +578,7 @@ export function NotificationsPage() {
               {[
                 { value: 'all', label: 'All Active Users' },
                 { value: 'plan', label: 'By Plan Slug' },
-                { value: 'selected', label: 'Specific User IDs' },
+                { value: 'selected', label: 'Specific Users (Email)' },
               ].map((opt) => (
                 <button
                   key={opt.value}
@@ -593,22 +616,47 @@ export function NotificationsPage() {
           ) : null}
 
           {audience === 'selected' ? (
-            <CommonFormField
-              label="User IDs (comma separated)"
-              error={broadcastErrors.userIds}
-            >
-              <CommonInput
-                type="text"
-                invalid={Boolean(broadcastErrors.userIds)}
-                value={userIdsText}
-                onChange={(e) => {
-                  setUserIdsText(e.target.value);
-                  setBroadcastErrors((p) => ({ ...p, userIds: undefined }));
-                }}
-                placeholder="674c..., 674d..."
-              />
-            </CommonFormField>
+            <div className="space-y-3">
+              <CommonFormField
+                label="User emails (comma or new line separated)"
+                error={broadcastErrors.emails ?? broadcastErrors.userIds}
+              >
+                <CommonTextarea
+                  rows={3}
+                  invalid={Boolean(broadcastErrors.emails ?? broadcastErrors.userIds)}
+                  value={emailsText}
+                  onChange={(e) => {
+                    setEmailsText(e.target.value);
+                    setBroadcastErrors((p) => ({ ...p, emails: undefined, userIds: undefined }));
+                  }}
+                  placeholder="alice@example.com, bob@example.com"
+                />
+              </CommonFormField>
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={sendEmail}
+                  onChange={(e) => setSendEmail(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600"
+                />
+                Also send this message to their email inbox
+              </label>
+            </div>
           ) : null}
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Banner Image <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <p className="mb-2 text-[11px] text-slate-500">
+              Shown in the push notification, inbox and email. JPG, PNG or WEBP, up to 1 MB.
+            </p>
+            <ImageUpload
+              value={imageUrl}
+              onChange={setImageUrl}
+              className="h-36 w-full sm:w-72"
+            />
+          </div>
 
           <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
             <input
