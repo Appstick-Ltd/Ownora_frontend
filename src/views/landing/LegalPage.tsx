@@ -135,9 +135,6 @@ export function LegalPage({ section }: LegalPageProps) {
               </nav>
 
               <div className="flex items-start gap-4">
-                {/* <span className="hidden sm:flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 border border-sky-400/25 text-sky-300">
-                  <Icon className="h-7 w-7" />
-                </span> */}
                 <div className="min-w-0">
                   <h1 className="text-3xl sm:text-5xl text-white">
                     <span className="ownora-text-flow">{doc.title}</span>
