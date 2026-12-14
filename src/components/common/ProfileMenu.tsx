@@ -8,7 +8,6 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
-  Settings,
   ShieldCheck,
   UserCog,
 } from 'lucide-react';

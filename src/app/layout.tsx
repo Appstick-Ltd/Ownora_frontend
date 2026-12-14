@@ -1,3 +1,5 @@
+import http from 'node:http';
+import https from 'node:https';
 import type { Metadata } from 'next';
 import { DM_Sans, JetBrains_Mono, Outfit } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -27,20 +29,52 @@ const FALLBACK_TITLE = 'Ownora — Personal Purchase, Receipt & Warranty Platfor
 const FALLBACK_DESCRIPTION =
   'Track personal purchases, store invoice PDFs and receipt photos, monitor asset resale value, and catch warranty and return deadlines early.';
 
+/**
+ * Reads the public site settings with Node's http client instead of the
+ * patched global fetch: Next logs every failed cached fetch (noisy whenever the
+ * API is down during dev or build). Failures just fall back to defaults.
+ */
+function fetchSiteSettings(): Promise<Record<string, string> | null> {
+  return new Promise((resolve) => {
+    try {
+      const url = new URL(`${API_BASE_URL}/api/public/site-settings`);
+      const lib = url.protocol === 'https:' ? https : http;
+      const req = lib.get(
+        url,
+        { timeout: 3000, headers: { accept: 'application/json' } },
+        (res) => {
+          if (!res.statusCode || res.statusCode >= 400) {
+            res.resume();
+            resolve(null);
+            return;
+          }
+          let body = '';
+          res.setEncoding('utf8');
+          res.on('data', (chunk) => (body += chunk));
+          res.on('end', () => {
+            try {
+              const json = JSON.parse(body) as { data?: Record<string, string> };
+              resolve(json.data ?? null);
+            } catch {
+              resolve(null);
+            }
+          });
+        },
+      );
+      req.on('timeout', () => req.destroy());
+      req.on('error', () => resolve(null));
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+// Static pages re-generate at most once a minute so admin changes show up.
+export const revalidate = 60;
+
 /** Title, description & favicon come from Admin → General Settings. */
 export async function generateMetadata(): Promise<Metadata> {
-  let site: Record<string, string> | null = null;
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/public/site-settings`, {
-      next: { revalidate: 60 },
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { data?: Record<string, string> };
-      site = json.data ?? null;
-    }
-  } catch {
-    site = null;
-  }
+  const site = await fetchSiteSettings();
 
   const title = site?.metaTitle || FALLBACK_TITLE;
   const description = site?.metaDescription || FALLBACK_DESCRIPTION;
