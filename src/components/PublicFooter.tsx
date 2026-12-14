@@ -32,7 +32,7 @@ const PLATFORM_LINKS = [
 const LEGAL_LINKS = [
   { label: 'Pricing & Plans', to: '/#subscriptions', hash: 'subscriptions', badge: 'PRO' },
   { label: 'Privacy Policy', to: '/privacy-policy' },
-  { label: 'Terms of Service', to: '/terms-condition' },
+  { label: 'Terms & Conditions', to: '/terms-condition' },
   { label: 'Admin Portal', to: '/mc-portal/auth' },
 ];
 
@@ -191,15 +191,6 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
 
           <div className="border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
             <p>{footerText}</p>
-            <div className="flex items-center gap-3">
-              <Link href="/privacy-policy" className="hover:text-blue-600">
-                Privacy Policy
-              </Link>
-              <span aria-hidden="true">•</span>
-              <Link href="/terms-condition" className="hover:text-blue-600">
-                Terms of Service
-              </Link>
-            </div>
             <div className="flex items-center gap-1.5">
               <span>Powered by</span>
               <a

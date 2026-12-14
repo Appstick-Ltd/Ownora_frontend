@@ -97,21 +97,21 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
       </button>
 
       {menuOpen ? (
-        <div className="absolute right-0 mt-2.5 w-[268px] rounded-2xl bg-white ring-1 ring-slate-200/85 overflow-hidden z-50 drop-shadow-lg">
+        <div className="absolute right-0 mt-2 w-[208px] sm:mt-2.5 sm:w-[268px] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white ring-1 ring-slate-200/85 overflow-hidden z-50 drop-shadow-lg">
           {/* Identity Header */}
-          <div className="p-4 bg-white">
-            <div className="flex items-center gap-3">
-              {renderAvatar('h-11 w-11 text-base')}
+          <div className="p-3 sm:p-4 bg-white">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              {renderAvatar('h-9 w-9 sm:h-11 sm:w-11 text-sm sm:text-base')}
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900 truncate">
+                <p className="text-[13px] sm:text-sm font-bold text-slate-900 truncate">
                   {user.name || 'Super Admin'}
                 </p>
-                <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                <p className="text-[11px] sm:text-xs text-slate-500 truncate">{user.email}</p>
               </div>
             </div>
 
-            <div className="mt-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F8FC] px-2.5 py-1 text-[11px] font-bold text-[#0284C7]">
+            <div className="mt-2 sm:mt-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F8FC] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-[#0284C7]">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 <span>{roleLabel}</span>
               </span>
@@ -119,12 +119,12 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
           </div>
 
           {/* Menu Links */}
-          <div className="divide-y divide-slate-100 border-t border-slate-100 text-[13.5px]">
+          <div className="divide-y divide-slate-100 border-t border-slate-100 text-[13px] sm:text-[13.5px]">
             {context === 'landing' ? (
               <Link
                 href="/admin/dashboard"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
               >
                 <LayoutDashboard className="h-4 w-4 text-[#0284C7] shrink-0" />
                 <span>Dashboard</span>
@@ -133,7 +133,7 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
             <Link
               href="/admin/profile"
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
             >
               <UserCog className="h-4 w-4 text-slate-500 shrink-0" />
               <span>Profile</span>
@@ -142,7 +142,7 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
             <Link
               href="/admin/change-password"
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0162FD] transition-colors"
             >
               <KeyRound className="h-4 w-4 text-slate-500 shrink-0" />
               <span>Change Password</span>
@@ -151,7 +151,7 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-4 py-3 font-semibold text-red-600 hover:bg-red-50/70 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 font-semibold text-red-600 hover:bg-red-50/70 transition-colors cursor-pointer text-left"
             >
               <LogOut className="h-4 w-4 shrink-0" />
               <span>Sign Out</span>
