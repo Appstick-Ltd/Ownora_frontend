@@ -13,7 +13,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
-import { GsapTiltCard } from './MotionPrimitives';
 
 type AppTabKey = 'purchase' | 'assets' | 'warranty' | 'more';
 
@@ -37,9 +36,28 @@ const ASSET_LIST = [
 ];
 
 const WARRANTY_LIST = [
-  { name: 'MacBook Pro 14" M3', sub: 'AppleCare+ Coverage', badge: '18 mos left', tone: 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' },
-  { name: 'Sony WH-1000XM5', sub: 'Retailer Return Cutoff', badge: '9 days left', tone: 'bg-amber-500/15 text-amber-300 border border-amber-400/30' },
-  { name: 'LG C3 55" OLED TV', sub: 'Manufacturer Warranty', badge: 'Ends in 24d', tone: 'bg-rose-500/15 text-rose-300 border border-rose-400/30' },
+  { name: 'MacBook Pro 14" M3', sub: 'AppleCare+ Coverage', badge: '18 mos left', tone: 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30' },
+  { name: 'Sony WH-1000XM5', sub: 'Retailer Return Cutoff', badge: '9 days left', tone: 'bg-amber-500/15 text-amber-700 border border-amber-500/30' },
+  { name: 'LG C3 55" OLED TV', sub: 'Manufacturer Warranty', badge: 'Ends in 24d', tone: 'bg-rose-500/15 text-rose-700 border border-rose-500/30' },
+];
+
+const NODES = [
+  { icon: FileText, label: 'Receipts', x: 8, y: 17, tone: 'text-sky-600 bg-sky-50 ring-sky-200' },
+  { icon: BellRing, label: 'Alerts', x: 19, y: 52, tone: 'text-amber-600 bg-amber-50 ring-amber-200' },
+  { icon: ShoppingBag, label: 'Purchases', x: 10, y: 81, tone: 'text-violet-600 bg-violet-50 ring-violet-200' },
+  { icon: TrendingUp, label: 'Asset value', x: 92, y: 23, tone: 'text-emerald-600 bg-emerald-50 ring-emerald-200' },
+  { icon: ShieldCheck, label: 'Warranty', x: 81, y: 56, tone: 'text-blue-600 bg-blue-50 ring-blue-200' },
+  { icon: Layers, label: 'Serial numbers', x: 90, y: 84, tone: 'text-rose-600 bg-rose-50 ring-rose-200' },
+];
+
+/** Circuit-style connectors (viewBox 1100 x 640) from each node to the phone. */
+const LINES = [
+  'M88 109 H300 V190 H392',
+  'M209 333 H392',
+  'M110 518 H250 V430 H392',
+  'M1012 147 H800 V215 H708',
+  'M891 358 H708',
+  'M990 538 H850 V440 H708',
 ];
 
 interface HeroSectionProps {
@@ -93,6 +111,15 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
           delay: 1.3,
         });
       }
+      gsap.utils.toArray<HTMLElement>('.hero-chip').forEach((chip, idx) => {
+        gsap.to(chip, {
+          y: idx % 2 === 0 ? -12 : 12,
+          duration: 2.6 + idx * 0.35,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+      });
       if (pulseDotRef.current) {
         gsap.to(pulseDotRef.current, {
           scale: 2.1,
@@ -105,6 +132,38 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
     }, section);
 
     return () => ctx.revert();
+  }, []);
+
+  // Phone follows the pointer with a gentle 3D tilt (desktop only).
+  useEffect(() => {
+    const section = sectionRef.current;
+    const phone = section?.querySelector<HTMLElement>('.landing-phone');
+    if (!section || !phone) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover)').matches) return;
+
+    const onMove = (e: PointerEvent) => {
+      const r = section.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      gsap.to(phone, {
+        rotateY: nx * 10,
+        rotateX: -ny * 6,
+        transformPerspective: 1100,
+        duration: 0.6,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    };
+    const onLeave = () =>
+      gsap.to(phone, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'power3.out' });
+
+    section.addEventListener('pointermove', onMove);
+    section.addEventListener('pointerleave', onLeave);
+    return () => {
+      section.removeEventListener('pointermove', onMove);
+      section.removeEventListener('pointerleave', onLeave);
+    };
   }, []);
 
   useEffect(() => {
@@ -154,42 +213,34 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
     <section
       ref={sectionRef}
       id="home"
-      className="pt-10 pb-16 sm:pt-16 sm:pb-22 lg:pt-20 lg:pb-28"
+      className="pt-8 pb-10 sm:pt-12 sm:pb-14 lg:pt-14 lg:pb-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left Copy */}
-        <div className="lg:col-span-6 min-w-0 space-y-5 sm:space-y-6">
-          <span className="hero-in inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-            <span className="relative flex h-2 w-2">
-              <span
-                ref={pulseDotRef}
-                className="absolute inline-flex h-full w-full rounded-full bg-emerald-400"
-              />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-            </span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Centered copy */}
+        <div className="mx-auto max-w-4xl min-w-0 text-center space-y-5 sm:space-y-6">
+          <span className="hero-in landing-eyebrow">
+            <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
             Personal Purchase &amp; Warranty Vault
           </span>
 
-          <h1 className="hero-in text-[2rem] sm:text-5xl lg:text-[3.35rem] text-white">
+          <h1 className="hero-in text-[2.1rem] sm:text-5xl lg:text-[3.5rem] xl:text-[3.75rem] text-slate-900">
             Keep every receipt, resale value &amp; warranty in{' '}
-            <span className="ownora-text-flow">
-              one smart vault.
-            </span>
+            <span className="ownora-text-flow">one smart vault.</span>
           </h1>
 
-          <p className="hero-in text-[15.5px] sm:text-[17.5px] text-slate-300 leading-[1.65] max-w-xl">
-            Store invoice PDFs and receipt photos, monitor asset depreciation
-            across every major currency, and catch return cutoffs and warranty
-            deadlines early.
+          <p className="hero-in mx-auto text-[15.5px] sm:text-[17.5px] text-slate-600 leading-[1.65] max-w-xl">
+            Save every purchase with its invoice and warranty receipt, track
+            what your assets are worth over time, and get alerted before a
+            warranty or return period ends.
           </p>
 
-          <div className="hero-in flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
+          <div className="hero-in flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-1">
             <a
-              href="#subscriptions"
-              onClick={(e) => onSectionJump(e, 'subscriptions')}
+              href="#download"
+              onClick={(e) => onSectionJump(e, 'download')}
               className="ownora-btn-primary w-full sm:w-auto min-h-[50px] px-7 py-3 text-[15px]"
             >
-              <span>Explore Plans</span>
+              <span>Download the App</span>
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
@@ -201,49 +252,97 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
             </a>
           </div>
 
-          <div className="hero-in pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x sm:divide-white/10">
+          <div className="hero-in mx-auto max-w-2xl pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x sm:divide-slate-200">
             {[
-              { value: '150+ Currencies', label: 'Every country supported' },
-              { value: 'PDF & Photo', label: 'Verified receipt proof' },
-              { value: '30d & 7d', label: 'Proactive expiry alerts' },
-            ].map((stat, idx) => (
-              <div
-                key={stat.value}
-                className={`flex sm:block items-center justify-between ${idx === 0 ? 'sm:pr-4' : idx === 1 ? 'sm:px-4' : 'sm:pl-4'
-                  }`}
-              >
-                <p className="text-sm font-bold text-white">{stat.value}</p>
-                <p className="text-xs text-slate-400 sm:mt-0.5">{stat.label}</p>
+              { value: 'Invoice + Warranty', label: 'Receipts saved per purchase' },
+              { value: 'Asset Tracking', label: 'Value recorded over time' },
+              { value: '30-day Alerts', label: 'Warranty & return deadlines' },
+            ].map((stat) => (
+              <div key={stat.value} className="sm:px-4">
+                <p className="text-sm font-bold text-slate-900">{stat.value}</p>
+                <p className="text-xs text-slate-500 sm:mt-0.5">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Right: Floating 3D Cursor-Tilt Glass Vault Showcase */}
-        <div className="lg:col-span-6 min-w-0 flex justify-center lg:justify-end">
-          <div ref={showcaseRef} className="w-full max-w-[440px]">
-            <GsapTiltCard
-              maxTilt={7}
-              className="w-full flex flex-col shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8),0_0_40px_rgba(14,165,233,0.16)]"
-            >
-              {/* Top Bar */}
-              <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-7 w-7 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0">
-                    <img
-                      src="/ownora-logo.png"
-                      alt="Ownora"
-                      width={24}
-                      height={24}
-                      className="h-full w-full rounded-md object-contain"
-                    />
-                  </div>
-                  <span className="text-xs sm:text-sm font-bold text-white truncate">
-                    Ownora Vault
-                  </span>
-                </div>
+        {/* Phone mockup with circuit connectors */}
+        <div className="relative mx-auto mt-10 sm:mt-14 w-full max-w-[1100px] lg:h-[600px]">
+          {/* connectors + travelling pulses */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1100 640"
+            preserveAspectRatio="none"
+            className="hidden lg:block absolute inset-0 h-full w-full"
+          >
+            <defs>
+              <linearGradient id="hero-pulse" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stopColor="#0162FD" stopOpacity="0" />
+                <stop offset="60%" stopColor="#0ea5e9" />
+                <stop offset="100%" stopColor="#10b981" />
+              </linearGradient>
+            </defs>
+            {LINES.map((d, i) => (
+              <g key={d}>
+                <path d={d} fill="none" stroke="rgba(148,163,184,0.45)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                <path
+                  d={d}
+                  fill="none"
+                  stroke="url(#hero-pulse)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  pathLength={100}
+                  strokeDasharray="9 91"
+                  vectorEffect="non-scaling-stroke"
+                  className="landing-flow"
+                  style={{ animationDelay: `${i * 0.55}s` }}
+                />
+              </g>
+            ))}
+          </svg>
 
+          {NODES.map((n) => (
+            <div
+              key={n.label}
+              className="hidden lg:block absolute z-10 -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${n.x}%`, top: `${n.y}%` }}
+            >
+              <div className="hero-chip flex flex-col items-center gap-1.5">
+                <span
+                  className={`h-16 w-16 rounded-full ring-4 ring-white shadow-[0_16px_34px_-12px_rgba(30,64,175,0.45)] flex items-center justify-center border ${n.tone}`}
+                >
+                  <n.icon className="h-7 w-7" />
+                </span>
+                <span className="rounded-full bg-white/90 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm">
+                  {n.label}
+                </span>
               </div>
+            </div>
+          ))}
+
+          {/* rotating halo behind the phone */}
+          <div
+            aria-hidden="true"
+            className="landing-ring pointer-events-none absolute left-1/2 top-[8%] h-[520px] w-[520px] -translate-x-1/2 rounded-full"
+          />
+
+          <div ref={showcaseRef} className="relative z-20 mx-auto w-full max-w-[300px] sm:max-w-[330px] lg:max-w-[350px]">
+          <div className="landing-phone overflow-hidden">
+            {/* Top Bar */}
+            <div className="px-4 pt-9 pb-3 border-b border-slate-100 flex items-center gap-2.5">
+              <div className="h-7 w-7 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+                <img
+                  src="/ownora-logo.png"
+                  alt="Ownora"
+                  width={24}
+                  height={24}
+                  className="h-full w-full rounded-md object-contain"
+                />
+              </div>
+              <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                Ownora Vault
+              </span>
+            </div>
 
               {/* Summary Card */}
               <div className="p-3.5 sm:p-4 space-y-3">
@@ -289,18 +388,18 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       ? PURCHASE_LIST.map((item) => (
                         <div
                           key={item.name}
-                          className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-white/[0.08] hover:border-sky-400/40 transition-all"
+                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 hover:border-sky-500/40 transition-all"
                         >
                           <div className="min-w-0">
-                            <p className="text-[13px] font-bold text-white truncate">
+                            <p className="text-[13px] font-bold text-slate-900 truncate">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                              <FileText className="h-3 w-3 text-sky-400 shrink-0" />
+                            <p className="text-[11px] text-slate-500 truncate flex items-center gap-1 mt-0.5">
+                              <FileText className="h-3 w-3 text-sky-600 shrink-0" />
                               {item.meta}
                             </p>
                           </div>
-                          <p className="text-[13px] font-extrabold text-white tabular-nums shrink-0">
+                          <p className="text-[13px] font-extrabold text-slate-900 tabular-nums shrink-0">
                             {formatMoney(convert(item.usd), currency)}
                           </p>
                         </div>
@@ -311,22 +410,22 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       ? ASSET_LIST.map((item) => (
                         <div
                           key={item.name}
-                          className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-white/[0.08] hover:border-emerald-400/40 transition-all"
+                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 hover:border-emerald-500/40 transition-all"
                         >
                           <div className="min-w-0">
-                            <p className="text-[13px] font-bold text-white truncate">
+                            <p className="text-[13px] font-bold text-slate-900 truncate">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-slate-400 tabular-nums mt-0.5">
+                            <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
                               Paid {formatMoney(convert(item.boughtUsd), currency)}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="text-[13px] font-extrabold text-emerald-400 tabular-nums inline-flex items-center gap-1">
+                            <p className="text-[13px] font-extrabold text-emerald-600 tabular-nums inline-flex items-center gap-1">
                               <TrendingUp className="h-3.5 w-3.5" />
                               {formatMoney(convert(item.currentUsd), currency)}
                             </p>
-                            <p className="text-[10.5px] font-semibold text-slate-400">
+                            <p className="text-[10.5px] font-semibold text-slate-500">
                               {item.change}
                             </p>
                           </div>
@@ -338,13 +437,13 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       ? WARRANTY_LIST.map((item) => (
                         <div
                           key={item.name}
-                          className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-white/[0.08] transition-all"
+                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-all"
                         >
                           <div className="min-w-0">
-                            <p className="text-[13px] font-bold text-white truncate">
+                            <p className="text-[13px] font-bold text-slate-900 truncate">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                            <p className="text-[11px] text-slate-500 truncate mt-0.5">
                               {item.sub}
                             </p>
                           </div>
@@ -359,20 +458,20 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
 
                     {activeTab === 'more'
                       ? [
-                        { label: 'Membership', value: 'Ownora Pro (7d Trial)' },
-                        { label: 'Currencies', value: '150+ supported' },
-                        { label: 'Referral Bonus', value: '+7 Pro Days / Invite' },
-                        { label: 'Alerts', value: '30d & 7d Before Expiry' },
+                        { label: 'Membership', value: 'Ownora Pro' },
+                        { label: 'Profile & Security', value: 'Password, email, OTP' },
+                        { label: 'Referral Bonus', value: 'Free Pro days' },
+                        { label: 'Alerts', value: '30 days before expiry' },
                       ].map((row) => (
                         <div
                           key={row.label}
-                          className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between gap-3"
                         >
-                          <span className="text-xs font-medium text-slate-400 inline-flex items-center gap-1.5">
-                            <BellRing className="h-3.5 w-3.5 text-sky-400" />
+                          <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
+                            <BellRing className="h-3.5 w-3.5 text-sky-600" />
                             {row.label}
                           </span>
-                          <span className="text-xs font-bold text-white">
+                          <span className="text-xs font-bold text-slate-900">
                             {row.value}
                           </span>
                         </div>
@@ -383,7 +482,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
               </div>
 
               {/* Bottom App Tabs */}
-              <div className="border-t border-white/10 bg-white/[0.02] px-2 py-2 grid grid-cols-4 gap-1">
+              <div className="border-t border-slate-200/80 bg-white px-2 py-2 grid grid-cols-4 gap-1">
                 {APP_TABS.map((tab) => {
                   const isActive = activeTab === tab.key;
                   return (
@@ -392,8 +491,8 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       type="button"
                       onClick={() => setActiveTab(tab.key)}
                       className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] font-semibold transition-all cursor-pointer ${isActive
-                          ? 'bg-[#0162FD]/25 text-sky-300 border border-sky-400/30'
-                          : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                          ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                          : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                         }`}
                     >
                       <tab.icon className="h-4 w-4" />
@@ -402,8 +501,8 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                   );
                 })}
               </div>
-            </GsapTiltCard>
           </div>
+        </div>
         </div>
       </div>
     </section>

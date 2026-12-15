@@ -20,6 +20,8 @@ interface RevealProps {
   delay?: number;
   className?: string;
   y?: number;
+  x?: number;
+  scale?: number;
 }
 
 export function Reveal({
@@ -27,6 +29,8 @@ export function Reveal({
   delay = 0,
   className = '',
   y = 22,
+  x = 0,
+  scale = 1,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -37,11 +41,13 @@ export function Reveal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { autoAlpha: 0, y },
+        { autoAlpha: 0, y, x, scale },
         {
           autoAlpha: 1,
           y: 0,
-          duration: 0.72,
+          x: 0,
+          scale: 1,
+          duration: 0.85,
           delay,
           ease: 'power3.out',
           clearProps: 'transform,opacity,visibility',
@@ -55,7 +61,7 @@ export function Reveal({
     }, el);
 
     return () => ctx.revert();
-  }, [delay, y]);
+  }, [delay, y, x, scale]);
 
   return (
     <div ref={ref} className={className}>
@@ -85,11 +91,12 @@ export function StaggerGroup({
 
       gsap.fromTo(
         items,
-        { autoAlpha: 0, y: 26 },
+        { autoAlpha: 0, y: 36, scale: 0.95 },
         {
           autoAlpha: 1,
           y: 0,
-          duration: 0.65,
+          scale: 1,
+          duration: 0.8,
           stagger,
           ease: 'power3.out',
           clearProps: 'transform,opacity,visibility',
@@ -250,5 +257,81 @@ export function ScrollProgressBar() {
       style={{ transform: 'scaleX(0)' }}
       className="fixed top-0 left-0 right-0 h-[3px] ownora-gradient-flow origin-left z-[60] pointer-events-none"
     />
+  );
+}
+
+
+/** Counts the leading number of a value up when it scrolls into view ("30 days" -> 0..30). */
+export function CountUp({ value, className = '' }: { value: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const match = /^(\d+)(.*)$/.exec(value);
+  const target = match ? Number(match[1]) : null;
+  const suffix = match ? match[2] : '';
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || target === null || prefersReducedMotion()) return;
+    const state = { n: 0 };
+    el.textContent = `0${suffix}`;
+    const ctx = gsap.context(() => {
+      gsap.to(state, {
+        n: target,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = `${Math.round(state.n)}${suffix}`;
+        },
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      });
+    }, el);
+    return () => ctx.revert();
+  }, [target, suffix]);
+
+  return (
+    <span ref={ref} className={className}>
+      {value}
+    </span>
+  );
+}
+
+/** Moves its content at a different speed than the page while scrolling. */
+export function Parallax({
+  children,
+  distance = 40,
+  className = '',
+}: {
+  children: ReactNode;
+  distance?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    if (window.matchMedia('(max-width: 1023px)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { y: distance },
+        {
+          y: -distance,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        },
+      );
+    }, el);
+    return () => ctx.revert();
+  }, [distance]);
+
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
   );
 }

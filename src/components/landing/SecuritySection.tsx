@@ -7,27 +7,27 @@ import { GsapTiltCard, Reveal, StaggerGroup, StaggerItem } from './MotionPrimiti
 const SECURITY_PILLARS = [
   {
     icon: Lock,
-    iconStyle: 'bg-sky-500/15 text-sky-400 border border-sky-400/25',
+    iconStyle: 'bg-sky-500/15 text-sky-600 border border-sky-500/25',
     title: 'HTTPS / TLS Transport',
     desc: 'All account sessions, purchase syncs, and uploaded invoice PDFs travel over encrypted channels.',
   },
   {
     icon: ShieldCheck,
-    iconStyle: 'bg-emerald-500/15 text-emerald-400 border border-emerald-400/25',
+    iconStyle: 'bg-emerald-500/15 text-emerald-600 border border-emerald-500/25',
     title: 'Scoped Private Vault',
     desc: 'Your personal assets, receipt images, and warranty dates stay isolated to your authenticated account.',
   },
   {
     icon: KeyRound,
-    iconStyle: 'bg-blue-500/15 text-blue-300 border border-blue-400/25',
+    iconStyle: 'bg-blue-500/15 text-blue-700 border border-blue-500/25',
     title: 'Single-Use OTP Recovery',
     desc: 'Account verification and password resets use single-use OTP checks to prevent unauthorized access.',
   },
   {
     icon: Trash2,
-    iconStyle: 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/25',
-    title: 'Zero Data Selling',
-    desc: 'We never monetize or share your spending history—edit or permanently delete your vault anytime.',
+    iconStyle: 'bg-cyan-500/15 text-cyan-700 border border-cyan-500/25',
+    title: 'You Stay in Control',
+    desc: 'Edit or delete your purchases and assets anytime from the app.',
   },
 ];
 
@@ -36,16 +36,16 @@ export function SecuritySection() {
     <section id="security" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <Reveal className="lg:col-span-5 min-w-0 space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Vault Security &amp; Privacy</span>
           </span>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white leading-[1.14]">
-            Your receipts belong to you—never advertisers.
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-slate-900 leading-[1.14]">
+            Your receipts stay private to your account.
           </h2>
 
-          <p className="text-[15px] sm:text-base text-slate-300 leading-relaxed">
+          <p className="text-[15px] sm:text-base text-slate-600 leading-relaxed">
             Purchase records and invoices are private financial documents.
             Ownora protects your vault with scoped access controls and clear
             user ownership.
@@ -77,10 +77,10 @@ export function SecuritySection() {
                 >
                   <item.icon className="h-5 w-5" />
                 </div>
-                <h3 className="mt-4 text-base font-bold text-white group-hover:text-sky-300 transition-colors">
+                <h3 className="mt-4 text-base font-bold text-slate-900 group-hover:text-sky-700 transition-colors">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
+                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
                   {item.desc}
                 </p>
               </GsapTiltCard>

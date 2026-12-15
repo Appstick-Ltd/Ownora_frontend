@@ -15,21 +15,21 @@ interface DownloadSectionProps {
 const MOBILE_HIGHLIGHTS = [
   {
     icon: Receipt,
-    iconStyle: 'bg-sky-500/15 text-sky-400 border border-sky-400/25',
+    iconStyle: 'bg-sky-500/15 text-sky-600 border border-sky-500/25',
     title: 'Instant Receipt Vault',
-    desc: 'Invoice PDFs & camera photos stored safely in one place.',
+    desc: 'Invoice and warranty receipts saved with each purchase.',
   },
   {
     icon: ShieldCheck,
-    iconStyle: 'bg-emerald-500/15 text-emerald-400 border border-emerald-400/25',
+    iconStyle: 'bg-emerald-500/15 text-emerald-600 border border-emerald-500/25',
     title: 'Return & Warranty Alerts',
-    desc: 'Timely reminders 30 days & 7 days before coverage ends.',
+    desc: 'Get notified when a warranty or return deadline is within 30 days.',
   },
   {
     icon: BellRing,
-    iconStyle: 'bg-amber-500/15 text-amber-300 border border-amber-400/25',
-    title: '150+ Currencies + VAT',
-    desc: 'Every major currency supported with category presets.',
+    iconStyle: 'bg-amber-500/15 text-amber-700 border border-amber-500/25',
+    title: 'Asset Value Tracking',
+    desc: 'Add purchases to assets and record their value over time.',
   },
 ];
 
@@ -37,21 +37,20 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
   return (
     <section id="download" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <Reveal className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
-            <p className="inline-flex items-center gap-2 rounded-full bg-sky-500/10 border border-sky-400/30 px-3.5 py-1.5 text-xs font-semibold text-sky-300">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0162FD] via-[#2563eb] to-[#7c3aed] p-6 sm:p-10 lg:p-14 shadow-[0_40px_80px_-40px_rgba(37,99,235,0.7)]">
+          <Reveal x={-40} y={0} className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/30 px-3.5 py-1.5 text-xs font-semibold text-white">
               <Smartphone className="h-3.5 w-3.5" />
               <span>iOS &amp; Android App</span>
             </p>
 
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.14] text-white">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.14] !text-white">
               Protect every purchase right from your pocket
             </h2>
 
-            <p className="text-[15px] sm:text-base text-slate-300 max-w-lg leading-relaxed">
-              Scan store receipts right after checkout, track asset resale
-              value, and get notified before return windows or warranties
-              expire.
+            <p className="text-[15px] sm:text-base text-blue-50 max-w-lg leading-relaxed">
+              Save your purchases with receipts, track your assets' value, and
+              get notified before return windows or warranties expire.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5">
@@ -84,10 +83,10 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
                   />
                 </svg>
                 <div>
-                  <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-500">
                     Get it on
                   </span>
-                  <span className="block text-sm font-bold text-white">
+                  <span className="block text-sm font-bold text-slate-900">
                     Google Play
                   </span>
                 </div>
@@ -96,7 +95,7 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
               <button
                 type="button"
                 onClick={() => onStoreClick('App Store')}
-                className="ownora-btn-primary w-full sm:w-auto min-h-[54px] justify-center sm:justify-start gap-3 px-6 py-3 text-left cursor-pointer"
+                className="inline-flex items-center rounded-full bg-slate-950 text-white shadow-lg hover:bg-black transition-colors w-full sm:w-auto min-h-[54px] justify-center sm:justify-start gap-3 px-6 py-3 text-left cursor-pointer"
               >
                 <svg
                   className="h-5 w-5 shrink-0 fill-white"
@@ -107,7 +106,7 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
                   <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
                 </svg>
                 <div>
-                  <span className="block text-[10px] font-medium uppercase tracking-wider text-blue-100">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-300">
                     Download on the
                   </span>
                   <span className="block text-sm font-bold">App Store</span>
@@ -126,8 +125,8 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
                     <row.icon className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-white">{row.title}</p>
-                    <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                    <p className="text-sm font-bold text-slate-900">{row.title}</p>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
                       {row.desc}
                     </p>
                   </div>

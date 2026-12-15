@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type MouseEvent } from 'react';
-import { Check, ChevronDown, Smartphone } from 'lucide-react';
+import { Check, ChevronDown, Crown, Smartphone } from 'lucide-react';
 import { formatMoney } from '../../lib/format';
 import type { SubscriptionPlanItem } from '../../lib/types';
 import {
@@ -95,7 +95,7 @@ function PlanCard({
       maxTilt={3}
       className={`relative h-full flex flex-col overflow-hidden ${
         isHighlighted
-          ? '!border-sky-400/50 shadow-[0_24px_60px_-20px_rgba(14,165,233,0.45)]'
+          ? '!border-sky-500/50 shadow-[0_24px_60px_-20px_rgba(14,165,233,0.45)]'
           : ''
       }`}
     >
@@ -108,27 +108,27 @@ function PlanCard({
 
       <div className="flex-1 flex flex-col p-6">
         <div className="flex items-center justify-between gap-3 h-7">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sky-300/80">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sky-700/80">
             {cycleChip(plan)}
           </p>
           {isHighlighted ? (
-            <span className="shrink-0 rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 text-[11px] font-bold text-sky-300 whitespace-nowrap">
+            <span className="shrink-0 rounded-full bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-[11px] font-bold text-sky-700 whitespace-nowrap">
               Recommended
             </span>
           ) : null}
         </div>
         <h3
           title={plan.name}
-          className="mt-2 text-lg font-bold text-white leading-snug whitespace-nowrap overflow-hidden text-ellipsis"
+          className="mt-2 text-lg font-bold text-slate-900 leading-snug whitespace-nowrap overflow-hidden text-ellipsis"
         >
           {plan.name}
         </h3>
 
         <div className="mt-5 flex flex-wrap items-end gap-x-2 gap-y-1">
-          <span className="text-4xl font-extrabold tracking-tight text-white tabular-nums leading-none">
+          <span className="text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums leading-none">
             {plan.price <= 0 ? 'Free' : formatMoney(plan.price, plan.currency)}
           </span>
-          <span className="pb-0.5 text-sm font-medium text-slate-400">
+          <span className="pb-0.5 text-sm font-medium text-slate-500">
             {cycleLabel}
           </span>
         </div>
@@ -137,17 +137,17 @@ function PlanCard({
           {savings > 0 || perMonth || plan.trialDays > 0 ? (
             <>
             {savings > 0 ? (
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                 Save {savings}%
               </span>
             ) : null}
             {plan.trialDays > 0 ? (
-              <span className="rounded-full bg-sky-500/10 border border-sky-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+              <span className="rounded-full bg-sky-500/10 border border-sky-500/25 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
                 {plan.trialDays}-day free trial
               </span>
             ) : null}
             {perMonth ? (
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500">
                 {formatMoney(perMonth, plan.currency)} / month
               </span>
             ) : null}
@@ -155,14 +155,14 @@ function PlanCard({
           ) : null}
         </div>
 
-        <p className="mt-4 text-sm text-slate-300 leading-relaxed line-clamp-2 min-h-[2.9rem]">
+        <p className="mt-4 text-sm text-slate-600 leading-relaxed line-clamp-2 min-h-[2.9rem]">
           {plan.description ||
             (plan.maxAssets === null
               ? 'Unlimited personal purchases & warranties.'
               : `Up to ${plan.maxAssets} personal items.`)}
         </p>
 
-        <div className="my-5 h-px bg-white/10" />
+        <div className="my-5 h-px bg-slate-100" />
 
         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
           What&apos;s included
@@ -171,9 +171,9 @@ function PlanCard({
           {shown.map((feat) => (
             <li
               key={feat}
-              className="flex items-start gap-2.5 text-sm text-slate-200"
+              className="flex items-start gap-2.5 text-sm text-slate-700"
             >
-              <Check className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+              <Check className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
               <span>{feat}</span>
             </li>
           ))}
@@ -184,7 +184,7 @@ function PlanCard({
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="mt-3 inline-flex items-center gap-1 self-start text-xs font-semibold text-sky-300 hover:text-sky-200 transition-colors cursor-pointer"
+            className="mt-3 inline-flex items-center gap-1 self-start text-xs font-semibold text-sky-700 hover:text-sky-700 transition-colors cursor-pointer"
           >
             {expanded ? 'Show less' : 'See all features'}
             <ChevronDown
@@ -231,20 +231,21 @@ export function SubscriptionsSection({
     <section id="subscriptions" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-2xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-400">
+          <p className="landing-eyebrow">
+            <Crown className="h-3.5 w-3.5 text-sky-600" />
             Membership Plans
           </p>
-          <h2 className="mt-2.5 text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white leading-[1.14]">
+          <h2 className="mt-2.5 text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-slate-900 leading-[1.14]">
             Transparent pricing for every vault
           </h2>
-          <p className="mt-3 text-[15px] sm:text-base text-slate-300 leading-relaxed">
+          <p className="mt-3 text-[15px] sm:text-base text-slate-600 leading-relaxed">
             Pick the plan that fits you. Plans, prices and trials are managed
             live, so you always see what is currently available.
           </p>
         </Reveal>
 
         {plans.length === 0 ? (
-          <p className="mt-10 text-center text-sm text-slate-400">
+          <p className="mt-10 text-center text-sm text-slate-500">
             {isLoading
               ? 'Loading plans...'
               : 'Plans are not available right now. Please check back soon.'}

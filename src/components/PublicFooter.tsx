@@ -17,14 +17,13 @@ import {
 import { scrollToLandingSection } from '../lib/scroll';
 import { usePublicSiteSettingsQuery } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
+import { Reveal } from './landing/MotionPrimitives';
 
 const PLATFORM_LINKS = [
   { label: 'Home', to: '/#home', hash: 'home' },
   { label: 'About Ownora', to: '/#about', hash: 'about' },
   { label: 'Core Features', to: '/#features', hash: 'features' },
-  { label: 'Capture Channels', to: '/#channels', hash: 'channels' },
   { label: 'How It Works', to: '/#workflow', hash: 'workflow' },
-  { label: 'Resale Estimator', to: '/#calculator', hash: 'calculator' },
   { label: 'Security & Privacy', to: '/#security', hash: 'security' },
   { label: 'FAQ', to: '/#faq', hash: 'faq' },
 ];
@@ -33,7 +32,6 @@ const LEGAL_LINKS = [
   { label: 'Pricing & Plans', to: '/#subscriptions', hash: 'subscriptions', badge: 'PRO' },
   { label: 'Privacy Policy', to: '/privacy-policy' },
   { label: 'Terms & Conditions', to: '/terms-condition' },
-  { label: 'Admin Portal', to: '/mc-portal/auth' },
 ];
 
 export function PublicFooter({ dark = false }: { dark?: boolean }) {
@@ -82,8 +80,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
     { label: 'Google Play', href: site?.googlePlayUrl },
     { label: 'App Store', href: site?.appStoreUrl },
   ].filter((x) => x.href);
-  const footerText =
-    site?.siteFooter || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
+  const year = new Date().getFullYear();
   const tagline = site?.siteTagline || 'Personal Purchase Vault';
   const description =
     site?.siteDescription ||
@@ -106,103 +103,130 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
   };
 
   if (!dark) {
+    const hasContact = contacts.length > 0;
     return (
-      <footer className="relative z-20 bg-white/85 backdrop-blur-sm border-t border-slate-200/80 text-slate-600 pt-12 sm:pt-14 pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] gap-8 sm:gap-10 lg:gap-14 pb-10">
-            <div className="col-span-2 lg:col-span-1 flex flex-col gap-3">
-              <BrandLogo to="/" subtitle={tagline} />
-              <p className="max-w-[320px] text-sm text-slate-600 leading-relaxed">
-                {description}
-              </p>
-              {contacts.length > 0 ? (
-                <ul className="space-y-2 pt-1 text-sm">
-                  {contacts.map((c) => (
-                    <li key={c.key} className="flex items-start gap-2.5">
-                      <c.icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-                      {c.href ? (
-                        <a href={c.href} className="hover:text-blue-600 transition-colors break-all">
-                          {c.value}
-                        </a>
-                      ) : (
-                        <span>{c.value}</span>
-                      )}
+      <footer className="relative z-20 mt-6 overflow-hidden border-t border-slate-300 bg-gradient-to-b from-[#f4f6fb] to-[#eaedf5]">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 h-64 w-[30rem] rounded-full bg-sky-200/25 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-0 h-64 w-96 rounded-full bg-violet-200/25 blur-3xl" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal y={26} className="pt-9 pb-5 sm:pt-10">
+            {/* Columns */}
+            <div
+              className={`grid grid-cols-2 gap-x-8 gap-y-8 ${
+                hasContact ? 'lg:grid-cols-[1.6fr_1fr_1fr_1.3fr]' : 'lg:grid-cols-[1.8fr_1fr_1fr]'
+              }`}
+            >
+              <div className="col-span-2 lg:col-span-1 flex flex-col gap-4">
+                <BrandLogo to="/" subtitle={tagline} />
+                <p className="max-w-[320px] text-sm text-slate-700 leading-relaxed">
+                  {description}
+                </p>
+                {socials.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {socials.map((x) => (
+                      <a
+                        key={x.label}
+                        href={x.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={x.label}
+                        title={x.label}
+                        className="h-9 w-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 shadow-sm hover:bg-slate-800 hover:text-white hover:border-slate-800 transition-colors"
+                      >
+                        <x.icon className="h-4 w-4" />
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-800 mb-3">
+                  Product
+                </h4>
+                <ul className="space-y-2 text-sm text-slate-700">
+                  {PLATFORM_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.to}
+                        onClick={(e) => handleAnchorClick(e, item.hash)}
+                        className="hover:text-blue-600 transition-colors"
+                      >
+                        {item.label}
+                      </Link>
                     </li>
                   ))}
                 </ul>
-              ) : null}
-            {socials.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {socials.map((x) => (
-                  <a
-                    key={x.label}
-                    href={x.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={x.label}
-                    title={x.label}
-                    className="h-9 w-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition-colors"
-                  >
-                    <x.icon className="h-4 w-4" />
-                  </a>
-                ))}
               </div>
-            ) : null}
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-800 mb-3">
+                  Legal
+                </h4>
+                <ul className="space-y-2 text-sm text-slate-700">
+                  {LEGAL_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.to}
+                        onClick={(e) => handleAnchorClick(e, item.hash)}
+                        className="hover:text-blue-600 transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {hasContact ? (
+                <div className="col-span-2 lg:col-span-1">
+                  <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-800 mb-3">
+                    Contact
+                  </h4>
+                  <ul className="space-y-2 text-sm text-slate-700">
+                    {contacts.map((c) => (
+                      <li key={c.key} className="flex items-start gap-2.5">
+                        <c.icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                        {c.href ? (
+                          <a href={c.href} className="hover:text-blue-600 transition-colors break-all">
+                            {c.value}
+                          </a>
+                        ) : (
+                          <span>{c.value}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
 
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3.5">
-                Product
-              </h4>
-              <ul className="space-y-2.5 text-sm">
-                {PLATFORM_LINKS.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.to}
-                      onClick={(e) => handleAnchorClick(e, item.hash)}
-                      className="hover:text-blue-600 transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <div className="mt-8 pt-5 border-t border-slate-300 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+              <p>
+                © {year} {siteName} • Developed &amp; operated by{' '}
+                <a
+                  href="https://appstick.com.bd/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-slate-800 hover:text-blue-600"
+                >
+                  Appstick
+                </a>
+                . All rights reserved.
+              </p>
+              <p>
+                A Product of{' '}
+                <a
+                  href="https://appstick.com.bd/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-slate-800 hover:text-blue-600"
+                >
+                  Appstick
+                </a>
+              </p>
             </div>
-
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3.5">
-                Legal
-              </h4>
-              <ul className="space-y-2.5 text-sm">
-                {LEGAL_LINKS.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.to}
-                      onClick={(e) => handleAnchorClick(e, item.hash)}
-                      className="hover:text-blue-600 transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
-            <p>{footerText}</p>
-            <div className="flex items-center gap-1.5">
-              <span>Powered by</span>
-              <a
-                href="https://appstick.com.bd/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-blue-600 hover:text-blue-700"
-              >
-                Appstick
-              </a>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </footer>
     );
@@ -376,10 +400,21 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
 
         <div className="h-px w-full bg-white/10 mb-6" />
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
-          <p>{footerText}</p>
-          <div className="flex items-center gap-1.5">
-            <span>Engineered &amp; Powered by</span>
+        <div className="text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <p>
+              © {year} {siteName} • Developed &amp; operated by{' '}
+              <a
+                href="https://appstick.com.bd/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-sky-400 hover:text-sky-300 transition-colors"
+              >
+                Appstick
+              </a>
+              . All rights reserved.
+            </p>
+          <p>
+            A Product of{' '}
             <a
               href="https://appstick.com.bd/"
               target="_blank"
@@ -388,7 +423,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
             >
               Appstick
             </a>
-          </div>
+          </p>
         </div>
       </div>
     </footer>

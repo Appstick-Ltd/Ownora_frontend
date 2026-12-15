@@ -80,20 +80,20 @@ function prepareContent(raw: string): { html: string; toc: TocItem[] } {
 }
 
 const ARTICLE_CLASS = [
-  'text-[15px] leading-[1.85] text-slate-300',
-  '[&_h1]:mt-10 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-white [&_h1]:scroll-mt-24',
-  '[&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:scroll-mt-24',
-  '[&_h3]:mt-7 [&_h3]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-sky-200 [&_h3]:scroll-mt-24',
+  'text-[15px] leading-[1.85] text-slate-600',
+  '[&_h1]:mt-10 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-slate-900 [&_h1]:scroll-mt-24',
+  '[&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:scroll-mt-24',
+  '[&_h3]:mt-7 [&_h3]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-sky-700 [&_h3]:scroll-mt-24',
   '[&>*:first-child]:mt-0',
   '[&_p]:my-3',
   '[&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5',
   '[&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5',
-  '[&_li]:pl-1 [&_li::marker]:text-sky-400',
-  '[&_a]:font-semibold [&_a]:text-sky-400 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-sky-300',
-  '[&_strong]:font-bold [&_strong]:text-white',
+  '[&_li]:pl-1 [&_li::marker]:text-sky-600',
+  '[&_a]:font-semibold [&_a]:text-sky-600 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-sky-700',
+  '[&_strong]:font-bold [&_strong]:text-slate-900',
   '[&_blockquote]:my-5 [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-sky-400 [&_blockquote]:bg-sky-400/10 [&_blockquote]:px-4 [&_blockquote]:py-3',
-  '[&_table]:my-5 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-white/10 [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:border-white/10 [&_th]:bg-white/5 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left',
-  '[&_hr]:my-8 [&_hr]:border-white/10',
+  '[&_table]:my-5 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200/80 [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:border-slate-200/80 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left',
+  '[&_hr]:my-8 [&_hr]:border-slate-200/80',
   '[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl',
 ].join(' ');
 
@@ -115,34 +115,34 @@ export function LegalPage({ section }: LegalPageProps) {
   );
 
   return (
-    <div className="landing-theme relative min-h-screen bg-[#060914] text-slate-50 overflow-x-clip flex flex-col">
-      <AmbientBackground variant="dark" />
+    <div className="landing-theme landing-light relative min-h-screen bg-[#F7FAFF] text-slate-900 overflow-x-clip flex flex-col">
+      <AmbientBackground variant="light" />
       <ScrollProgressBar />
-      <PublicNavbar dark />
+      <PublicNavbar />
 
       <main className="relative z-10 flex-1 overflow-x-clip">
         {/* Header */}
         <section className="pt-12 pb-8 sm:pt-18 sm:pb-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal>
-              <nav className="flex items-center gap-2 text-xs text-slate-400 mb-5" aria-label="Breadcrumb">
-                <Link href="/" className="hover:text-sky-300 transition-colors">
+              <nav className="flex items-center gap-2 text-xs text-slate-500 mb-5" aria-label="Breadcrumb">
+                <Link href="/" className="hover:text-sky-700 transition-colors">
                   Home
                 </Link>
                 <span>/</span>
-                <span className="font-semibold text-sky-300">{doc.title}</span>
+                <span className="font-semibold text-sky-700">{doc.title}</span>
               </nav>
 
               <div className="flex items-start gap-4">
                 <div className="min-w-0">
-                  <h1 className="text-3xl sm:text-5xl text-white">
+                  <h1 className="text-3xl sm:text-5xl text-slate-900">
                     <span className="ownora-text-flow">{doc.title}</span>
                   </h1>
                   {policy.updatedAt ? (
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-xs sm:text-[13px] text-slate-400">
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-xs sm:text-[13px] text-slate-500">
                       <Calendar className="h-3.5 w-3.5 text-slate-500" />
                       Last updated{' '}
-                      <strong className="text-slate-200">{formatDate(policy.updatedAt)}</strong>
+                      <strong className="text-slate-700">{formatDate(policy.updatedAt)}</strong>
                     </p>
                   ) : null}
                 </div>
@@ -156,7 +156,7 @@ export function LegalPage({ section }: LegalPageProps) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-8 items-start">
             {prepared && prepared.toc.length > 1 ? (
               <aside className="hidden lg:block sticky top-24 ownora-glass-card p-4">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 mb-2.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-sky-600 mb-2.5">
                   On this page
                 </p>
                 <ul className="space-y-1 max-h-[60vh] overflow-y-auto">
@@ -164,7 +164,7 @@ export function LegalPage({ section }: LegalPageProps) {
                     <li key={item.id} style={{ paddingLeft: `${(item.level - 1) * 10}px` }}>
                       <a
                         href={`#${item.id}`}
-                        className="block rounded-lg px-2 py-1 text-[13px] text-slate-300 hover:bg-white/[0.06] hover:text-sky-300 transition-colors"
+                        className="block rounded-lg px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-sky-700 transition-colors"
                       >
                         {item.text}
                       </a>
@@ -187,9 +187,9 @@ export function LegalPage({ section }: LegalPageProps) {
                   />
                 ) : (
                   <div className="space-y-3" aria-hidden="true">
-                    <div className="h-4 w-2/3 rounded bg-white/10 animate-pulse" />
-                    <div className="h-4 w-full rounded bg-white/10 animate-pulse" />
-                    <div className="h-4 w-5/6 rounded bg-white/10 animate-pulse" />
+                    <div className="h-4 w-2/3 rounded bg-slate-100 animate-pulse" />
+                    <div className="h-4 w-full rounded bg-slate-100 animate-pulse" />
+                    <div className="h-4 w-5/6 rounded bg-slate-100 animate-pulse" />
                   </div>
                 )}
               </article>
@@ -201,12 +201,12 @@ export function LegalPage({ section }: LegalPageProps) {
             <Reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
               <div className="ownora-glass-card px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center">
+                  <span className="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-500/25 text-sky-700 flex items-center justify-center">
                     <Mail className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-white">Have a question about this page?</p>
-                    <p className="text-xs text-slate-400">Our team is happy to help.</p>
+                    <p className="text-sm font-bold text-slate-900">Have a question about this page?</p>
+                    <p className="text-xs text-slate-500">Our team is happy to help.</p>
                   </div>
                 </div>
                 <a
@@ -222,7 +222,7 @@ export function LegalPage({ section }: LegalPageProps) {
         </section>
       </main>
 
-      <PublicFooter dark />
+      <PublicFooter />
     </div>
   );
 }

@@ -414,7 +414,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 min-w-0 p-3 sm:p-[26px] w-full">
+        <main key={pathname} className="admin-page-in flex-1 min-w-0 p-3 sm:p-[26px] w-full">
           {children}
         </main>
       </div>

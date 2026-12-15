@@ -110,41 +110,50 @@ export function AmbientBackground({ variant = 'dark' }: AmbientBackgroundProps) 
       <div
         ref={containerRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#F7FAFF]"
       >
         <div
           ref={sheetRef}
           className="absolute top-0 left-0 h-[160%] w-[160%]"
           style={{
             background:
-              'linear-gradient(135deg, #F5F8FF 0%, #F1F7FF 50%, #F5F8FF 100%)',
+              'linear-gradient(180deg, #F4F8FF 0%, #F9FBFF 45%, #F6F8FF 100%)',
             willChange: 'transform',
+          }}
+        />
+        {/* Sky glow behind the hero, like a soft halo */}
+        <div
+          className="absolute -top-[18%] left-1/2 h-[640px] w-[1200px] max-w-[160vw] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(147,197,253,0.55) 0%, rgba(191,219,254,0.28) 42%, transparent 70%)',
+            filter: 'blur(10px)',
           }}
         />
         <div
           ref={orbOneRef}
-          className="absolute -top-28 -left-24 h-[520px] w-[520px] rounded-full opacity-85"
+          className="absolute top-[4%] -left-32 h-[520px] w-[520px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(37,99,235,0.12) 0%, rgba(14,165,233,0.05) 46%, transparent 72%)',
+              'radial-gradient(circle, rgba(253,230,170,0.28) 0%, rgba(254,243,205,0.1) 48%, transparent 72%)',
             willChange: 'transform, opacity',
           }}
         />
         <div
           ref={orbTwoRef}
-          className="absolute top-[20%] -right-24 h-[500px] w-[500px] rounded-full opacity-85"
+          className="absolute top-[12%] -right-32 h-[540px] w-[540px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(6,182,212,0.10) 0%, rgba(16,185,129,0.05) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(196,181,253,0.3) 0%, rgba(221,214,254,0.12) 48%, transparent 72%)',
             willChange: 'transform, opacity',
           }}
         />
         <div
           ref={orbThreeRef}
-          className="absolute bottom-[-120px] left-[20%] h-[520px] w-[520px] rounded-full opacity-80"
+          className="absolute bottom-[-140px] left-[24%] h-[560px] w-[560px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(99,102,241,0.09) 0%, rgba(14,165,233,0.05) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(125,211,252,0.18) 0%, rgba(186,230,253,0.08) 48%, transparent 72%)',
             willChange: 'transform, opacity',
           }}
         />
