@@ -185,7 +185,44 @@ const WARRANTY_COLUMNS: CommonTableColumn<MonitorWarrantyItem>[] = [
   },
 ];
 
-const SUBSCRIPTION_COLUMNS: CommonTableColumn<SubscriptionTransactionItem>[] = [
+
+type SubscriptionRowStatus = { label: string; tone: 'blue' | 'emerald' | 'amber' | 'red' | 'purple' | 'slate' };
+
+/** Current state of each history row. History is newest-first, so only the latest live row can be active. */
+function subscriptionRowStatuses(
+  items: SubscriptionTransactionItem[],
+): Map<string, SubscriptionRowStatus> {
+  const out = new Map<string, SubscriptionRowStatus>();
+  const now = Date.now();
+  let currentTaken = false;
+  for (const t of items) {
+    const ev = (t.event || '').toLowerCase();
+    const ended = t.expiresAt ? new Date(t.expiresAt).getTime() < now : false;
+    if (ev === 'cancelled') {
+      out.set(t.id, { label: 'Cancelled', tone: 'red' });
+    } else if (ev === 'expired' || ended) {
+      out.set(t.id, { label: 'Expired', tone: 'red' });
+    } else if (ev === 'referral_reward') {
+      out.set(t.id, { label: 'Bonus', tone: 'purple' });
+    } else if (currentTaken) {
+      out.set(t.id, { label: 'Replaced', tone: 'slate' });
+    } else {
+      currentTaken = true;
+      out.set(
+        t.id,
+        t.isTrial
+          ? { label: 'Trialing', tone: 'blue' }
+          : { label: 'Active', tone: 'emerald' },
+      );
+    }
+  }
+  return out;
+}
+
+function buildSubscriptionColumns(
+  statuses: Map<string, SubscriptionRowStatus>,
+): CommonTableColumn<SubscriptionTransactionItem>[] {
+  return [
   {
     key: 'event',
     header: 'Event',
@@ -205,6 +242,14 @@ const SUBSCRIPTION_COLUMNS: CommonTableColumn<SubscriptionTransactionItem>[] = [
         {t.note ? <p className="text-xs text-slate-500">{t.note}</p> : null}
       </div>
     ),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (t) => {
+      const st = statuses.get(t.id) ?? { label: 'Unknown', tone: 'slate' as const };
+      return <StatusBadge label={st.label} tone={st.tone} />;
+    },
   },
   {
     key: 'type',
@@ -233,7 +278,8 @@ const SUBSCRIPTION_COLUMNS: CommonTableColumn<SubscriptionTransactionItem>[] = [
       <span className="text-xs text-slate-500">{formatDate(t.createdAt, true)}</span>
     ),
   },
-];
+  ];
+}
 
 function InfoRow({
   icon: Icon,
@@ -799,7 +845,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
           />
         ) : (
           <CommonTable
-            columns={SUBSCRIPTION_COLUMNS}
+            columns={buildSubscriptionColumns(subscriptionRowStatuses(user.subscriptionHistory))}
             data={user.subscriptionHistory}
             rowKey={(r) => r.id}
             emptyTitle="No subscription history"
