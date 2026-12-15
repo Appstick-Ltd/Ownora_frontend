@@ -91,7 +91,7 @@ export function SearchableSelect({
       </button>
 
       {open ? (
-        <div className="absolute z-40 mt-1.5 w-full rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="absolute z-40 mt-1.5 w-full rounded-lg border border-slate-200 bg-white shadow-lg">
           <div className="p-2 border-b border-slate-100">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />

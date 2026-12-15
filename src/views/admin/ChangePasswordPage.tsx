@@ -100,7 +100,7 @@ export function ChangePasswordPage({ embedded = false }: { embedded?: boolean })
           actions={
 <Link
             href="/admin/profile"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors"
           >
             <UserCog className="h-3.5 w-3.5" />
             <span>Profile Settings</span>
@@ -113,7 +113,7 @@ export function ChangePasswordPage({ embedded = false }: { embedded?: boolean })
         {/* Left Security Summary & Rules Card */}
         <div className="lg:col-span-4 ownora-card p-6 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-2xl bg-blue-50 text-[#0162FD] flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 rounded-lg bg-blue-50 text-[#0162FD] flex items-center justify-center shrink-0">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -305,14 +305,14 @@ export function ChangePasswordPage({ embedded = false }: { embedded?: boolean })
                 setConfirmPassword('');
                 setErrors({});
               }}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Clear
             </button>
             <button
               type="submit"
               disabled={passwordMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
               <KeyRound className="h-4 w-4" />
               {passwordMutation.isPending ? 'Updating...' : 'Update Password'}

@@ -93,7 +93,7 @@ export function RichTextEditor({
 
   return (
     <div
-      className={`rounded-xl border overflow-hidden bg-white ${
+      className={`rounded-lg border overflow-hidden bg-white ${
         invalid ? 'border-red-500' : 'border-slate-200'
       }`}
     >
@@ -110,7 +110,7 @@ export function RichTextEditor({
                 title={b.title}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => exec(b.command, b.arg)}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-white hover:text-slate-950 cursor-pointer"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-950 cursor-pointer"
               >
                 {b.icon}
               </button>
@@ -121,7 +121,7 @@ export function RichTextEditor({
                 title="Link"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={addLink}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-white hover:text-slate-950 cursor-pointer"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-950 cursor-pointer"
               >
                 <Link2 className="h-4 w-4" />
               </button>

@@ -190,7 +190,7 @@ export function NotificationBell() {
         aria-label="Notifications"
         aria-expanded={open}
         title="Notifications"
-        className={`relative rounded-xl border bg-white p-2 transition-colors cursor-pointer ${
+        className={`relative rounded-lg border bg-white p-2 transition-colors cursor-pointer ${
           open
             ? 'border-blue-300 text-blue-600'
             : 'border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600'
@@ -198,19 +198,19 @@ export function NotificationBell() {
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
+          <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-lg bg-red-500 text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         ) : null}
       </button>
 
       {open ? (
-        <div className="fixed inset-x-3 top-[76px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 z-50 sm:w-[380px] rounded-2xl border border-slate-200 bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)] overflow-hidden">
+        <div className="fixed inset-x-3 top-[76px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 z-50 sm:w-[380px] rounded-lg border border-slate-200 bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)] overflow-hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-extrabold text-slate-950">Notifications</h3>
               {unreadCount > 0 ? (
-                <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                <span className="rounded-lg bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                   {unreadCount}
                 </span>
               ) : null}
@@ -313,7 +313,7 @@ export function NotificationBell() {
                         markRead(item);
                       }
                     }}
-                    className={`flex gap-3 rounded-xl border p-3 transition-colors cursor-pointer ${
+                    className={`flex gap-3 rounded-lg border p-3 transition-colors cursor-pointer ${
                       item.isRead
                         ? 'bg-white border-slate-200 hover:bg-slate-50'
                         : 'bg-blue-50/70 border-blue-200 hover:bg-blue-50'
@@ -374,7 +374,7 @@ export function NotificationBell() {
                                 e.stopPropagation();
                                 deleteMutation.mutate([item.id]);
                               }}
-                              className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 cursor-pointer"
+                              className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

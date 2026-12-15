@@ -90,10 +90,10 @@ export function WorkflowSection() {
               <GsapTiltCard className="group h-full p-5 sm:p-7 flex flex-col justify-between !bg-gradient-to-br from-white to-sky-50">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-500/30 font-mono text-xs font-bold text-sky-700 group-hover:bg-[#0162FD] group-hover:text-white group-hover:border-[#0162FD] transition-all duration-300">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 font-mono text-xs font-bold text-sky-700 group-hover:bg-[#0162FD] group-hover:text-white group-hover:border-[#0162FD] transition-all duration-300">
                       {item.step}
                     </span>
-                    <span className="rounded-full bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                    <span className="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
                       {item.stage}
                     </span>
                   </div>
@@ -105,7 +105,7 @@ export function WorkflowSection() {
                   </p>
                 </div>
 
-                <p className="mt-5 rounded-xl bg-white border border-slate-200/80 px-3 py-2 font-mono text-[11px] font-medium text-sky-700">
+                <p className="mt-5 rounded-lg bg-white border border-slate-200/80 px-3 py-2 font-mono text-[11px] font-medium text-sky-700">
                   {item.example}
                 </p>
               </GsapTiltCard>

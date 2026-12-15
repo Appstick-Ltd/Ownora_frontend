@@ -88,7 +88,7 @@ export function ImageUpload({
       {value ? (
         <div
           className={cn(
-            'group relative h-28 w-28 overflow-hidden rounded-2xl border bg-slate-50',
+            'group relative h-28 w-28 overflow-hidden rounded-lg border bg-slate-50',
             error ? 'border-red-500' : 'border-slate-200',
             className,
           )}
@@ -131,7 +131,7 @@ export function ImageUpload({
           disabled={busy}
           onClick={() => inputRef.current?.click()}
           className={cn(
-            'flex h-28 w-28 items-center justify-center rounded-2xl border border-dashed bg-slate-50 text-sm font-medium text-slate-700 transition-colors cursor-pointer',
+            'flex h-28 w-28 items-center justify-center rounded-lg border border-dashed bg-slate-50 text-sm font-medium text-slate-700 transition-colors cursor-pointer',
             error
               ? 'border-red-500 bg-red-50/40'
               : 'border-slate-300 hover:border-blue-400 hover:bg-blue-50/50',
@@ -159,7 +159,7 @@ export function ImageUpload({
           <DialogTitle className="sr-only">Image preview</DialogTitle>
           <DialogDescription className="sr-only">Full size preview</DialogDescription>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Preview" className="max-h-[80vh] w-full rounded-xl object-contain" />
+          <img src={value} alt="Preview" className="max-h-[80vh] w-full rounded-lg object-contain" />
         </DialogContent>
       </Dialog>
     </div>

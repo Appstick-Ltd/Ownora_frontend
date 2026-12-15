@@ -35,7 +35,7 @@
 .ownora-card {
   background-color: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1rem;
+  border-radius: 8px;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
     0 8px 24px -14px rgba(15, 23, 42, 0.07);
@@ -47,7 +47,7 @@
   overflow: hidden;
   background: rgba(13, 21, 38, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 1.25rem;
+  border-radius: 8px;
   backdrop-filter: blur(14px);
   transition:
     background-color 280ms ease,
@@ -79,7 +79,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 8px;
   background: linear-gradient(135deg, #0ea5e9 0%, #0162fd 100%);
   color: #ffffff;
   font-weight: 600;
@@ -107,7 +107,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #f8fafc;
@@ -310,7 +310,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border-radius: 9999px;
+  border-radius: 8px;
   border: 1px solid rgba(148, 163, 184, 0.35);
   background: rgba(255, 255, 255, 0.8);
   padding: 0.35rem 0.85rem;
@@ -325,7 +325,7 @@
 .landing-light .ownora-glass-card {
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1.75rem;
+  border-radius: 8px;
   backdrop-filter: blur(10px);
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
@@ -367,8 +367,8 @@
 /* Phone mockup used in the hero */
 .landing-phone {
   position: relative;
-  border-radius: 2.9rem;
-  border: 9px solid #0b1220;
+  border-radius: 2.6rem;
+  border: 7px solid #0b1220;
   background: #ffffff;
   box-shadow:
     0 50px 90px -30px rgba(30, 64, 175, 0.45),
@@ -386,6 +386,20 @@
   transform: translateX(-50%);
   border-radius: 9999px;
   background: #0b1220;
+}
+
+.landing-phone::after {
+  content: "";
+  position: absolute;
+  bottom: 0.35rem;
+  left: 50%;
+  z-index: 2;
+  height: 4px;
+  width: 6rem;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: #0b1220;
+  opacity: 0.85;
 }
 
 

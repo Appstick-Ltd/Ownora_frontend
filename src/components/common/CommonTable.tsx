@@ -143,7 +143,7 @@ export function CommonTable<T>({
   const pageNumbers = pagination ? buildPageNumbers(page, totalPages) : [];
 
   return (
-    <div className="rounded-2xl bg-white border border-slate-200/85 shadow-xs overflow-hidden">
+    <div className="rounded-lg bg-white border border-slate-200/85 shadow-xs overflow-hidden">
       {toolbar ? (
         <div className="px-5 py-3.5 border-b border-slate-100 bg-slate-50/40">
           {toolbar}
@@ -161,13 +161,13 @@ export function CommonTable<T>({
           {Array.from({ length: 5 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-11 rounded-xl bg-slate-100/80 animate-pulse"
+              className="h-11 rounded-lg bg-slate-100/80 animate-pulse"
             />
           ))}
         </div>
       ) : data.length === 0 ? (
         <div className="px-6 py-14 text-center flex flex-col items-center justify-center gap-2.5">
-          <div className="h-11 w-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+          <div className="h-11 w-11 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center">
             <Inbox className="h-5 w-5" />
           </div>
           <p className="text-sm font-bold text-slate-900">{emptyTitle}</p>

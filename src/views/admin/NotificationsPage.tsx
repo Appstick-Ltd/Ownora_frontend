@@ -47,7 +47,7 @@ function highlightEmails(text: string) {
         rel="noopener noreferrer"
         title={`Send an email to ${part}`}
         onClick={(e) => e.stopPropagation()}
-        className="cursor-pointer rounded-md bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700 ring-1 ring-blue-200/70 break-all hover:bg-blue-100 hover:underline underline-offset-2 transition-colors"
+        className="cursor-pointer rounded-lg bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700 ring-1 ring-blue-200/70 break-all hover:bg-blue-100 hover:underline underline-offset-2 transition-colors"
       >
         {part}
       </a>
@@ -375,7 +375,7 @@ export function NotificationsPage() {
                   <CheckCheck className="h-3.5 w-3.5" /> Read
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
                   <span className="h-1.5 w-1.5 rounded-full bg-white" /> Unread
                 </span>
               ),
@@ -446,7 +446,7 @@ export function NotificationsPage() {
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               <CheckCheck className="h-3.5 w-3.5 text-emerald-600" />
               Mark All Read ({unreadCount})
@@ -458,7 +458,7 @@ export function NotificationsPage() {
             onClick={() => {
               setTab('broadcast');
             }}
-            className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2 text-xs font-semibold text-white shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-4 py-2 text-xs font-semibold text-white shadow-sm cursor-pointer"
           >
             <Send className="h-3.5 w-3.5" />
             New Broadcast
@@ -468,7 +468,7 @@ export function NotificationsPage() {
       />
 
       {/* Tabs */}
-      <div className="inline-flex items-center rounded-2xl bg-white border border-slate-200 p-1 shadow-xs">
+      <div className="inline-flex items-center rounded-lg bg-white border border-slate-200 p-1 shadow-xs">
         {[
           { key: 'inbox', label: 'Admin Inbox', icon: Inbox, badge: unreadCount },
           { key: 'broadcast', label: 'Send Push Broadcast', icon: BellRing },
@@ -481,7 +481,7 @@ export function NotificationsPage() {
               setTab(item.key as typeof tab);
               setPage(1);
             }}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
               tab === item.key
                 ? 'bg-slate-950 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-950'
@@ -490,7 +490,7 @@ export function NotificationsPage() {
             <item.icon className="h-3.5 w-3.5" />
             <span>{item.label}</span>
             {item.badge && item.badge > 0 ? (
-              <span className="rounded-full bg-red-500 px-1.5 py-0.2 text-[10px] text-white">
+              <span className="rounded-lg bg-red-500 px-1.5 py-0.2 text-[10px] text-white">
                 {item.badge}
               </span>
             ) : null}
@@ -505,7 +505,7 @@ export function NotificationsPage() {
           className="ownora-card p-6 max-w-2xl space-y-5"
         >
           <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="h-10 w-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <Send className="h-5 w-5" />
             </div>
             <div>
@@ -543,7 +543,7 @@ export function NotificationsPage() {
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as typeof type)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 bg-white"
+                className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 bg-white"
               >
                 <option value="account">Account / General</option>
                 <option value="warranty">Warranty</option>
@@ -584,7 +584,7 @@ export function NotificationsPage() {
                   key={opt.value}
                   type="button"
                   onClick={() => setAudience(opt.value as typeof audience)}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`rounded-lg border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
                     audience === opt.value
                       ? 'border-blue-600 bg-blue-50 text-blue-700'
                       : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -604,7 +604,7 @@ export function NotificationsPage() {
               <select
                 value={planSlug}
                 onChange={(e) => setPlanSlug(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white"
+                className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm bg-white"
               >
                 {plans.map((p) => (
                   <option key={p.id} value={p.slug}>
@@ -672,7 +672,7 @@ export function NotificationsPage() {
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-6 py-2.5 text-sm font-semibold text-white shadow-sm cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-6 py-2.5 text-sm font-semibold text-white shadow-sm cursor-pointer disabled:opacity-60"
             >
               <Send className="h-4 w-4" />
               {sending ? 'Sending...' : 'Send Notification'}
@@ -694,7 +694,7 @@ export function NotificationsPage() {
                   placeholder="Search sent title or message..."
                 />
               ) : (
-                <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                <div className="inline-flex rounded-lg bg-slate-100 p-1">
                   {[
                     { v: 'all', l: 'All' },
                     { v: 'unread', l: `Unread${unreadCount > 0 ? ` (${unreadCount})` : ''}` },
@@ -739,7 +739,7 @@ export function NotificationsPage() {
             <button
               type="button"
               onClick={loadData}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -783,7 +783,7 @@ export function NotificationsPage() {
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
@@ -791,7 +791,7 @@ export function NotificationsPage() {
               type="button"
               disabled={deleteMutation.isPending}
               onClick={handleDeleteConfirm}
-              className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
             >
               {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
             </button>

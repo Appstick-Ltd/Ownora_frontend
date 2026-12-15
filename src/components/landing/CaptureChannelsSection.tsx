@@ -71,7 +71,7 @@ export function CaptureChannelsSection() {
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <div
-                      className={`h-11 w-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${item.iconClass}`}
+                      className={`h-11 w-11 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${item.iconClass}`}
                     >
                       <item.icon className="h-5 w-5" />
                     </div>
@@ -90,7 +90,7 @@ export function CaptureChannelsSection() {
                   </p>
                 </div>
 
-                <p className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 font-mono text-[11px] font-medium text-sky-700">
+                <p className="rounded-lg bg-white border border-slate-200/80 px-3.5 py-2 font-mono text-[11px] font-medium text-sky-700">
                   {item.meta}
                 </p>
               </GsapTiltCard>

@@ -88,7 +88,7 @@ export function FeaturesSection() {
                   }`}
                 >
                   <div
-                    className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                    className={`h-12 w-12 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
                       big ? 'bg-white/20 text-white border border-white/30' : item.iconStyle
                     }`}
                   >

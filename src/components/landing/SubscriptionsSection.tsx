@@ -112,7 +112,7 @@ function PlanCard({
             {cycleChip(plan)}
           </p>
           {isHighlighted ? (
-            <span className="shrink-0 rounded-full bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-[11px] font-bold text-sky-700 whitespace-nowrap">
+            <span className="shrink-0 rounded-lg bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-[11px] font-bold text-sky-700 whitespace-nowrap">
               Recommended
             </span>
           ) : null}
@@ -137,12 +137,12 @@ function PlanCard({
           {savings > 0 || perMonth || plan.trialDays > 0 ? (
             <>
             {savings > 0 ? (
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+              <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                 Save {savings}%
               </span>
             ) : null}
             {plan.trialDays > 0 ? (
-              <span className="rounded-full bg-sky-500/10 border border-sky-500/25 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
+              <span className="rounded-lg bg-sky-500/10 border border-sky-500/25 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
                 {plan.trialDays}-day free trial
               </span>
             ) : null}

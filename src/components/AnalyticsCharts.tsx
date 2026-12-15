@@ -73,7 +73,7 @@ export function ActivityAreaChart({ points }: ActivityChartProps) {
 
   if (points.length === 0) {
     return (
-      <div className="h-64 flex items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
+      <div className="h-64 flex items-center justify-center rounded-lg bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
         No activity series available for this period.
       </div>
     );
@@ -230,7 +230,7 @@ export function ActivityAreaChart({ points }: ActivityChartProps) {
 
           {hovered ? (
             <div
-              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-xl bg-slate-950 px-3 py-2 text-xs text-white shadow-lg"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-slate-950 px-3 py-2 text-xs text-white shadow-lg"
               style={{ left: tipLeft, top: Math.max(0, hovered.y - 64) }}
             >
               <p className="font-semibold text-slate-300">{hovered.point.label}</p>
@@ -265,7 +265,7 @@ export function DualBarChart({
 
   if (points.length === 0) {
     return (
-      <div className="h-52 flex items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
+      <div className="h-52 flex items-center justify-center rounded-lg bg-slate-50 border border-dashed border-slate-200 text-xs font-medium text-slate-400">
         No chart points available for this period.
       </div>
     );
@@ -283,7 +283,7 @@ export function DualBarChart({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200/70 px-3.5 py-2 text-xs">
         <div className="flex items-center gap-4 text-slate-600">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <span
@@ -331,7 +331,7 @@ export function DualBarChart({
             <div
               key={`${p.label}-${idx}`}
               onMouseEnter={() => setHoverIdx(idx)}
-              className={`relative z-10 flex-1 min-w-0 flex flex-col items-center gap-1.5 h-full justify-end rounded-xl px-1 transition-colors cursor-pointer ${
+              className={`relative z-10 flex-1 min-w-0 flex flex-col items-center gap-1.5 h-full justify-end rounded-lg px-1 transition-colors cursor-pointer ${
                 isHovered ? 'bg-slate-100/70' : ''
               }`}
             >
@@ -492,7 +492,7 @@ export function WarrantyDonutChart({
             key={slice.key}
             onMouseEnter={() => setHoveredKey(slice.key)}
             onMouseLeave={() => setHoveredKey(null)}
-            className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs hover:border-slate-200 transition-colors cursor-pointer"
+            className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs hover:border-slate-200 transition-colors cursor-pointer"
           >
             <span className="inline-flex items-center gap-2 font-semibold text-slate-700">
               <span className={`h-2.5 w-2.5 rounded-full ${slice.dot}`} />

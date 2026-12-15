@@ -258,7 +258,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                     href={`https://wa.me/${whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
+                    className="inline-flex items-center gap-2 rounded-lg bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
                   >
                     <MessageCircle className="h-3.5 w-3.5 text-sky-400" />
                     <span>WhatsApp</span>
@@ -267,7 +267,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                 {email ? (
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
+                    className="inline-flex items-center gap-2 rounded-lg bg-white/[0.05] border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.1] hover:border-sky-400/40 transition-all"
                   >
                     <Mail className="h-3.5 w-3.5 text-sky-400" />
                     <span>Email Us</span>
@@ -329,7 +329,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                   >
                     <span>{item.label}</span>
                     {item.badge ? (
-                      <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-extrabold text-sky-300">
+                      <span className="rounded-lg bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-extrabold text-sky-300">
                         {item.badge}
                       </span>
                     ) : null}
@@ -350,7 +350,7 @@ export function PublicFooter({ dark = false }: { dark?: boolean }) {
                   const inner = (
                     <>
                       <span
-                        className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 ${c.tone}`}
+                        className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 ${c.tone}`}
                       >
                         <c.icon className="h-4 w-4" />
                       </span>

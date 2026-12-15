@@ -57,7 +57,7 @@ export function StatCard({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl bg-white border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs sm:hover:-translate-y-0.5 transition-all duration-300 ${styles.borderHover}`}
+      className={`group relative overflow-hidden rounded-lg bg-white border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs sm:hover:-translate-y-0.5 transition-all duration-300 ${styles.borderHover}`}
     >
       <div
         aria-hidden="true"
@@ -67,7 +67,7 @@ export function StatCard({
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs sm:text-[13px] font-bold text-slate-500 truncate">{title}</p>
         <div
-          className={`h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${styles.icon}`}
+          className={`h-8 w-8 sm:h-9 sm:w-9 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${styles.icon}`}
         >
           <Icon className="h-4 w-4" />
         </div>

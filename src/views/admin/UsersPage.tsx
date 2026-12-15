@@ -450,7 +450,7 @@ export function UsersPage() {
           type="button"
           onClick={() => void usersQuery.refetch()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -540,7 +540,7 @@ export function UsersPage() {
             </CommonFormField>
           </div>
 
-          <div className="flex flex-wrap gap-x-6 gap-y-2.5 rounded-xl bg-slate-50/70 border border-slate-100 px-3.5 py-3">
+          <div className="flex flex-wrap gap-x-6 gap-y-2.5 rounded-lg bg-slate-50/70 border border-slate-100 px-3.5 py-3">
             <CommonCheckbox
               label="Mark as trial"
               checked={assignIsTrial}
@@ -566,14 +566,14 @@ export function UsersPage() {
             <button
               type="button"
               onClick={() => setAssignTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={mutating}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
             >
               {mutating ? 'Saving...' : 'Save Subscription'}
             </button>
@@ -594,7 +594,7 @@ export function UsersPage() {
       >
         {statusConfirmTarget ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-900">
+            <div className="flex items-start gap-3 rounded-lg bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-900">
               <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
               <p>
                 {statusConfirmTarget.isActive
@@ -606,7 +606,7 @@ export function UsersPage() {
               <button
                 type="button"
                 onClick={() => setStatusConfirmTarget(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
               >
                 Cancel
               </button>
@@ -619,7 +619,7 @@ export function UsersPage() {
                     isActive: !statusConfirmTarget.isActive,
                   })
                 }
-                className={`rounded-xl px-4 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60 ${
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60 ${
                   statusConfirmTarget.isActive
                     ? 'bg-red-600 hover:bg-red-700'
                     : 'bg-emerald-600 hover:bg-emerald-700'
@@ -662,14 +662,14 @@ export function UsersPage() {
             <button
               type="button"
               onClick={() => setEditTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={editMutation.isPending}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {editMutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>
@@ -686,7 +686,7 @@ export function UsersPage() {
       >
         {deleteTarget ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl bg-red-50 border border-red-200 p-3.5 text-sm text-red-900">
+            <div className="flex items-start gap-3 rounded-lg bg-red-50 border border-red-200 p-3.5 text-sm text-red-900">
               <ShieldAlert className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
               <p>
                 This will permanently remove{' '}
@@ -699,7 +699,7 @@ export function UsersPage() {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
               >
                 Cancel
               </button>
@@ -707,7 +707,7 @@ export function UsersPage() {
                 type="button"
                 disabled={mutating}
                 onClick={() => deleteMutation.mutate(deleteTarget.id)}
-                className="rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+                className="rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
               >
                 {mutating ? 'Deleting...' : 'Delete Permanently'}
               </button>

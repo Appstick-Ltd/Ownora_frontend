@@ -9,7 +9,7 @@ import type {
 } from 'react';
 
 export const COMMON_FIELD_BASE =
-  'w-full rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-[#0162FD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0162FD]/15 disabled:opacity-60';
+  'w-full rounded-lg border border-slate-200 bg-slate-50/60 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-[#0162FD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0162FD]/15 disabled:opacity-60';
 
 export const COMMON_INPUT_CLASS = `${COMMON_FIELD_BASE} h-10 px-3.5`;
 const SELECT_CHEVRON =

@@ -40,9 +40,9 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`relative w-[232px] sm:w-[256px] aspect-[9/19] shrink-0 rounded-[2.4rem] bg-slate-900 p-[7px] shadow-[0_44px_80px_-32px_rgba(30,64,175,0.6)] ring-1 ring-slate-900/10 ${className}`}
+      className={`relative w-[232px] sm:w-[256px] aspect-[9/19] shrink-0 rounded-lg bg-slate-900 p-[7px] shadow-[0_44px_80px_-32px_rgba(30,64,175,0.6)] ring-1 ring-slate-900/10 ${className}`}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#F7FAFF]">
+      <div className="relative h-full w-full overflow-hidden rounded-lg bg-[#F7FAFF]">
         <div className="absolute left-1/2 top-1.5 z-20 h-[15px] w-[70px] -translate-x-1/2 rounded-full bg-slate-900" />
         <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 pt-1.5 text-[8px] font-bold text-slate-800">
           <span>9:41</span>
@@ -104,7 +104,7 @@ function BottomNav({ active }: { active: number }) {
   );
 }
 
-const CARD = 'rounded-xl bg-white border border-slate-200/80 shadow-sm';
+const CARD = 'rounded-lg bg-white border border-slate-200/80 shadow-sm';
 
 /* ------------------------------------------------------------------ */
 /* Screens                                                             */
@@ -129,16 +129,16 @@ export function OnboardingScreen({
     <div className="relative flex h-full flex-col items-center px-4 text-center">
       <div className="relative mt-5 flex h-[46%] w-full items-center justify-center">
         <div className="absolute h-36 w-36 rounded-full bg-gradient-to-br from-sky-100 to-blue-100" />
-        <div className={`relative flex h-20 w-20 items-center justify-center rounded-3xl text-white shadow-xl ${tone}`}>
+        <div className={`relative flex h-20 w-20 items-center justify-center rounded-lg text-white shadow-xl ${tone}`}>
           <Icon className="h-9 w-9" />
         </div>
-        <span className="app-orbit absolute left-3 top-6 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-blue-600 shadow-md">
+        <span className="app-orbit absolute left-3 top-6 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-blue-600 shadow-md">
           <FileText className="h-4 w-4" />
         </span>
         <span className="app-orbit absolute right-4 top-10 flex h-7 w-7 items-center justify-center rounded-lg bg-white text-emerald-500 shadow-md [animation-delay:-1.2s]">
           <Check className="h-3.5 w-3.5" />
         </span>
-        <span className="app-orbit absolute bottom-3 right-8 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-amber-500 shadow-md [animation-delay:-2.2s]">
+        <span className="app-orbit absolute bottom-3 right-8 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-amber-500 shadow-md [animation-delay:-2.2s]">
           <Bell className="h-4 w-4" />
         </span>
       </div>
@@ -186,7 +186,7 @@ export function HomeScreen() {
         <Bell className="h-3.5 w-3.5 text-slate-500" />
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 p-3 text-white shadow-lg shadow-blue-600/30">
+      <div className="rounded-lg bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 p-3 text-white shadow-lg shadow-blue-600/30">
         <p className="text-[8px] font-semibold uppercase tracking-wider text-white/80">
           Total asset value
         </p>
@@ -197,7 +197,7 @@ export function HomeScreen() {
       <div className="mt-2.5 grid grid-cols-4 gap-1.5">
         {quick.map(([Icon, label, tone]) => (
           <div key={label} className="app-row flex flex-col items-center gap-1">
-            <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
+            <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tone}`}>
               <Icon className="h-4 w-4" />
             </span>
             <span className="text-[7.5px] font-semibold text-slate-600">{label}</span>
@@ -246,7 +246,7 @@ export function PurchasesScreen() {
         <div className="mb-2 flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[9px] text-slate-400">
           <Search className="h-3 w-3" /> Search purchases
         </div>
-        <div className="mb-2 flex items-center justify-between rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 p-2.5 text-white">
+        <div className="mb-2 flex items-center justify-between rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 p-2.5 text-white">
           <div>
             <p className="text-[8px] uppercase tracking-wider text-white/80">Total spent</p>
             <p className="text-[16px] font-extrabold">$15,000</p>
@@ -280,7 +280,7 @@ export function AssetsScreen() {
     <div className="relative h-full">
       <TopBar title="Asset List" />
       <div className="px-3">
-        <div className="mb-2 rounded-xl bg-white p-2.5 border border-slate-200/80 shadow-sm">
+        <div className="mb-2 rounded-lg bg-white p-2.5 border border-slate-200/80 shadow-sm">
           <p className="text-[8px] font-semibold uppercase tracking-wider text-slate-400">
             Current valuation
           </p>
@@ -345,7 +345,7 @@ export function WarrantyScreen() {
             <span className={`rounded-full px-1.5 py-0.5 text-[7.5px] font-bold ${tone}`}>{label}</span>
           </div>
         ))}
-        <div className="app-row mt-2 flex items-center gap-2 rounded-xl bg-amber-50 p-2 text-amber-800">
+        <div className="app-row mt-2 flex items-center gap-2 rounded-lg bg-amber-50 p-2 text-amber-800">
           <Bell className="h-3.5 w-3.5 shrink-0" />
           <p className="text-[8.5px] font-semibold leading-snug">
             Reminder: Sony WH-1000XM5 warranty ends soon.
@@ -396,8 +396,8 @@ export function SubscriptionScreen() {
   return (
     <div className="relative flex h-full flex-col px-3">
       <TopBar title="Subscription & Billing" />
-      <div className="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 p-3 text-center text-white shadow-lg shadow-blue-600/30">
-        <span className="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-xl bg-white/20">
+      <div className="rounded-lg bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 p-3 text-center text-white shadow-lg shadow-blue-600/30">
+        <span className="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
           <Crown className="h-4 w-4" />
         </span>
         <p className="text-[11px] font-extrabold">Get Premium</p>
@@ -422,7 +422,7 @@ export function SubscriptionScreen() {
         ))}
       </ul>
       <div className="mt-auto pb-3">
-        <div className="flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 py-2 text-[10px] font-bold text-white shadow-md shadow-blue-600/30">
+        <div className="flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-2 text-[10px] font-bold text-white shadow-md shadow-blue-600/30">
           <Sparkles className="h-3.5 w-3.5" /> Start free trial
         </div>
       </div>

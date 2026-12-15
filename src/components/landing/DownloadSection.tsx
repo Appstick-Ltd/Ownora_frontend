@@ -37,9 +37,9 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
   return (
     <section id="download" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0162FD] via-[#2563eb] to-[#7c3aed] p-6 sm:p-10 lg:p-14 shadow-[0_40px_80px_-40px_rgba(37,99,235,0.7)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-lg sm:rounded-lg bg-gradient-to-br from-[#0162FD] via-[#2563eb] to-[#7c3aed] p-6 sm:p-10 lg:p-14 shadow-[0_40px_80px_-40px_rgba(37,99,235,0.7)]">
           <Reveal x={-40} y={0} className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/30 px-3.5 py-1.5 text-xs font-semibold text-white">
+            <p className="inline-flex items-center gap-2 rounded-lg bg-white/15 border border-white/30 px-3.5 py-1.5 text-xs font-semibold text-white">
               <Smartphone className="h-3.5 w-3.5" />
               <span>iOS &amp; Android App</span>
             </p>
@@ -95,7 +95,7 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
               <button
                 type="button"
                 onClick={() => onStoreClick('App Store')}
-                className="inline-flex items-center rounded-full bg-slate-950 text-white shadow-lg hover:bg-black transition-colors w-full sm:w-auto min-h-[54px] justify-center sm:justify-start gap-3 px-6 py-3 text-left cursor-pointer"
+                className="inline-flex items-center rounded-lg bg-slate-950 text-white shadow-lg hover:bg-black transition-colors w-full sm:w-auto min-h-[54px] justify-center sm:justify-start gap-3 px-6 py-3 text-left cursor-pointer"
               >
                 <svg
                   className="h-5 w-5 shrink-0 fill-white"
@@ -120,7 +120,7 @@ export function DownloadSection({ onStoreClick }: DownloadSectionProps) {
               <StaggerItem key={row.title}>
                 <GsapTiltCard className="p-4 flex items-start gap-3.5">
                   <div
-                    className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${row.iconStyle}`}
+                    className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${row.iconStyle}`}
                   >
                     <row.icon className="h-4.5 w-4.5" />
                   </div>

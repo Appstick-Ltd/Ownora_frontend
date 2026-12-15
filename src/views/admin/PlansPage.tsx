@@ -327,7 +327,7 @@ export function PlansPage() {
       header: 'Plan',
       render: (p) => (
         <div className="flex items-center gap-3 min-w-[200px]">
-          <div className="h-9 w-9 rounded-xl bg-blue-50 text-[#0162FD] flex items-center justify-center shrink-0">
+          <div className="h-9 w-9 rounded-lg bg-blue-50 text-[#0162FD] flex items-center justify-center shrink-0">
             <Crown className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -478,7 +478,7 @@ export function PlansPage() {
           type="button"
           onClick={() => void plansQuery.refetch()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -486,7 +486,7 @@ export function PlansPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           New Plan
@@ -506,7 +506,7 @@ export function PlansPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0162FD] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0162FD] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             Create First Plan
@@ -654,7 +654,7 @@ export function PlansPage() {
           </div>
 
           {/* Features List */}
-          <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+          <div className="rounded-lg border border-slate-200 p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <Label className="text-sm">Plan Features</Label>
@@ -700,7 +700,7 @@ export function PlansPage() {
           </div>
 
           {/* Status & Recommended */}
-          <div className="rounded-xl border border-slate-200 divide-y divide-slate-100">
+          <div className="rounded-lg border border-slate-200 divide-y divide-slate-100">
             <div className="flex items-center justify-between gap-3 p-4">
               <div>
                 <Label htmlFor="plan-status" className="text-sm">
@@ -752,7 +752,7 @@ export function PlansPage() {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
               >
                 Cancel
               </button>
@@ -760,7 +760,7 @@ export function PlansPage() {
                 type="button"
                 disabled={saving}
                 onClick={() => deleteMutation.mutate(deleteTarget.id)}
-                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Deleting...' : 'Delete Plan'}
               </button>

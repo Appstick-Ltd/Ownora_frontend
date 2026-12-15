@@ -193,7 +193,7 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
               className={
                 dark
                   ? 'hidden sm:inline-flex ownora-btn-primary px-4 py-2 text-[13px]'
-                  : 'hidden sm:inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-[0.98] transition-all'
+                  : 'hidden sm:inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-[0.98] transition-all'
               }
             >
               <span>Get App</span>
@@ -206,7 +206,7 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
-            className={`md:hidden rounded-xl border p-2 active:scale-95 transition-all cursor-pointer ${dark
+            className={`md:hidden rounded-lg border p-2 active:scale-95 transition-all cursor-pointer ${dark
                 ? 'border-white/15 bg-white/[0.06] text-white hover:bg-white/10'
                 : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'
               }`}
@@ -233,7 +233,7 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
                 key={item.label}
                 href={item.to}
                 onClick={(e) => handleSectionLinkClick(e, item.sectionId)}
-                className={`block py-3 px-4 rounded-xl text-sm font-semibold border transition-colors duration-200 ${dark
+                className={`block py-3 px-4 rounded-lg text-sm font-semibold border transition-colors duration-200 ${dark
                     ? isActive
                       ? 'bg-[#0162FD]/20 text-sky-300 border-sky-400/25'
                       : 'border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white'
@@ -252,7 +252,7 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
             className={
               dark
                 ? 'sm:hidden mt-2 ownora-btn-primary w-full py-3 text-sm'
-                : 'sm:hidden mt-2 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white'
+                : 'sm:hidden mt-2 flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white'
             }
           >
             <span>Get App</span>

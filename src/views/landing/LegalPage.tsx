@@ -94,7 +94,7 @@ const ARTICLE_CLASS = [
   '[&_blockquote]:my-5 [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-sky-400 [&_blockquote]:bg-sky-400/10 [&_blockquote]:px-4 [&_blockquote]:py-3',
   '[&_table]:my-5 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200/80 [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:border-slate-200/80 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left',
   '[&_hr]:my-8 [&_hr]:border-slate-200/80',
-  '[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl',
+  '[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-lg',
 ].join(' ');
 
 export function LegalPage({ section }: LegalPageProps) {
@@ -201,7 +201,7 @@ export function LegalPage({ section }: LegalPageProps) {
             <Reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
               <div className="ownora-glass-card px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-500/25 text-sky-700 flex items-center justify-center">
+                  <span className="h-10 w-10 rounded-lg bg-sky-500/15 border border-sky-500/25 text-sky-700 flex items-center justify-center">
                     <Mail className="h-5 w-5" />
                   </span>
                   <div>

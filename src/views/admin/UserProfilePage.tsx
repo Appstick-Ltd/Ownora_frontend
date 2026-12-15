@@ -245,7 +245,7 @@ function InfoRow({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-3 min-w-0 rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-3">
+    <div className="flex items-center gap-3 min-w-0 rounded-lg bg-slate-50/80 border border-slate-100 px-3.5 py-3">
       <div className="h-9 w-9 rounded-lg bg-white text-blue-600 ring-1 ring-slate-200 flex items-center justify-center shrink-0">
         <Icon className="h-4 w-4" />
       </div>
@@ -276,7 +276,7 @@ function SectionHeader({
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <div
-          className={`h-10 w-10 rounded-xl flex items-center justify-center ring-1 shrink-0 ${tint}`}
+          className={`h-10 w-10 rounded-lg flex items-center justify-center ring-1 shrink-0 ${tint}`}
         >
           <Icon className="h-5 w-5" />
         </div>
@@ -427,10 +427,10 @@ export function UserProfilePage({ userId }: { userId: string }) {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="h-5 w-32 rounded bg-slate-200" />
-        <div className="h-52 rounded-2xl bg-white border border-slate-200" />
+        <div className="h-52 rounded-lg bg-white border border-slate-200" />
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-32 rounded-2xl bg-white border border-slate-200" />
+            <div key={i} className="h-32 rounded-lg bg-white border border-slate-200" />
           ))}
         </div>
       </div>
@@ -446,7 +446,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
         >
           <ArrowLeft className="h-4 w-4" /> Back to users
         </Link>
-        <div className="rounded-2xl bg-white border border-red-200 p-10 text-center text-red-700 font-semibold">
+        <div className="rounded-lg bg-white border border-red-200 p-10 text-center text-red-700 font-semibold">
           User could not be loaded.
         </div>
       </div>
@@ -484,7 +484,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
       </Link>
 
       {/* Hero */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="rounded-lg bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="relative h-28 ownora-blue-gradient overflow-hidden">
           <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
           <div className="absolute right-24 -bottom-20 h-48 w-48 rounded-full bg-white/10" />
@@ -576,7 +576,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
 
       {/* Subscription + warranty health */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs space-y-5">
+        <div className="lg:col-span-7 rounded-lg bg-white border border-slate-200/90 p-6 shadow-2xs space-y-5">
           <SectionHeader
             icon={Crown}
             tint="bg-purple-50 text-purple-600 ring-purple-100"
@@ -593,7 +593,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
           />
           {sub ? (
             <>
-              <div className="rounded-xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-slate-100 p-4">
+              <div className="rounded-lg bg-gradient-to-br from-slate-50 to-blue-50/50 border border-slate-100 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
@@ -647,7 +647,7 @@ export function UserProfilePage({ userId }: { userId: string }) {
                   ['Started', formatDate(sub.startDate)],
                   ['Ends', formatDate(sub.endDate ?? sub.trialEndsAt)],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-slate-50/80 border border-slate-100 px-4 py-3">
+                  <div key={k} className="rounded-lg bg-slate-50/80 border border-slate-100 px-4 py-3">
                     <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">{k}</p>
                     <p className="font-semibold text-slate-900 mt-0.5">{v}</p>
                   </div>
@@ -658,13 +658,13 @@ export function UserProfilePage({ userId }: { userId: string }) {
               ) : null}
             </>
           ) : (
-            <p className="text-sm text-slate-500 rounded-xl bg-slate-50 border border-slate-100 p-4">
+            <p className="text-sm text-slate-500 rounded-lg bg-slate-50 border border-slate-100 p-4">
               This user has no active subscription.
             </p>
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 p-6 shadow-2xs space-y-5">
+        <div className="lg:col-span-5 rounded-lg bg-white border border-slate-200/90 p-6 shadow-2xs space-y-5">
           <SectionHeader
             icon={ShieldCheck}
             tint="bg-emerald-50 text-emerald-600 ring-emerald-100"
@@ -703,13 +703,13 @@ export function UserProfilePage({ userId }: { userId: string }) {
 
       {/* Tabs */}
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-1.5 rounded-2xl bg-white border border-slate-200 p-1.5 shadow-2xs w-fit max-w-full">
+        <div className="flex flex-wrap gap-1.5 rounded-lg bg-white border border-slate-200 p-1.5 shadow-2xs w-fit max-w-full">
           {tabs.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 tab === t.key
                   ? 'bg-slate-950 text-white'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'

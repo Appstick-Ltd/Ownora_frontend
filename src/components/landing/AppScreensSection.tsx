@@ -66,7 +66,7 @@ function Phone({
 }
 
 const ROW =
-  'rounded-xl bg-white border border-slate-100 px-2.5 py-2 flex items-center justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]';
+  'rounded-lg bg-white border border-slate-100 px-2.5 py-2 flex items-center justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]';
 
 export function AppScreensSection() {
   return (
@@ -96,7 +96,7 @@ export function AppScreensSection() {
             >
               <div className="h-full flex flex-col items-center text-center">
                 <div className="mt-6 h-36 w-36 rounded-full bg-gradient-to-br from-sky-100 via-blue-100 to-emerald-100 flex items-center justify-center">
-                  <span className="h-20 w-20 rounded-3xl bg-white shadow-lg flex items-center justify-center text-[#0162FD]">
+                  <span className="h-20 w-20 rounded-lg bg-white shadow-lg flex items-center justify-center text-[#0162FD]">
                     <ShoppingBag className="h-9 w-9" />
                   </span>
                 </div>
@@ -132,7 +132,7 @@ export function AppScreensSection() {
             >
               <p className="text-[10px] text-slate-500">Good morning</p>
               <p className="text-[13px] font-extrabold text-slate-900">Welcome back</p>
-              <div className="mt-2.5 rounded-2xl ownora-gradient p-3 text-white">
+              <div className="mt-2.5 rounded-lg ownora-gradient p-3 text-white">
                 <p className="text-[9px] font-semibold uppercase tracking-wider text-white/85">
                   Total Asset Value
                 </p>
@@ -176,7 +176,7 @@ export function AppScreensSection() {
               caption="Promote big purchases into assets and follow their resale value."
             >
               <p className="text-[13px] font-extrabold text-slate-900">Asset List</p>
-              <div className="mt-2 rounded-2xl ownora-gradient p-3 text-white">
+              <div className="mt-2 rounded-lg ownora-gradient p-3 text-white">
                 <p className="text-[9px] font-semibold uppercase tracking-wider text-white/85">
                   Current Value
                 </p>
@@ -233,7 +233,7 @@ export function AppScreensSection() {
                 ].map((r) => (
                   <div key={r.n} className={ROW}>
                     <span className="text-[10px] font-semibold text-slate-800">{r.n}</span>
-                    <span className={`rounded-md px-1.5 py-0.5 text-[8.5px] font-bold ${r.t}`}>
+                    <span className={`rounded-lg px-1.5 py-0.5 text-[8.5px] font-bold ${r.t}`}>
                       {r.b}
                     </span>
                   </div>

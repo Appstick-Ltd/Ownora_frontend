@@ -23,7 +23,7 @@ export function PageHeader({
     >
       <div className="flex items-center gap-3 min-w-0">
         {Icon ? (
-          <div className="h-11 w-11 sm:h-14 sm:w-14 rounded-xl bg-white text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
+          <div className="h-11 w-11 sm:h-14 sm:w-14 rounded-lg bg-white text-blue-600 ring-1 ring-blue-100 flex items-center justify-center shrink-0">
             <Icon className="h-6 w-6 sm:h-8 sm:w-8" />
           </div>
         ) : null}

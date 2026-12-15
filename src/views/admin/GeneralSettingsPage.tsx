@@ -43,7 +43,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+    <section className="rounded-lg bg-white border border-slate-200/90 shadow-2xs">
       <div className="flex items-center gap-2.5 px-5 sm:px-6 py-4 border-b border-slate-100">
         <Icon className="h-4.5 w-4.5 text-blue-600" />
         <h2 className="text-sm font-bold text-slate-900">{title}</h2>
@@ -269,7 +269,7 @@ export function GeneralSettingsPage() {
       <button
         type="submit"
         disabled={saveMutation.isPending || isPending}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl ownora-blue-gradient px-5 py-3 text-sm font-semibold text-white shadow-sm cursor-pointer disabled:opacity-60"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-lg ownora-blue-gradient px-5 py-3 text-sm font-semibold text-white shadow-sm cursor-pointer disabled:opacity-60"
       >
         <Save className="h-4 w-4" />
         {saveMutation.isPending ? 'Saving...' : 'Save Settings'}

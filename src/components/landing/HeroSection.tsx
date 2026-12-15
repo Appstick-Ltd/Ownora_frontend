@@ -313,7 +313,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                 >
                   <n.icon className="h-7 w-7" />
                 </span>
-                <span className="rounded-full bg-white/90 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm">
+                <span className="rounded-lg bg-white/90 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm">
                   {n.label}
                 </span>
               </div>
@@ -326,17 +326,17 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
             className="landing-ring pointer-events-none absolute left-1/2 top-[8%] h-[520px] w-[520px] -translate-x-1/2 rounded-full"
           />
 
-          <div ref={showcaseRef} className="relative z-20 mx-auto w-full max-w-[300px] sm:max-w-[330px] lg:max-w-[350px]">
-          <div className="landing-phone overflow-hidden">
+          <div ref={showcaseRef} className="relative z-20 mx-auto w-[268px] sm:w-[280px] lg:w-[290px]">
+          <div className="landing-phone overflow-hidden flex flex-col h-[560px] sm:h-[580px] lg:h-[596px]">
             {/* Top Bar */}
-            <div className="px-4 pt-9 pb-3 border-b border-slate-100 flex items-center gap-2.5">
+            <div className="px-4 pt-9 pb-2.5 border-b border-slate-100 flex items-center gap-2.5">
               <div className="h-7 w-7 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
                 <img
                   src="/ownora-logo.png"
                   alt="Ownora"
                   width={24}
                   height={24}
-                  className="h-full w-full rounded-md object-contain"
+                  className="h-full w-full rounded-lg object-contain"
                 />
               </div>
               <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
@@ -345,10 +345,10 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
             </div>
 
               {/* Summary Card */}
-              <div className="p-3.5 sm:p-4 space-y-3">
+              <div className="p-3 space-y-2.5 flex-1 min-h-0 overflow-hidden">
                 <div
                   ref={summaryRef}
-                  className="rounded-2xl ownora-gradient-flow p-4 sm:p-5 text-white flex items-center justify-between gap-3 shadow-lg shadow-blue-600/25"
+                  className="rounded-lg ownora-gradient-flow p-3.5 text-white flex items-center justify-between gap-3 shadow-lg shadow-blue-600/25"
                 >
                   <div className="min-w-0">
                     <p className="text-[10.5px] font-semibold uppercase tracking-wider text-white/85">
@@ -360,7 +360,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                             ? 'Active Warranties'
                             : 'Active Plan'}
                     </p>
-                    <p className="text-2xl sm:text-[26px] font-extrabold mt-0.5 tabular-nums truncate">
+                    <p className="text-[22px] font-extrabold mt-0.5 tabular-nums truncate">
                       {activeTab === 'purchase'
                         ? formatMoney(convert(3646), currency)
                         : activeTab === 'assets'
@@ -370,7 +370,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                             : 'Ownora Pro'}
                     </p>
                   </div>
-                  <span className="rounded-xl bg-white/20 backdrop-blur-xs px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] font-bold text-white shrink-0">
+                  <span className="rounded-lg bg-white/20 backdrop-blur-xs px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] font-bold text-white shrink-0">
                     {activeTab === 'purchase'
                       ? '3 Receipts'
                       : activeTab === 'assets'
@@ -382,13 +382,13 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                 </div>
 
                 {/* Tab Content Rows */}
-                <div className="min-h-[214px]">
+                <div>
                   <div ref={listRef} className="space-y-2">
                     {activeTab === 'purchase'
                       ? PURCHASE_LIST.map((item) => (
                         <div
                           key={item.name}
-                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 hover:border-sky-500/40 transition-all"
+                          className="rounded-lg bg-white border border-slate-200/80 px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 hover:border-sky-500/40 transition-all"
                         >
                           <div className="min-w-0">
                             <p className="text-[13px] font-bold text-slate-900 truncate">
@@ -410,7 +410,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       ? ASSET_LIST.map((item) => (
                         <div
                           key={item.name}
-                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 hover:border-emerald-500/40 transition-all"
+                          className="rounded-lg bg-white border border-slate-200/80 px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 hover:border-emerald-500/40 transition-all"
                         >
                           <div className="min-w-0">
                             <p className="text-[13px] font-bold text-slate-900 truncate">
@@ -437,7 +437,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       ? WARRANTY_LIST.map((item) => (
                         <div
                           key={item.name}
-                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-all"
+                          className="rounded-lg bg-white border border-slate-200/80 px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-all"
                         >
                           <div className="min-w-0">
                             <p className="text-[13px] font-bold text-slate-900 truncate">
@@ -465,7 +465,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       ].map((row) => (
                         <div
                           key={row.label}
-                          className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                          className="rounded-lg bg-white border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between gap-3"
                         >
                           <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
                             <BellRing className="h-3.5 w-3.5 text-sky-600" />
@@ -482,7 +482,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
               </div>
 
               {/* Bottom App Tabs */}
-              <div className="border-t border-slate-200/80 bg-white px-2 py-2 grid grid-cols-4 gap-1">
+              <div className="border-t border-slate-200/80 bg-white px-2 pt-2 pb-3.5 grid grid-cols-4 gap-1 shrink-0 relative">
                 {APP_TABS.map((tab) => {
                   const isActive = activeTab === tab.key;
                   return (
@@ -490,7 +490,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
                       key={tab.key}
                       type="button"
                       onClick={() => setActiveTab(tab.key)}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] font-semibold transition-all cursor-pointer ${isActive
+                      className={`flex flex-col items-center justify-center gap-1 rounded-lg py-2 px-1 text-[11px] font-semibold transition-all cursor-pointer ${isActive
                           ? 'bg-sky-50 text-sky-700 border border-sky-200'
                           : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                         }`}

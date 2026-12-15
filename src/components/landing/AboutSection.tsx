@@ -96,7 +96,7 @@ export function AboutSection() {
                 <GsapTiltCard className="group h-full p-5 sm:p-6">
                   <div className="flex items-center justify-between">
                     <span
-                      className={`h-11 w-11 rounded-xl border flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${p.tone}`}
+                      className={`h-11 w-11 rounded-lg border flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${p.tone}`}
                     >
                       <p.icon className="h-5 w-5" />
                     </span>
@@ -122,7 +122,7 @@ export function AboutSection() {
             {AUDIENCE.map((a) => (
               <div
                 key={a.title}
-                className="rounded-2xl border border-slate-200/80 bg-white px-4 py-4 flex items-start gap-3"
+                className="rounded-lg border border-slate-200/80 bg-white px-4 py-4 flex items-start gap-3"
               >
                 <span className="h-9 w-9 shrink-0 rounded-lg bg-slate-50 border border-slate-200/80 text-sky-700 flex items-center justify-center">
                   <a.icon className="h-4 w-4" />

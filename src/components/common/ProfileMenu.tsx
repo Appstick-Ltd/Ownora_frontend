@@ -97,7 +97,7 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
       </button>
 
       {menuOpen ? (
-        <div className="absolute right-0 mt-2 w-[208px] sm:mt-2.5 sm:w-[268px] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white ring-1 ring-slate-200/85 overflow-hidden z-50 drop-shadow-lg">
+        <div className="absolute right-0 mt-2 w-[208px] sm:mt-2.5 sm:w-[268px] max-w-[calc(100vw-1.5rem)] rounded-lg bg-white ring-1 ring-slate-200/85 overflow-hidden z-50 drop-shadow-lg">
           {/* Identity Header */}
           <div className="p-3 sm:p-4 bg-white">
             <div className="flex items-center gap-2.5 sm:gap-3">
@@ -111,7 +111,7 @@ export function ProfileMenu({ context }: ProfileMenuProps) {
             </div>
 
             <div className="mt-2 sm:mt-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F8FC] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-[#0284C7]">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F8FC] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-[#0284C7]">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 <span>{roleLabel}</span>
               </span>

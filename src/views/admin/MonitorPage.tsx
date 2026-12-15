@@ -351,7 +351,7 @@ export function MonitorPage({ kind }: { kind: MonitorKind }) {
           type="button"
           onClick={() => void activeQuery.refetch()}
           aria-label={`Refresh ${kind}`}
-          className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
+          className="rounded-lg border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </button>

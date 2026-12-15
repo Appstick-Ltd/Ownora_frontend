@@ -129,7 +129,7 @@ export function AdminLoginPage() {
               </div>
 
               {errorMsg ? (
-                <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 p-3.5 text-xs sm:text-sm text-rose-200">
+                <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-rose-500/15 border border-rose-400/30 p-3.5 text-xs sm:text-sm text-rose-200">
                   <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
                   <span>{errorMsg}</span>
                 </div>
@@ -152,7 +152,7 @@ export function AdminLoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@ownora.app"
-                      className="w-full h-12 rounded-xl bg-white/[0.06] border border-white/15 focus:bg-white/[0.1] focus:border-sky-400 pl-10 pr-4 text-sm font-medium text-white placeholder:text-slate-400 focus:outline-none transition-all"
+                      className="w-full h-12 rounded-lg bg-white/[0.06] border border-white/15 focus:bg-white/[0.1] focus:border-sky-400 pl-10 pr-4 text-sm font-medium text-white placeholder:text-slate-400 focus:outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export function AdminLoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter admin password"
-                      className="w-full h-12 rounded-xl bg-white/[0.06] border border-white/15 focus:bg-white/[0.1] focus:border-sky-400 pl-10 pr-11 text-sm font-medium text-white placeholder:text-slate-400 focus:outline-none transition-all"
+                      className="w-full h-12 rounded-lg bg-white/[0.06] border border-white/15 focus:bg-white/[0.1] focus:border-sky-400 pl-10 pr-11 text-sm font-medium text-white placeholder:text-slate-400 focus:outline-none transition-all"
                     />
                     <button
                       type="button"

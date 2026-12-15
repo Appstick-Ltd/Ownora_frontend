@@ -177,14 +177,14 @@ export function FaqPage() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+          className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
         >
           Refresh
         </button>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Add FAQ
@@ -253,14 +253,14 @@ export function FaqPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {saveMutation.isPending ? 'Saving...' : 'Save'}
             </button>
@@ -282,7 +282,7 @@ export function FaqPage() {
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
@@ -290,7 +290,7 @@ export function FaqPage() {
               type="button"
               disabled={deleteMutation.isPending}
               onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
-              className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
             >
               {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
             </button>

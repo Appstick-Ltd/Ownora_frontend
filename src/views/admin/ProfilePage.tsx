@@ -166,7 +166,7 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
           actions={
 <Link
             href="/admin/change-password"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors"
           >
             <KeyRound className="h-3.5 w-3.5" />
             <span>Change Password</span>
@@ -215,12 +215,12 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
 
             <div className="mt-4">
               {user.isEmailVerified ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                   <CheckCircle2 className="h-3 w-3" />
                   <span>Email Verified</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
                   <Mail className="h-3 w-3" />
                   <span>Email Not Verified</span>
                 </span>
@@ -264,7 +264,7 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
 
           {/* Profile Photo Picker */}
           <div
-            className={`rounded-2xl bg-slate-50/80 border p-4 flex flex-wrap items-center justify-between gap-4 ${
+            className={`rounded-lg bg-slate-50/80 border p-4 flex flex-wrap items-center justify-between gap-4 ${
               errors.photo ? 'border-red-500' : 'border-slate-200/80'
             }`}
           >
@@ -294,7 +294,7 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0162FD] transition-colors cursor-pointer"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>Upload Photo</span>
@@ -304,7 +304,7 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
                   type="button"
                   disabled={removing}
                   onClick={() => void handleRemoveImage()}
-                  className="inline-flex items-center gap-1 rounded-xl bg-white border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>{removing ? 'Removing...' : 'Remove'}</span>
@@ -378,14 +378,14 @@ export function ProfilePage({ embedded = false }: { embedded?: boolean }) {
                 setAvatarUrl(user.avatar || '');
                 setDob(user.dateOfBirth || '');
               }}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Reset
             </button>
             <button
               type="submit"
               disabled={profileMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
               <Save className="h-4 w-4" />
               {profileMutation.isPending ? 'Saving...' : 'Save Changes'}

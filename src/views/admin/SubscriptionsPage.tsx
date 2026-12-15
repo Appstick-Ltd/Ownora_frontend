@@ -306,7 +306,7 @@ export function SubscriptionsPage() {
             ].map((c) => (
               <div
                 key={c.title}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/90 px-5 py-5 shadow-2xs"
+                className="flex items-center justify-between gap-3 rounded-lg bg-white border border-slate-200/90 px-5 py-5 shadow-2xs"
               >
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500">{c.title}</p>
@@ -314,13 +314,13 @@ export function SubscriptionsPage() {
                     {c.value.toLocaleString()}
                   </p>
                 </div>
-                <span className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${c.tile}`}>
+                <span className={`h-11 w-11 rounded-lg flex items-center justify-center shrink-0 ${c.tile}`}>
                   <c.icon className="h-5 w-5" />
                 </span>
               </div>
             ))}
 
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/90 px-5 py-5 shadow-2xs">
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-white border border-slate-200/90 px-5 py-5 shadow-2xs">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-500">Total Revenue</p>
                 {topCurrency ? (
@@ -339,7 +339,7 @@ export function SubscriptionsPage() {
                   </p>
                 ) : null}
               </div>
-              <span className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 bg-violet-50 text-violet-600">
+              <span className="h-11 w-11 rounded-lg flex items-center justify-center shrink-0 bg-violet-50 text-violet-600">
                 <TrendingUp className="h-5 w-5" />
               </span>
             </div>
@@ -394,7 +394,7 @@ export function SubscriptionsPage() {
           type="button"
           onClick={() => void refetch()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -528,14 +528,14 @@ export function SubscriptionsPage() {
             <button
               type="button"
               onClick={() => setAssignOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={assignMutation.isPending}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
             >
               {assignMutation.isPending ? 'Creating...' : 'Create Subscription'}
             </button>

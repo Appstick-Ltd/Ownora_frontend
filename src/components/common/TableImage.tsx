@@ -37,7 +37,7 @@ export function TableImage({
 }: TableImageProps) {
   const [open, setOpen] = useState(false);
   const [broken, setBroken] = useState(false);
-  const radius = rounded === 'full' ? 'rounded-full' : 'rounded-xl';
+  const radius = rounded === 'full' ? 'rounded-full' : 'rounded-lg';
   const hasImage = Boolean(src) && !broken;
 
   if (!hasImage) {
@@ -86,7 +86,7 @@ export function TableImage({
               // Fall back to the original if the large version is unavailable.
               if (e.currentTarget.src !== src) e.currentTarget.src = src!;
             }}
-            className="mx-auto max-h-[80vh] max-w-full w-auto rounded-xl object-contain"
+            className="mx-auto max-h-[80vh] max-w-full w-auto rounded-lg object-contain"
           />
         </DialogContent>
       </Dialog>

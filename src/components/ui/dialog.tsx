@@ -43,7 +43,7 @@ export const DialogContent = React.forwardRef<
         'fixed z-50 w-full bg-white border border-slate-200 shadow-2xl outline-none',
         drawer
           ? 'ownora-drawer-content inset-y-0 right-0 h-full border-y-0 border-r-0 rounded-none'
-          : 'ownora-dialog-content top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] rounded-2xl',
+          : 'ownora-dialog-content top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] rounded-lg',
         className,
       )}
       {...props}

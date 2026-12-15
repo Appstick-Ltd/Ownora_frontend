@@ -400,7 +400,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               target="_blank"
               rel="noopener noreferrer"
               title="Open live site"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 transition-colors"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Live Site</span>

@@ -36,7 +36,7 @@ export function SecuritySection() {
     <section id="security" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <Reveal className="lg:col-span-5 min-w-0 space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+          <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Vault Security &amp; Privacy</span>
           </span>
@@ -73,7 +73,7 @@ export function SecuritySection() {
             <StaggerItem key={item.title}>
               <GsapTiltCard maxTilt={6} className="group h-full p-5 sm:p-6">
                 <div
-                  className={`h-10 w-10 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${item.iconStyle}`}
+                  className={`h-10 w-10 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${item.iconStyle}`}
                 >
                   <item.icon className="h-5 w-5" />
                 </div>

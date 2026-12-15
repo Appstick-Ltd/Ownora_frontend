@@ -302,7 +302,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
           type="button"
           onClick={() => void catalogQuery.refetch()}
           aria-label={`Refresh ${kind}`}
-          className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
+          className="rounded-lg border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 cursor-pointer"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
@@ -310,7 +310,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Add {singular}
@@ -428,14 +428,14 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>
@@ -458,7 +458,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
@@ -466,7 +466,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
               type="button"
               disabled={saving}
               onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
-              className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
             >
               {saving ? 'Deleting...' : 'Delete'}
             </button>

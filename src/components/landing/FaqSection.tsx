@@ -18,7 +18,7 @@ export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-20 py-16 sm:py-22">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#dcebff] via-[#eceaff] to-[#d6f1ff] px-5 py-12 sm:px-10 sm:py-16 lg:px-14 shadow-[0_30px_70px_-30px_rgba(37,99,235,0.4)]">
+        <div className="relative overflow-hidden rounded-lg sm:rounded-lg bg-gradient-to-br from-[#dcebff] via-[#eceaff] to-[#d6f1ff] px-5 py-12 sm:px-10 sm:py-16 lg:px-14 shadow-[0_30px_70px_-30px_rgba(37,99,235,0.4)]">
           {/* colour washes + floating dots, all in the landing palette */}
           <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-violet-300/35 blur-3xl landing-drift" />
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-10 h-80 w-96 rounded-full bg-sky-300/45 blur-3xl landing-drift-slow" />
@@ -49,7 +49,7 @@ export function FaqSection() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setOpenIndex(idx)}
-                    className={`w-full rounded-xl px-5 py-4 flex items-center justify-between gap-4 text-left text-[14.5px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full rounded-lg px-5 py-4 flex items-center justify-between gap-4 text-left text-[14.5px] font-semibold transition-all cursor-pointer ${
                       isActive
                         ? 'bg-white text-slate-900 shadow-[0_14px_30px_-18px_rgba(37,99,235,0.5)]'
                         : 'bg-white/45 text-slate-500 shadow-[0_8px_20px_-14px_rgba(37,99,235,0.3)] hover:bg-white/75 hover:text-slate-800'
@@ -67,7 +67,7 @@ export function FaqSection() {
             </div>
 
             {/* Right: answer */}
-            <div key={active.id} className="landing-rise rounded-2xl bg-white p-6 sm:p-8 shadow-[0_24px_60px_-34px_rgba(37,99,235,0.45)] lg:sticky lg:top-28">
+            <div key={active.id} className="landing-rise rounded-lg bg-white p-6 sm:p-8 shadow-[0_24px_60px_-34px_rgba(37,99,235,0.45)] lg:sticky lg:top-28">
               <div className="flex items-start justify-between gap-4">
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
                   {active.q}

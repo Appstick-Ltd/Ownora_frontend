@@ -333,7 +333,7 @@ export function ReferralsPage() {
             {data.topReferrers.slice(0, 4).map((tr, i) => (
               <div
                 key={`${tr.userId}-${i}`}
-                className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-center justify-between gap-3"
+                className="rounded-lg bg-slate-50 border border-slate-200/80 p-3.5 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-slate-900 truncate">
@@ -384,7 +384,7 @@ export function ReferralsPage() {
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
           <Settings className="h-3.5 w-3.5" />
           Reward Management
@@ -392,7 +392,7 @@ export function ReferralsPage() {
         <button
           type="button"
           onClick={() => void referralsQuery.refetch()}
-          className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -432,7 +432,7 @@ export function ReferralsPage() {
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
@@ -440,7 +440,7 @@ export function ReferralsPage() {
               type="submit"
               form="referral-settings-form"
               disabled={savingSettings}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {savingSettings ? 'Saving...' : 'Save Settings'}
             </button>
@@ -453,7 +453,7 @@ export function ReferralsPage() {
           className="space-y-4"
         >
           {/* Program switch */}
-          <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3.5 cursor-pointer">
+          <label className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3.5 cursor-pointer">
             <span>
               <span className="block text-sm font-bold text-slate-900">
                 Referral Program
@@ -480,7 +480,7 @@ export function ReferralsPage() {
           </label>
 
           {/* Referrer reward */}
-          <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/60">
               <h3 className="text-sm font-bold text-slate-900">Referrer reward</h3>
               <p className="text-xs text-slate-500">
@@ -535,7 +535,7 @@ export function ReferralsPage() {
           </section>
 
           {/* Invited user + limits */}
-          <section className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
+          <section className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-4 py-3.5">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Invited user bonus</p>
@@ -586,7 +586,7 @@ export function ReferralsPage() {
           </section>
 
           {/* Milestones */}
-          <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/60">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Milestone bonuses</h3>
@@ -715,14 +715,14 @@ export function ReferralsPage() {
             <button
               type="button"
               onClick={() => setEditTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updatingStatus}
-              className="rounded-xl ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+              className="rounded-lg ownora-blue-gradient px-5 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {updatingStatus ? 'Updating...' : 'Save Status'}
             </button>

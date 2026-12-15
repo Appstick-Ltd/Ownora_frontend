@@ -132,7 +132,7 @@ export function PolicyLicensePage({ embedded = false }: { embedded?: boolean }) 
               type="button"
               onClick={loadPolicy}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               Reload
@@ -152,7 +152,7 @@ export function PolicyLicensePage({ embedded = false }: { embedded?: boolean }) 
                 key={t.key}
                 type="button"
                 onClick={() => setActiveTab(t.key)}
-                className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3.5 text-sm font-semibold text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-3 rounded-lg border px-4 py-3.5 text-sm font-semibold text-left transition-colors cursor-pointer ${
                   active
                     ? 'bg-blue-600 border-blue-600 text-white shadow-sm shadow-blue-600/20'
                     : 'bg-white border-slate-200 text-blue-700 hover:bg-slate-50'
@@ -169,7 +169,7 @@ export function PolicyLicensePage({ embedded = false }: { embedded?: boolean }) 
         <form
           onSubmit={handleSave}
           noValidate
-          className="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-xs space-y-4"
+          className="rounded-lg bg-white border border-slate-200/80 p-6 shadow-xs space-y-4"
         >
           <h2 className="text-lg font-extrabold text-slate-950">
             {activeTab === 'privacyPolicy' ? 'Privacy Policy' : 'Terms & Condition'}
@@ -202,7 +202,7 @@ export function PolicyLicensePage({ embedded = false }: { embedded?: boolean }) 
           <button
             type="submit"
             disabled={saving || loading}
-            className="inline-flex items-center gap-2 rounded-xl ownora-blue-gradient px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg ownora-blue-gradient px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95 disabled:opacity-60 cursor-pointer"
           >
             <Save className="h-4 w-4" />
             {saving ? 'Saving...' : 'Save'}
