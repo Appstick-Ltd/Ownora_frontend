@@ -14,11 +14,11 @@ export function BrandLogo({
   subtitle,
   dark = false,
 }: BrandLogoProps) {
-  const { data: site } = usePublicSiteSettingsQuery();
+  const { data: site, isPending } = usePublicSiteSettingsQuery();
   const siteName = site?.siteName || 'Ownora';
   const logo = site?.siteLogo || '/ownora-logo.png';
   return (
-    <Link href={to} className="inline-flex items-center gap-2.5 sm:gap-3 group min-w-0 max-w-full">
+    <Link href={to} className={`inline-flex items-center gap-2.5 sm:gap-3 group min-w-0 max-w-full transition-opacity duration-200 ${isPending ? 'opacity-0' : 'opacity-100'}`}>
       {/* The logo is shown as uploaded: no extra frame, gradient or background. */}
       <img
         src={logo}
