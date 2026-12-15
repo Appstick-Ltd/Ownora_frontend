@@ -35,6 +35,7 @@ export function EmailSettingsPage() {
 
   useEffect(() => {
     if (settings) {
+      setApiKey(settings.apiKey);
       setFromName(settings.fromName);
       setFromEmail(settings.fromEmail);
     }
@@ -49,7 +50,6 @@ export function EmailSettingsPage() {
       }),
     onSuccess: async (msg) => {
       toast.success(msg);
-      setApiKey('');
       setShowKey(false);
       await queryClient.invalidateQueries({ queryKey: queryKeys.emailSettings });
     },
@@ -72,7 +72,7 @@ export function EmailSettingsPage() {
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
-    if (!settings?.hasApiKey && !apiKey.trim()) {
+    if (!apiKey.trim()) {
       next.apiKey = 'Enter your Brevo API key.';
     }
     if (!fromName.trim()) next.fromName = 'Enter the sender name.';
@@ -140,20 +140,14 @@ export function EmailSettingsPage() {
         <CommonFormField
           label="Brevo API Key"
           error={errors.apiKey}
-          hint={
-            settings?.hasApiKey
-              ? `Saved key: ${settings.apiKeyMasked}. Leave this empty to keep it.`
-              : 'Create it in Brevo → SMTP & API → API Keys.'
-          }
+          hint="Create it in Brevo → SMTP & API → API Keys. Use the eye icon to view the saved key."
         >
           <div className="relative">
             <CommonInput
               type={showKey ? 'text' : 'password'}
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder={
-                settings?.hasApiKey ? 'Enter a new key to replace it' : 'xkeysib-...'
-              }
+              placeholder="xkeysib-..."
               autoComplete="off"
               leftIcon={<KeyRound className="h-4 w-4" />}
               className="pr-10"
@@ -197,7 +191,7 @@ export function EmailSettingsPage() {
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <p className="flex items-center gap-1.5 text-xs text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            The API key is stored encrypted and is never shown again.
+            The API key is stored encrypted and only admins can view it.
           </p>
           <button
             type="submit"

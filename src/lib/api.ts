@@ -525,6 +525,7 @@ export const adminApi = {
     return {
       isConfigured: d.isConfigured === true,
       hasApiKey: d.hasApiKey === true,
+      apiKey: typeof d.apiKey === 'string' ? d.apiKey : '',
       apiKeyMasked: typeof d.apiKeyMasked === 'string' ? d.apiKeyMasked : '',
       fromName: typeof d.fromName === 'string' ? d.fromName : '',
       fromEmail: typeof d.fromEmail === 'string' ? d.fromEmail : '',

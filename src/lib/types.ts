@@ -91,6 +91,7 @@ export interface AdminUserItem {
 export interface EmailSettingsData {
   isConfigured: boolean;
   hasApiKey: boolean;
+  apiKey: string;
   apiKeyMasked: string;
   fromName: string;
   fromEmail: string;
