@@ -24,6 +24,7 @@ import {
 } from './format';
 import type {
   AdminAssignSubscriptionPayload,
+  EmailSettingsData,
   AdminDashboardCharts,
   AdminDashboardStats,
   AdminNotificationsResult,
@@ -514,6 +515,47 @@ export const adminApi = {
       params.page ?? 1,
       params.limit ?? 10,
     );
+  },
+
+  async getEmailSettings(): Promise<EmailSettingsData> {
+    const res = await request<Record<string, unknown>>(
+      '/api/admin/email-settings',
+    );
+    const d = (res.data ?? {}) as Record<string, unknown>;
+    return {
+      isConfigured: d.isConfigured === true,
+      hasApiKey: d.hasApiKey === true,
+      apiKeyMasked: typeof d.apiKeyMasked === 'string' ? d.apiKeyMasked : '',
+      fromName: typeof d.fromName === 'string' ? d.fromName : '',
+      fromEmail: typeof d.fromEmail === 'string' ? d.fromEmail : '',
+      source: typeof d.source === 'string' ? d.source : 'environment',
+      updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt : undefined,
+    };
+  },
+
+  async updateEmailSettings(payload: {
+    apiKey?: string;
+    fromName: string;
+    fromEmail: string;
+  }): Promise<string> {
+    const res = await request<unknown>('/api/admin/email-settings', {
+      method: 'PUT',
+      body: {
+        ...(payload.apiKey ? { apiKey: payload.apiKey } : {}),
+        fromName: payload.fromName,
+        fromEmail: payload.fromEmail,
+      },
+    });
+    return res.msg || 'Email settings saved';
+  },
+
+  async sendTestEmail(to: string): Promise<{ sent: boolean; message: string }> {
+    const res = await request<Record<string, unknown>>(
+      '/api/admin/email-settings/test',
+      { method: 'POST', body: { to } },
+    );
+    const d = (res.data ?? {}) as Record<string, unknown>;
+    return { sent: d.sent === true, message: res.msg || '' };
   },
 
   async getUserDetails(id: string): Promise<AdminUserDetails> {

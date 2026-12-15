@@ -88,6 +88,16 @@ export interface AdminUserItem {
   subscription?: UserSubscriptionSummary | null;
 }
 
+export interface EmailSettingsData {
+  isConfigured: boolean;
+  hasApiKey: boolean;
+  apiKeyMasked: string;
+  fromName: string;
+  fromEmail: string;
+  source: 'admin-panel' | 'environment' | string;
+  updatedAt?: string;
+}
+
 export interface AdminUserDetails extends AdminUserItem {
   totalPurchasesAmount: number;
   warrantiesActive: number;

@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   Layers,
   LogOut,
+  Mail,
   Menu,
   Settings,
   Users,
@@ -115,6 +116,7 @@ const SIDEBAR_ITEMS: SidebarMenuItem[] = [
     icon: Settings,
     children: [
       { to: '/admin/settings', label: 'General Settings', icon: SlidersHorizontal },
+      { to: '/admin/email-settings', label: 'Email Settings', icon: Mail },
       { to: '/admin/policy', label: 'Page Settings', icon: FileText },
       { to: '/admin/faq', label: 'FAQ', icon: CircleHelp },
     ],

@@ -25,6 +25,7 @@ export const queryKeys = {
     search?: string;
     type?: string;
   }) => ['admin', 'notifications', 'history', params] as const,
+  emailSettings: ['admin', 'email-settings'] as const,
   users: (params: {
     page?: number;
     limit?: number;
