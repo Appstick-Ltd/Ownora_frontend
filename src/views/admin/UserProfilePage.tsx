@@ -641,6 +641,45 @@ export function UserProfilePage({ userId }: { userId: string }) {
                   );
                 })()}
               </div>
+              {user.subscriptionDays ? (
+                <div className="rounded-lg border border-slate-100 p-4 space-y-3">
+                  <div className="flex items-end justify-between">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                      Days calculation
+                    </p>
+                    <p className="text-sm font-extrabold text-slate-950">
+                      {user.subscriptionDays.totalDays} days total
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                    {[
+                      ['Plan days', user.subscriptionDays.planDays, 'text-slate-900'],
+                      ['Carried over', user.subscriptionDays.carriedDays, 'text-blue-700'],
+                      ['Referral reward', user.subscriptionDays.rewardDays, 'text-emerald-700'],
+                      ['Remaining', user.subscriptionDays.remainingDays, 'text-amber-700'],
+                    ].map(([k, v, c]) => (
+                      <div key={String(k)} className="rounded-lg bg-slate-50 px-3 py-2">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">{k}</p>
+                        <p className={`font-extrabold ${c}`}>
+                          {v} <span className="text-xs font-semibold">days</span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    {user.subscriptionDays.planDays} plan + {user.subscriptionDays.carriedDays} carried + {user.subscriptionDays.rewardDays} referral = {user.subscriptionDays.totalDays} days
+                    {' • '}used {user.subscriptionDays.usedDays}, {user.subscriptionDays.remainingDays} left
+                    {user.subscriptionDays.provider ? ` • source: ${user.subscriptionDays.provider}` : ''}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Referred {user.subscriptionDays.referralsMade} user(s)
+                    {user.subscriptionDays.referredBy
+                      ? ` • joined via ${user.subscriptionDays.referredBy.name || user.subscriptionDays.referredBy.email}`
+                      : ''}
+                    . Carried/referral figures are lifetime totals.
+                  </p>
+                </div>
+              ) : null}
               <div className="grid sm:grid-cols-3 gap-3 text-sm">
                 {[
                   ['Auto-renew', sub.autoRenew ? 'On' : 'Off'],

@@ -230,8 +230,32 @@ export function parseAdminUserDetails(raw: unknown): AdminUserDetails {
         ? root.history
         : [];
 
+  const dRaw = asRecord(root.subscriptionDays);
+  const refBy = dRaw ? asRecord(dRaw.referredBy) : null;
+  const subscriptionDays = dRaw
+    ? {
+        provider: typeof dRaw.provider === 'string' ? dRaw.provider : null,
+        isTrial: asBool(dRaw.isTrial, false),
+        totalDays: asNumber(dRaw.totalDays),
+        remainingDays: asNumber(dRaw.remainingDays),
+        usedDays: asNumber(dRaw.usedDays),
+        planDays: asNumber(dRaw.planDays),
+        carriedDays: asNumber(dRaw.carriedDays),
+        rewardDays: asNumber(dRaw.rewardDays),
+        bonusDays: asNumber(dRaw.bonusDays),
+        referralsMade: asNumber(dRaw.referralsMade),
+        referredBy: refBy
+          ? {
+              name: String(refBy.name ?? ''),
+              email: String(refBy.email ?? ''),
+            }
+          : null,
+      }
+    : undefined;
+
   return {
     ...base,
+    subscriptionDays,
     purchasesCount: asNumber(
       stats.purchasesCount ?? stats.totalPurchases ?? base.purchasesCount,
     ),

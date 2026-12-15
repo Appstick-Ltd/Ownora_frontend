@@ -105,6 +105,21 @@ export interface AdminUserDetails extends AdminUserItem {
   warrantiesExpiringSoon: number;
   warrantiesExpired: number;
   subscriptionHistory: SubscriptionTransactionItem[];
+  subscriptionDays?: AdminSubscriptionDays;
+}
+
+export interface AdminSubscriptionDays {
+  provider: string | null;
+  isTrial: boolean;
+  totalDays: number;
+  remainingDays: number;
+  usedDays: number;
+  planDays: number;
+  carriedDays: number;
+  rewardDays: number;
+  bonusDays: number;
+  referralsMade: number;
+  referredBy: { name: string; email: string } | null;
 }
 
 export interface AdminAssignSubscriptionPayload {
