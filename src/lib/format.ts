@@ -355,6 +355,8 @@ export function parseSubscriptionTransaction(
     paymentMethod: asString(raw.paymentMethod) || undefined,
     transactionId: asString(raw.transactionId) || undefined,
     note: asString(raw.note) || undefined,
+    startedAt: asString(raw.startedAt) || undefined,
+    expiresAt: asString(raw.expiresAt) || undefined,
     createdAt: asString(raw.createdAt ?? raw.date ?? raw.updatedAt) || undefined,
   };
 }

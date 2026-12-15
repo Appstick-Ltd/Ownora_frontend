@@ -195,6 +195,8 @@ export interface SubscriptionTransactionItem {
   paymentMethod?: string;
   transactionId?: string;
   note?: string;
+  startedAt?: string;
+  expiresAt?: string;
   createdAt?: string;
 }
 

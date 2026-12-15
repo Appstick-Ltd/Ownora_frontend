@@ -2,8 +2,7 @@ node_modules
 .next
 out
 *.local
-.env
-.env.*
 !.env.example
 tsconfig.tsbuildinfo
 .next
+config.bat
