@@ -137,9 +137,9 @@ export function WorkflowSection({
           </StaggerChild>
         </Stagger>
 
-        <Reveal className="mt-8 sm:mt-14">
+        {/* <Reveal className="mt-8 sm:mt-14">
           <StoreButtons onStoreClick={onStoreClick} />
-        </Reveal>
+        </Reveal> */}
       </div>
     </section>
   );

@@ -84,24 +84,6 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
       />
 
       <div className="relative mx-auto max-w-[1200px] px-5 text-center">
-        <motion.a
-          href="#download"
-          onClick={(e) => onSectionJump(e, 'download')}
-          initial={reduce ? false : { opacity: 0, y: -12, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="mx-auto inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white py-1.5 pl-3 pr-1.5 text-[12px] sm:gap-2.5 sm:text-[13px] font-medium shadow-[0_6px_20px_-10px_rgba(30,64,175,.45)] ring-1 ring-slate-200/70"
-        >
-          <span className="flex items-center gap-1.5 text-slate-800">
-            <PlayIcon className="h-4 w-4" />
-            <AppleIcon className="h-4 w-4" />
-            <span className="ml-0.5"><span className="hidden min-[400px]:inline">On </span>Google Play &amp; App Store</span>
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#6aa3e6] px-3 py-1 text-white">
-            Get App <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </motion.a>
-
         <h1 className="mx-auto mt-6 max-w-[1000px] text-[1.9rem] leading-[1.08] min-[400px]:text-[2.25rem] sm:text-[3.4rem] lg:text-[4rem]">
           <Words text="Keep every receipt, resale value" />
           <br className="hidden lg:block" />
