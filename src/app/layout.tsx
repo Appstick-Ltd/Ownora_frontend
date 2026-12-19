@@ -1,7 +1,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import type { Metadata } from 'next';
-import { DM_Sans, JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from 'next/font/google';
+import { DM_Sans, Inter_Tight, JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Providers } from '../components/Providers';
 import { API_BASE_URL } from '../lib/config';
@@ -11,6 +11,12 @@ const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-dm-sans',
+});
+
+const interTight = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-inter-tight',
 });
 
 const outfit = Outfit({
@@ -97,7 +103,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${outfit.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${dmSans.variable} ${interTight.variable} ${outfit.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="bg-white text-[#0A0F1C] antialiased selection:bg-[#0057FF] selection:text-white">
         <Providers>{children}</Providers>

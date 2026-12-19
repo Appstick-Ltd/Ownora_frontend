@@ -1,98 +1,130 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, X } from 'lucide-react';
-import { Reveal } from './MotionPrimitives';
+import { AnimatePresence, motion } from 'motion/react';
+import { Reveal, SectionTag, TwoTone } from './tx/TxKit';
 import { usePublicFaqsQuery, usePublicSiteSettingsQuery } from '../../lib/queries';
 
+function Caret({ open }: { open: boolean }) {
+  return (
+    <motion.svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      animate={{ rotate: open ? 180 : 0 }}
+      transition={{ duration: 0.3 }}
+      className="shrink-0 text-slate-950"
+      aria-hidden="true"
+    >
+      <path d="M2 4.5h10L7 10z" fill="currentColor" />
+    </motion.svg>
+  );
+}
+
 export function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number>(0);
-  const { data: faqs = [] } = usePublicFaqsQuery();
+  const [open, setOpen] = useState<number>(0);
+  const { data: faqs, isLoading, isFetching, refetch } = usePublicFaqsQuery();
   const { data: site } = usePublicSiteSettingsQuery();
   const items = (faqs ?? []).map((f) => ({ id: f.id, q: f.question, a: f.answer }));
+  const failed = faqs === null;
   const email = site?.siteEmail?.trim();
 
-  if (items.length === 0) return null;
-  const active = items[Math.min(Math.max(openIndex, 0), items.length - 1)];
-
   return (
-    <section id="faq" className="scroll-mt-20 py-16 sm:py-22">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-lg sm:rounded-lg bg-gradient-to-br from-[#dcebff] via-[#eceaff] to-[#d6f1ff] px-5 py-12 sm:px-10 sm:py-16 lg:px-14 shadow-[0_30px_70px_-30px_rgba(37,99,235,0.4)]">
-          {/* colour washes + floating dots, all in the landing palette */}
-          <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-violet-300/35 blur-3xl landing-drift" />
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-10 h-80 w-96 rounded-full bg-sky-300/45 blur-3xl landing-drift-slow" />
-          <span aria-hidden="true" className="landing-float absolute left-[7%] top-[24%] h-5 w-5 rounded-full bg-violet-300/80" />
-          <span aria-hidden="true" className="landing-float-slow absolute right-[17%] top-[10%] h-6 w-6 rounded-full bg-sky-300/80" />
-          <span aria-hidden="true" className="landing-float absolute right-[5%] bottom-[14%] h-3 w-3 rounded-full bg-[#0162FD]/60" />
-          <span aria-hidden="true" className="landing-float-slow absolute left-[30%] top-[7%] h-3.5 w-3.5 rounded-full bg-indigo-300/80" />
-          <span aria-hidden="true" className="absolute left-[2.5%] bottom-[6%] h-3 w-3 rounded-full bg-emerald-300/80" />
+    <section id="faq" className="relative scroll-mt-24 py-8 sm:py-24">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-1/3 overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(232,241,251,.7)_70%,rgba(255,255,255,0)_100%)]" />
+        <div className="absolute -left-10 bottom-4 h-56 w-[36rem] rounded-full bg-white/90 blur-3xl" />
+        <div className="absolute left-1/3 top-1/3 h-48 w-[34rem] rounded-full bg-white/80 blur-3xl" />
+        <div className="absolute -right-10 bottom-10 h-60 w-[40rem] rounded-full bg-white/90 blur-3xl" />
+      </div>
 
-          <Reveal className="relative text-center max-w-2xl mx-auto space-y-3">
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-[-0.02em] text-slate-900">
-              Frequently Asked Questions
+      <div className="relative mx-auto grid max-w-[1200px] gap-12 px-5 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+        <Reveal className="flex flex-col justify-center gap-12">
+          <div>
+            <SectionTag>FAQ</SectionTag>
+            <h2 className="mt-5 text-[1.75rem] sm:text-5xl lg:text-[3.3rem]">
+              <TwoTone dark="Common Questions," soft="Quick Answers." />
             </h2>
-            <p className="text-[15px] sm:text-base text-slate-600 leading-relaxed">
-              Everything you need to know about saving purchases, tracking your
+            <p className="tx-muted mt-5 max-w-[420px] text-[17px] leading-[1.6]">
+              Everything you need to know about saving purchases, tracking
               assets and catching warranty and return deadlines early.
             </p>
-          </Reveal>
+          </div>
 
-          <div className="relative mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-4 lg:gap-8 items-start">
-            {/* Left: question list */}
-            <div className="space-y-3">
-              {items.map((item, idx) => {
-                const isActive = idx === openIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setOpenIndex(idx)}
-                    className={`w-full rounded-lg px-5 py-4 flex items-center justify-between gap-4 text-left text-[14.5px] font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-white text-slate-900 shadow-[0_14px_30px_-18px_rgba(37,99,235,0.5)]'
-                        : 'bg-white/45 text-slate-500 shadow-[0_8px_20px_-14px_rgba(37,99,235,0.3)] hover:bg-white/75 hover:text-slate-800'
-                    }`}
-                  >
-                    <span>{item.q}</span>
-                    <ChevronRight
-                      className={`h-4 w-4 shrink-0 transition-transform ${
-                        isActive ? 'text-[#0162FD] lg:translate-x-0.5' : 'text-slate-400'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
+          <motion.div
+            whileHover={{ y: -4 }}
+            className="relative overflow-hidden rounded-[32px] border border-white/80 bg-[linear-gradient(180deg,#95c4f0_0%,#b9cfe6_42%,#f3f3f3_100%)] p-8 shadow-[0_24px_44px_-30px_rgba(70,120,190,.55)]"
+          >
+            <div aria-hidden="true" className="absolute -bottom-8 left-6 h-24 w-64 rounded-full bg-white/80 blur-2xl" />
+            <h3 className="relative text-[1.9rem]">Get More Questions?</h3>
+            <p className="relative mt-1 text-[15px] text-slate-600">Contact us for more information.</p>
+            <a href={email ? `mailto:${email}` : '#download'} className="tx-btn-dark relative mt-9 h-[46px] px-6 text-[15px]">
+              Contact Us
+            </a>
+          </motion.div>
+        </Reveal>
 
-            {/* Right: answer */}
-            <div key={active.id} className="landing-rise rounded-lg bg-white p-6 sm:p-8 shadow-[0_24px_60px_-34px_rgba(37,99,235,0.45)] lg:sticky lg:top-28">
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                  {active.q}
-                </h3>
-                <span className="h-8 w-8 shrink-0 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
-                  <X className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-3 text-[15px] text-slate-600 leading-relaxed">
-                {active.a}
+        <Reveal delay={0.1}>
+          {isLoading ? (
+            <ul aria-busy="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <li key={i} className="border-b border-slate-200/90 py-7">
+                  <div className="h-5 w-3/4 animate-pulse rounded-full bg-slate-100" />
+                </li>
+              ))}
+            </ul>
+          ) : items.length === 0 ? (
+            <div className="rounded-[28px] bg-white/80 p-8 text-center ring-1 ring-slate-200/80">
+              <p className="text-[18px] font-medium">
+                {failed ? "We couldn't load the questions" : 'No questions published yet'}
               </p>
-              {email ? (
-                <p className="mt-6 pt-5 border-t border-slate-100 text-sm text-slate-500">
-                  Still need help?{' '}
-                  <a
-                    href={`mailto:${email}`}
-                    className="font-semibold text-[#0162FD] hover:text-blue-700"
-                  >
-                    Contact support
-                  </a>
-                </p>
+              <p className="tx-muted mt-2 text-[15px]">
+                {failed ? 'Please check your connection and try again.' : 'Answers will appear here soon.'}
+              </p>
+              {failed ? (
+                <button type="button" onClick={() => void refetch()} disabled={isFetching} className="tx-btn-dark mt-6 h-[46px] px-6 text-[15px] disabled:opacity-60">
+                  {isFetching ? 'Retrying…' : 'Try again'}
+                </button>
               ) : null}
             </div>
-          </div>
-        </div>
+          ) : (
+            <ul>
+              {items.map((item, i) => {
+                const isOpen = open === i;
+                return (
+                  <li key={item.id} className="border-b border-slate-200/90">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpen(isOpen ? -1 : i)}
+                      className="flex w-full items-center justify-between gap-6 py-[26px] text-left text-[18px] font-medium tracking-tight"
+                    >
+                      <span>{item.q}</span>
+                      <Caret open={isOpen} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen ? (
+                        <motion.div
+                          key="a"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <p className="tx-muted pb-7 pr-8 text-[16px] leading-[1.7]">{item.a}</p>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Reveal>
       </div>
     </section>
   );

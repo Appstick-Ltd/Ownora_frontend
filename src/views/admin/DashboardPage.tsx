@@ -214,7 +214,7 @@ export function DashboardPage() {
         </div>
         <div className="gsap-dash-item">
           <StatCard
-            title="Purchases Logged"
+            title="Total Purchases"
             value={s.purchasesTotal.toLocaleString()}
             hint={
               s.purchasesSpendTotal > 0

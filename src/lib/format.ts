@@ -934,6 +934,7 @@ export function parseMonitorAsset(raw: Record<string, unknown>): MonitorAssetIte
     ),
     currentValue: asNumber(
       raw.currentEstimatedValue ??
+        raw.estimatedValue ??
         raw.currentValue ??
         lastHistoryValue(raw.valueHistory) ??
         raw.totalAmount ??

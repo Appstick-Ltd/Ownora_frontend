@@ -4,18 +4,15 @@ import { useEffect, useMemo, type MouseEvent } from 'react';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { useToast } from '../../components/Toast';
-import { FeatureMarquee } from '../../components/landing/FeatureMarquee';
-import { StatsBand } from '../../components/landing/StatsBand';
-import { AppScreensSection } from '../../components/landing/AppScreensSection';
-import { AboutSection } from '../../components/landing/AboutSection';
-import { AmbientBackground } from '../../components/landing/AmbientBackground';
-import { CaptureChannelsSection } from '../../components/landing/CaptureChannelsSection';
 import { DownloadSection } from '../../components/landing/DownloadSection';
 import { FaqSection } from '../../components/landing/FaqSection';
 import { FeaturesSection } from '../../components/landing/FeaturesSection';
 import { HeroSection } from '../../components/landing/HeroSection';
 import { ScrollProgressBar } from '../../components/landing/MotionPrimitives';
-import { SecuritySection } from '../../components/landing/SecuritySection';
+import { PersonaSection } from '../../components/landing/PersonaSection';
+import { ScenariosSection } from '../../components/landing/ScenariosSection';
+import { ShowcaseSection } from '../../components/landing/ShowcaseSection';
+import { TipsSection } from '../../components/landing/TipsSection';
 import { SubscriptionsSection } from '../../components/landing/SubscriptionsSection';
 import { WorkflowSection } from '../../components/landing/WorkflowSection';
 import {
@@ -28,8 +25,12 @@ export function LandingPage() {
   const toast = useToast();
   const { data: site } = usePublicSiteSettingsQuery();
 
-  const { data: livePlans, isLoading: plansLoading } =
-    usePublicSubscriptionPlansQuery();
+  const {
+    data: livePlans,
+    isLoading: plansLoading,
+    isFetching: plansFetching,
+    refetch: refetchPlans,
+  } = usePublicSubscriptionPlansQuery();
   const plans = useMemo(
     () => [...(livePlans ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
     [livePlans],
@@ -66,27 +67,27 @@ export function LandingPage() {
   };
 
   return (
-    <div className="landing-theme landing-light relative min-h-screen bg-[#F7FAFF] text-slate-900 overflow-x-clip flex flex-col">
-      <AmbientBackground variant="light" />
+    <div className="tx-root relative flex min-h-screen flex-col overflow-x-clip bg-white">
       <ScrollProgressBar />
       <PublicNavbar />
 
       <main className="relative z-10 flex-1 overflow-x-clip">
         <HeroSection onSectionJump={handleInPageJump} />
-        <FeatureMarquee />
-        <AboutSection />
-        <AppScreensSection />
-        <StatsBand />
+        <ShowcaseSection onStoreClick={handleStoreClick} />
         <FeaturesSection />
-        <CaptureChannelsSection />
-        <WorkflowSection />
-        <SecuritySection />
+        <PersonaSection />
+        <ScenariosSection />
         <SubscriptionsSection
           plans={plans}
           isLoading={plansLoading}
+          failed={livePlans === null}
+          retrying={plansFetching}
+          onRetry={() => void refetchPlans()}
           onSectionJump={handleInPageJump}
         />
         <FaqSection />
+        <WorkflowSection onStoreClick={handleStoreClick} />
+        <TipsSection />
         <DownloadSection onStoreClick={handleStoreClick} />
       </main>
 

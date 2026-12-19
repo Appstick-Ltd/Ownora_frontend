@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowDown, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AppleIcon, PlayIcon } from './landing/tx/TxKit';
 import { useAuth } from '../lib/auth-context';
 import {
   LANDING_SECTION_IDS,
   PUBLIC_NAV_OFFSET,
   scrollToLandingSection,
 } from '../lib/scroll';
-import { usePublicSiteSettingsQuery } from '../lib/queries';
 import { BrandLogo } from './BrandLogo';
 import { ProfileMenu } from './common/ProfileMenu';
 
@@ -22,12 +23,11 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/#home', sectionId: 'home' },
-  { label: 'About', to: '/#about', sectionId: 'about' },
+  { label: 'App', to: '/#about', sectionId: 'about' },
   { label: 'Features', to: '/#features', sectionId: 'features' },
-  { label: 'Workflow', to: '/#workflow', sectionId: 'workflow' },
-  { label: 'Security', to: '/#security', sectionId: 'security' },
   { label: 'Pricing', to: '/#subscriptions', sectionId: 'subscriptions' },
   { label: 'FAQ', to: '/#faq', sectionId: 'faq' },
+  { label: 'How It Works', to: '/#workflow', sectionId: 'workflow' },
 ];
 
 const SECTION_TO_NAV: Record<string, string> = {
@@ -35,10 +35,9 @@ const SECTION_TO_NAV: Record<string, string> = {
   calculator: 'workflow',
 };
 
-export function PublicNavbar({ dark = false }: { dark?: boolean }) {
+export function PublicNavbar() {
   const pathname = usePathname();
   const { isAuthenticated, isLoading } = useAuth();
-  const { data: site } = usePublicSiteSettingsQuery();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
@@ -133,133 +132,102 @@ export function PublicNavbar({ dark = false }: { dark?: boolean }) {
   };
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full border-b py-3 transition-[background-color,border-color,box-shadow] duration-300 ease-out ${dark
-          ? scrolled
-            ? 'bg-[#050811]/85 backdrop-blur-xl border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)]'
-            : 'bg-[#050811]/55 backdrop-blur-xl border-white/5 shadow-none'
-          : scrolled
-            ? 'bg-white/90 backdrop-blur-xl border-slate-200/80 shadow-2xs'
-            : 'bg-[#F5F7FA]/90 backdrop-blur-xl border-slate-200/60 shadow-none'
+    <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-5 sm:pt-4">
+      <div
+        className={`mx-auto flex max-w-[1000px] items-center justify-between gap-3 rounded-[24px] border bg-white px-3.5 py-3 transition-shadow duration-300 sm:px-4 ${
+          scrolled
+            ? 'border-[#e6e8ec] shadow-[0_18px_40px_-26px_rgba(15,23,42,.3)]'
+            : 'border-[#e6e8ec] shadow-none'
         }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-        <div onClick={handleLogoClick} className="min-w-0">
-          <BrandLogo
-            to="/"
-            subtitle={site?.siteTagline || 'Personal Purchase Vault'}
-            dark={dark}
-          />
+      >
+        <div onClick={handleLogoClick} className="min-w-0 [&_img]:h-8 sm:[&_img]:h-9 [&_span]:!text-[20px] [&_span]:!font-medium sm:[&_span]:!text-[26px] [&_span]:!tracking-[-0.03em] [&_span]:text-[#1d1d22]">
+          <BrandLogo to="/" />
         </div>
 
-        {/* Desktop Nav */}
-        <nav
-          aria-label="Primary navigation"
-          className={`hidden md:flex items-center gap-1 rounded-full px-1.5 py-1 ${dark ? 'bg-white/[0.04] border border-white/10' : ''
-            }`}
-        >
+        <nav aria-label="Primary navigation" className="hidden items-center gap-3 lg:flex xl:gap-5">
           {NAV_ITEMS.map((item) => {
-            const isActive =
-              pathname === '/' && activeSection === item.sectionId;
-
+            const isActive = pathname === '/' && activeSection === item.sectionId;
             return (
               <Link
                 key={item.label}
                 href={item.to}
                 onClick={(e) => handleSectionLinkClick(e, item.sectionId)}
-                className={`px-3.5 py-1.5 rounded-full text-[13.5px] font-medium border transition-colors duration-200 ease-out ${dark
-                    ? isActive
-                      ? 'bg-[#0162FD]/20 text-sky-300 border-sky-400/30'
-                      : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]'
-                    : isActive
-                      ? 'bg-blue-50 text-blue-700 border-blue-100'
-                      : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                  }`}
+                className="relative px-2 py-2 text-[16px] tracking-[-0.01em] text-[#55565c] transition-colors hover:text-[#17171c]"
               >
-                {item.label}
+                
+                <span className={`relative ${isActive ? 'text-[#17171c]' : ''}`}>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Desktop CTA + Profile + Mobile Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-2">
           {!isLoading && isAuthenticated ? (
             <ProfileMenu context="landing" />
           ) : (
-            <Link
-              href="/#download"
-              onClick={(e) => handleSectionLinkClick(e, 'download')}
-              className={
-                dark
-                  ? 'hidden sm:inline-flex ownora-btn-primary px-4 py-2 text-[13px]'
-                  : 'hidden sm:inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-[0.98] transition-all'
-              }
-            >
-              <span>Get App</span>
-              <ArrowDown className="h-3.5 w-3.5" />
-            </Link>
+            <>
+              <Link
+                href="/#download"
+                onClick={(e) => handleSectionLinkClick(e, 'download')}
+                aria-label="Download on the App Store"
+                className="hidden h-[52px] w-[52px] items-center sm:flex justify-center rounded-[14px] bg-[#e8e8e8] text-black transition-transform hover:-translate-y-0.5"
+              >
+                <AppleIcon className="h-[22px] w-[22px]" />
+              </Link>
+              <Link
+                href="/#download"
+                onClick={(e) => handleSectionLinkClick(e, 'download')}
+                aria-label="Get it on Google Play"
+                className="hidden h-[52px] w-[52px] items-center sm:flex justify-center rounded-[14px] bg-[#e8e8e8] text-black transition-transform hover:-translate-y-0.5"
+              >
+                <PlayIcon mono className="h-[22px] w-[22px]" />
+              </Link>
+            </>
           )}
-
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={() => setMenuOpen((p) => !p)}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
-            className={`md:hidden rounded-lg border p-2 active:scale-95 transition-all cursor-pointer ${dark
-                ? 'border-white/15 bg-white/[0.06] text-white hover:bg-white/10'
-                : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'
-              }`}
+            className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-slate-200 bg-white text-slate-900 lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
-      {menuOpen ? (
-        <div
-          className={`md:hidden absolute top-full inset-x-0 border-b shadow-xl px-4 pt-2.5 pb-5 space-y-1.5 ${dark
-              ? 'bg-[#080E1C]/95 backdrop-blur-xl border-white/10'
-              : 'bg-white border-slate-200'
-            }`}
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              pathname === '/' && activeSection === item.sectionId;
-
-            return (
-              <Link
-                key={item.label}
-                href={item.to}
-                onClick={(e) => handleSectionLinkClick(e, item.sectionId)}
-                className={`block py-3 px-4 rounded-lg text-sm font-semibold border transition-colors duration-200 ${dark
-                    ? isActive
-                      ? 'bg-[#0162FD]/20 text-sky-300 border-sky-400/25'
-                      : 'border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white'
-                    : isActive
-                      ? 'bg-blue-50 text-blue-700 border-blue-100'
-                      : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <Link
-            href="/#download"
-            onClick={(e) => handleSectionLinkClick(e, 'download')}
-            className={
-              dark
-                ? 'sm:hidden mt-2 ownora-btn-primary w-full py-3 text-sm'
-                : 'sm:hidden mt-2 flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white'
-            }
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.25 }}
+            className="mx-auto mt-2 max-w-[1000px] rounded-[26px] border border-slate-200 bg-white p-3 shadow-xl lg:hidden"
           >
-            <span>Get App</span>
-            <ArrowDown className="h-4 w-4" />
-          </Link>
-        </div>
-      ) : null}
+            {NAV_ITEMS.map((item) => {
+              const isActive = pathname === '/' && activeSection === item.sectionId;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.to}
+                  onClick={(e) => handleSectionLinkClick(e, item.sectionId)}
+                  className={`block rounded-2xl px-4 py-3 text-[15px] ${isActive ? 'bg-slate-100 font-medium text-slate-950' : 'text-slate-600'}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/#download"
+              onClick={(e) => handleSectionLinkClick(e, 'download')}
+              className="mt-2 block rounded-2xl bg-[#28272d] px-4 py-3 text-center text-[15px] font-medium text-white"
+            >
+              Download the App
+            </Link>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }
