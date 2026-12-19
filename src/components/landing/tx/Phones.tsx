@@ -64,15 +64,15 @@ export function PhoneFrame({
     <div className={className} style={{ width: W * scale, height: H * scale, ...style }}>
       <div
         style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
-        className={`relative rounded-[48px] p-[3px] shadow-[0_40px_70px_-30px_rgba(30,58,138,0.55),0_14px_30px_-16px_rgba(15,23,42,0.5)] ${metal}`}
+        className={`relative rounded-[46px] p-[2px] shadow-[0_40px_70px_-30px_rgba(30,58,138,0.55),0_14px_30px_-16px_rgba(15,23,42,0.5)] ${metal}`}
       >
         {/* hardware buttons */}
         <span className="absolute -left-[3px] top-[92px] h-8 w-[3px] rounded-l bg-[#b9bec7]" />
         <span className="absolute -left-[3px] top-[146px] h-14 w-[3px] rounded-l bg-[#b9bec7]" />
         <span className="absolute -left-[3px] top-[212px] h-14 w-[3px] rounded-l bg-[#b9bec7]" />
         <span className="absolute -right-[3px] top-[160px] h-20 w-[3px] rounded-r bg-[#b9bec7]" />
-        <div className="relative h-full w-full rounded-[45px] bg-[#050506] p-[8px]">
-          <div className="relative h-full w-full overflow-hidden rounded-[37px] bg-white">
+        <div className="relative h-full w-full rounded-[44px] bg-[#050506] p-[5px]">
+          <div className="relative h-full w-full overflow-hidden rounded-[39px] bg-white">
             {/* status bar */}
             <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-7 pt-[13px] text-[12px] font-semibold text-slate-900">
               <span>9:54</span>
@@ -81,7 +81,7 @@ export function PhoneFrame({
                 <svg width="22" height="11" viewBox="0 0 22 11" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="18" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="7" rx="1.8" fill="currentColor"/><rect x="19.5" y="3.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>
               </span>
             </div>
-            <span className="absolute left-1/2 top-[9px] z-40 h-[26px] w-[86px] -translate-x-1/2 rounded-full bg-black" />
+            <span className="absolute left-1/2 top-[10px] z-40 h-[24px] w-[80px] -translate-x-1/2 rounded-full bg-black" />
             {children}
             <span className="absolute bottom-[7px] left-1/2 z-30 h-[4px] w-[96px] -translate-x-1/2 rounded-full bg-slate-900/90" />
           </div>

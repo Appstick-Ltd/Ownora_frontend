@@ -148,54 +148,75 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
 
       <div
         ref={stageRef}
-        className="relative mx-auto mt-8 h-[390px] max-w-[1200px] overflow-hidden sm:h-[560px] lg:mt-20 lg:h-[660px]"
+        className="relative mt-8 h-[390px] w-full overflow-hidden sm:h-[560px] lg:mt-20 lg:h-[660px]"
       >
         <motion.div
           aria-hidden="true"
           style={{ scale: arcScale }}
-          className="absolute left-1/2 top-0 h-[1000px] w-[1000px] max-w-none -translate-x-1/2 rounded-full bg-[linear-gradient(180deg,#d4e7fb_0%,#e6f1fd_20%,#f3f8fe_42%,rgba(255,255,255,0)_66%)]"
+          className="absolute left-1/2 top-0 h-[1000px] w-[1000px] max-w-none -translate-x-1/2 rounded-full sm:h-[min(1150px,96vw)] sm:w-[min(1150px,96vw)] lg:h-[min(1300px,96vw)] lg:w-[min(1300px,96vw)] bg-[linear-gradient(180deg,#d4e7fb_0%,#e6f1fd_20%,#f3f8fe_42%,rgba(255,255,255,0)_66%)]"
         />
 
         {/* side phones (silver, tilted) */}
         <motion.div
           style={{ y: sideY }}
-          initial={reduce ? false : { opacity: 0, x: 80 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.1, delay: 0.5, ease: EASE }}
-          className="absolute left-1/2 top-[88px] -translate-x-[calc(50%+128px)] sm:top-[130px] sm:-translate-x-[calc(50%+280px)] lg:top-[160px] lg:-translate-x-[calc(50%+318px)]"
+          className="absolute left-1/2 top-[74px] -translate-x-[calc(50%+128px)] sm:top-[128px] sm:-translate-x-[calc(50%+215px)] lg:top-[158px] lg:-translate-x-[calc(50%+272px)]"
         >
-          <div className="origin-top -rotate-[8deg] scale-[.5] sm:scale-[.95] lg:-rotate-[10deg] lg:scale-[1.2]">
-            <PhoneFrame tone="silver" scale={1}>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 230, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.7, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="origin-top -rotate-[8deg] scale-[.5] sm:scale-[.95] lg:-rotate-[10deg] lg:scale-[1.2]">
+            <motion.div
+              animate={reduce ? undefined : { y: [0, -16, 0] }}
+              transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut', delay: 2.0 }}
+            >
+              <PhoneFrame tone="silver" scale={1}>
               <AddPurchaseScreen />
             </PhoneFrame>
+            </motion.div>
           </div>
+          </motion.div>
         </motion.div>
         <motion.div
           style={{ y: sideY }}
-          initial={reduce ? false : { opacity: 0, x: -80 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.1, delay: 0.5, ease: EASE }}
-          className="absolute left-1/2 top-[88px] translate-x-[calc(-50%+128px)] sm:top-[130px] sm:translate-x-[calc(-50%+280px)] lg:top-[160px] lg:translate-x-[calc(-50%+318px)]"
+          className="absolute left-1/2 top-[74px] translate-x-[calc(-50%+128px)] sm:top-[128px] sm:translate-x-[calc(-50%+215px)] lg:top-[158px] lg:translate-x-[calc(-50%+272px)]"
         >
-          <div className="origin-top rotate-[8deg] scale-[.5] sm:scale-[.95] lg:rotate-[10deg] lg:scale-[1.2]">
-            <PhoneFrame tone="silver" scale={1}>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 230, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.7, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="origin-top rotate-[8deg] scale-[.5] sm:scale-[.95] lg:rotate-[10deg] lg:scale-[1.2]">
+            <motion.div
+              animate={reduce ? undefined : { y: [0, -16, 0] }}
+              transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut', delay: 2.8 }}
+            >
+              <PhoneFrame tone="silver" scale={1}>
               <WarrantyScreen />
             </PhoneFrame>
+            </motion.div>
           </div>
+          </motion.div>
         </motion.div>
 
         {/* center phone */}
         <motion.div
           style={{ y: centerY }}
-          initial={reduce ? false : { opacity: 0, y: 120, scale: 0.92 }}
+          initial={reduce ? false : { opacity: 0, y: 160, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.35, ease: EASE }}
-          className="absolute left-1/2 top-[50px] -translate-x-1/2 sm:top-[100px] lg:top-[146px]"
+          transition={{ duration: 1.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute left-1/2 top-[38px] -translate-x-1/2 sm:top-[82px] lg:top-[118px]"
         >
           <div className="origin-top scale-[.66] sm:scale-[1.2] lg:scale-[1.47]">
-            <PhoneFrame scale={1}>
+            <motion.div
+              animate={reduce ? undefined : { y: [0, -12, 0] }}
+              transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: 1.6 }}
+            >
+              <PhoneFrame scale={1}>
               <HomeScreen />
             </PhoneFrame>
+            </motion.div>
           </div>
         </motion.div>
 

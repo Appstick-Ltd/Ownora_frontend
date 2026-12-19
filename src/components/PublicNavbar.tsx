@@ -180,7 +180,7 @@ export function PublicNavbar() {
                 aria-label="Get it on Google Play"
                 className="hidden h-[52px] w-[52px] items-center sm:flex justify-center rounded-[14px] bg-[#e8e8e8] text-black transition-transform hover:-translate-y-0.5"
               >
-                <PlayIcon mono className="h-[22px] w-[22px]" />
+                <PlayIcon className="h-[22px] w-[22px]" />
               </Link>
             </>
           )}
