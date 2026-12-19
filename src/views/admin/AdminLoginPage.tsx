@@ -92,14 +92,13 @@ export function AdminLoginPage() {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="tx-dots absolute inset-x-0 top-0 h-[70%] [mask-image:radial-gradient(55%_60%_at_50%_30%,#000,transparent)]" />
-        <div className="absolute left-1/2 top-[34%] h-[1100px] w-[1100px] -translate-x-1/2 rounded-full bg-[linear-gradient(180deg,#d4e7fb_0%,#e6f1fd_22%,#f4f9fe_45%,rgba(255,255,255,0)_70%)]" />
       </div>
 
       {/* Centered Sign-In Glass Card */}
-      <div className="gsap-login-stagger relative z-10 w-full max-w-[460px] mx-auto">
-        <div className="tx-panel overflow-hidden !rounded-[32px] border-[#e9ecf1] bg-white shadow-[0_40px_80px_-40px_rgba(37,99,235,0.35)]">
+      <div className="gsap-login-stagger relative z-10 w-full max-w-[480px] mx-auto">
+        <div className="tx-panel overflow-hidden !rounded-[32px] border-[#e9ecf1] bg-white shadow-[0_30px_70px_-20px_rgba(15,23,42,0.18),0_8px_24px_-8px_rgba(15,23,42,0.08)]">
 
-            <div className="p-6 sm:p-8">
+            <div className="p-6 sm:p-10">
               <div className="flex items-center justify-between gap-3 mb-7">
                 <BrandLogo to="/" subtitle="Admin Console" />
                 <Link
@@ -207,6 +206,10 @@ export function AdminLoginPage() {
               </form>
             </div>
           </div>
+        <p className="tx-muted mt-5 flex items-center justify-center gap-1.5 text-center text-xs">
+          <Lock className="h-3.5 w-3.5" />
+          Authorized administrators only
+        </p>
       </div>
     </main>
   );
