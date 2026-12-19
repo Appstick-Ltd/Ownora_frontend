@@ -61,7 +61,7 @@ function PhoneCarousel() {
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     drag.current = { id: e.pointerId, startX: e.clientX, moved: false, dragging: true };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId);
     setGrabbing(true);
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -70,7 +70,7 @@ function PhoneCarousel() {
     const dx = e.clientX - d.startX;
     if (Math.abs(dx) > 6) d.moved = true;
     // soft resistance so the drag feels weighted, not 1:1 twitchy
-    if (d.moved) dragX.set(dx * 0.9);
+    if (d.moved) dragX.set(Math.max(-gap, Math.min(gap, dx * 0.9)));
   };
   const endDrag = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -81,7 +81,7 @@ function PhoneCarousel() {
     if (d.moved && Math.abs(dx) >= threshold) {
       setActive((a) => (dx < 0 ? (a + 1) % n : (a - 1 + n) % n));
     }
-    animate(dragX, 0, { type: 'spring', stiffness: 140, damping: 24, mass: 0.9 });
+    animate(dragX, 0, { duration: 0.6, ease: [0.22, 1, 0.36, 1] });
     setGrabbing(false);
     // keep `moved` until after the trailing click so it doesn't select a phone
     window.setTimeout(() => {
@@ -126,7 +126,7 @@ function PhoneCarousel() {
               key={sc.key}
               initial={false}
               animate={{ x, scale, opacity, y: 0 }}
-              transition={wrapped ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 22, mass: 0.9 }}
+              transition={wrapped ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => {
                 if (!drag.current.moved) setActive(i);
               }}
