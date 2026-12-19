@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import {
   Armchair,
   Bell,
@@ -361,18 +362,18 @@ export function ReferralScreen() {
  * The Android status bar and navigation bar of the capture are cropped away so
  * the frame's own island / status bar sit on top of clean app content.
  */
-export function AppShot({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+export function AppShot({ src, alt }: { src: string; alt: string; priority?: boolean }) {
   return (
     <div className="absolute inset-0 bg-white">
       <div className="absolute inset-x-0 bottom-[8px] top-[34px] overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={src}
           alt={alt}
           width={702}
           height={1600}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
+          quality={100}
+          sizes="(max-width: 640px) 60vw, 360px"
+          priority
           draggable={false}
           className="absolute left-0 w-full max-w-none select-none"
           style={{ top: `${(-62 / 1460) * 100}%`, height: `${(1600 / 1460) * 100}%` }}

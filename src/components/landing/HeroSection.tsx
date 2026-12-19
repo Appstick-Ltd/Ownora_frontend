@@ -9,7 +9,6 @@ import {
   useTransform,
 } from 'motion/react';
 import {
-  ArrowRight,
   BellRing,
   Camera,
   Coins,
@@ -20,7 +19,6 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import { AppleIcon, PlayIcon } from './tx/TxKit';
 import { AppShot, PhoneFrame } from './tx/Phones';
 
 interface HeroSectionProps {

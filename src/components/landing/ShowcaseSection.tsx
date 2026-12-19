@@ -137,7 +137,6 @@ function PhoneCarousel() {
                 marginLeft: -145,
                 marginTop: -298,
                 zIndex: 10 - abs,
-                willChange: 'transform, opacity',
                 cursor: 'inherit',
                 pointerEvents: opacity === 0 ? 'none' : 'auto',
               }}

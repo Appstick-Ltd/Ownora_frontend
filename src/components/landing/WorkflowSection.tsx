@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 import { BellRing, Camera, FileText, Plus, ShieldCheck } from 'lucide-react';
-import { Float, Reveal, SectionTag, Stagger, StaggerChild, StoreButtons, TwoTone } from './tx/TxKit';
+import { Float, Reveal, SectionTag, Stagger, StaggerChild, TwoTone } from './tx/TxKit';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -17,10 +17,8 @@ function StepCopy({ n, title, body }: { n: number; title: string; body: string }
   );
 }
 
-export function WorkflowSection({
-  onStoreClick,
-}: {
-  onStoreClick: (p: 'Google Play' | 'App Store') => void;
+export function WorkflowSection(_props: {
+  onStoreClick?: (p: 'Google Play' | 'App Store') => void;
 }) {
   const reduce = useReducedMotion();
   const cards = [
