@@ -203,6 +203,7 @@ export function DashboardPage() {
         <div className="gsap-dash-item">
           <StatCard
             title="Total Users"
+            href="/admin/users"
             value={s.usersTotal.toLocaleString()}
             hint={`${s.usersActive} active • ${s.usersVerified} verified`}
             icon={Users}
@@ -215,6 +216,7 @@ export function DashboardPage() {
         <div className="gsap-dash-item">
           <StatCard
             title="Total Purchases"
+            href="/admin/purchases"
             value={s.purchasesTotal.toLocaleString()}
             hint={
               s.purchasesSpendTotal > 0
@@ -228,6 +230,7 @@ export function DashboardPage() {
         <div className="gsap-dash-item">
           <StatCard
             title="Assets Valuation"
+            href="/admin/assets"
             value={formatMoney(s.assetsTotalValue, s.currency)}
             hint={`${s.assetsTotal.toLocaleString()} tracked assets`}
             icon={Wallet}
@@ -237,6 +240,7 @@ export function DashboardPage() {
         <div className="gsap-dash-item">
           <StatCard
             title="Active Subscriptions"
+            href="/admin/subscriptions"
             value={(s.subscriptionsActive + s.subscriptionsTrialing).toLocaleString()}
             hint={`${s.subscriptionsActive} active • ${s.subscriptionsTrialing} trial`}
             icon={Crown}

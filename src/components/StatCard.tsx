@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
 
 interface StatCardProps {
@@ -7,6 +8,8 @@ interface StatCardProps {
   icon: LucideIcon;
   accent?: 'blue' | 'emerald' | 'amber' | 'purple' | 'cyan';
   badge?: string;
+  /** When set, the whole card links to this admin page. */
+  href?: string;
 }
 
 const ACCENT_MAP: Record<
@@ -52,12 +55,13 @@ export function StatCard({
   icon: Icon,
   accent = 'blue',
   badge,
+  href,
 }: StatCardProps) {
   const styles = ACCENT_MAP[accent];
 
-  return (
+  const card = (
     <div
-      className={`group relative overflow-hidden rounded-lg bg-white border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs sm:hover:-translate-y-0.5 transition-all duration-300 ${styles.borderHover}`}
+      className={`group relative${href ? ' cursor-pointer' : ''} overflow-hidden rounded-lg bg-white border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs sm:hover:-translate-y-0.5 transition-all duration-300 ${styles.borderHover}`}
     >
       <div
         aria-hidden="true"
@@ -94,5 +98,13 @@ export function StatCard({
         </div>
       ) : null}
     </div>
+  );
+
+  return href ? (
+    <Link href={href} className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40">
+      {card}
+    </Link>
+  ) : (
+    card
   );
 }
