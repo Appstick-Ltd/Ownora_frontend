@@ -2,8 +2,8 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 import { BellRing, Check, ShieldCheck, TrendingUp } from 'lucide-react';
-import { Reveal, SectionTag, Stagger, StaggerChild, TwoTone } from './tx/TxKit';
-import { HomeScreen, PhoneFrame } from './tx/Phones';
+import { Float, Reveal, SectionTag, Stagger, StaggerChild, TwoTone } from './tx/TxKit';
+import { AppShot, PhoneFrame } from './tx/Phones';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,7 +27,7 @@ function Notif({
     <motion.div
       initial={reduce ? false : { opacity: 0, x: 60, rotate: rot + 6 }}
       whileInView={{ opacity: 1, x: 0, rotate: rot }}
-      viewport={{ once: true }}
+      viewport={{ once: false }}
       transition={{ duration: 0.9, delay, ease: EASE }}
       whileHover={{ rotate: 0, scale: 1.03 }}
       className={`flex w-[260px] items-center gap-3 rounded-2xl px-3.5 py-2.5 shadow-[0_20px_36px_-18px_rgba(0,0,0,.7)] ${
@@ -67,7 +67,7 @@ export function FeaturesSection() {
           <StaggerChild className="md:col-span-2 lg:col-span-1 lg:row-span-2" index={0}>
             <motion.div
               whileHover={{ y: -6 }}
-              className="relative flex h-full min-h-[500px] flex-col overflow-hidden rounded-[32px] lg:min-h-0 bg-[linear-gradient(180deg,#1c54b5_0%,#3b7fc0_42%,#4b92be_72%,#5c9cc0_100%)] p-7 text-white"
+              className="relative flex h-full min-h-0 flex-col sm:min-h-[400px] overflow-hidden rounded-[32px] lg:min-h-0 bg-[linear-gradient(180deg,#1c54b5_0%,#3b7fc0_42%,#4b92be_72%,#5c9cc0_100%)] p-7 max-sm:pb-0 text-white"
             >
               <div aria-hidden="true" className="absolute -left-10 -top-24 h-[420px] w-[520px] bg-[conic-gradient(from_150deg_at_20%_0%,transparent,rgba(255,255,255,.28)_8%,transparent_16%,rgba(255,255,255,.2)_24%,transparent_32%,rgba(255,255,255,.22)_40%,transparent_48%)] blur-[2px]" />
               <h3 className="relative text-[1.5rem] !text-white">Invoice &amp; Receipt Vault</h3>
@@ -75,10 +75,10 @@ export function FeaturesSection() {
                 Save online and in-store purchases with the invoice and warranty
                 receipt attached.
               </p>
-              <div className="relative mt-auto -mb-24 flex justify-center">
-                <div className="origin-bottom max-sm:scale-[.72] max-sm:-mb-24"><PhoneFrame scale={0.92}>
-                  <HomeScreen />
-                </PhoneFrame></div>
+              <div className="relative mt-6 flex justify-center max-sm:h-[250px] max-sm:overflow-hidden sm:mt-auto sm:-mb-24">
+                <div className="max-sm:origin-top max-sm:scale-[.62] sm:origin-bottom"><Float y={9} duration={5.5}><PhoneFrame scale={0.92}>
+                  <AppShot src="/images/prucehase-details.jpeg" alt="Ownora purchase details" />
+                </PhoneFrame></Float></div>
               </div>
             </motion.div>
           </StaggerChild>
@@ -97,10 +97,10 @@ export function FeaturesSection() {
                   days, so you never lose a claim.
                 </p>
               </div>
-              <div className="relative mt-6 flex flex-col gap-3 lg:absolute lg:right-6 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
+              <Float y={8} duration={5} className="relative mt-6 flex flex-col gap-3 lg:absolute lg:right-6 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
                 <Notif dark icon={BellRing} rot={-4} delay={0.15} title="Return window closing" body="Sony WH-1000XM5 · 5 days left" />
                 <Notif icon={ShieldCheck} rot={3} delay={0.3} title="Warranty ending soon" body="LG C3 OLED TV · 12 days left" />
-              </div>
+              </Float>
             </motion.div>
           </StaggerChild>
 

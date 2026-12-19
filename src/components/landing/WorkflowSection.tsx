@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 import { BellRing, Camera, FileText, Plus, ShieldCheck } from 'lucide-react';
-import { Reveal, SectionTag, Stagger, StaggerChild, StoreButtons, TwoTone } from './tx/TxKit';
+import { Float, Reveal, SectionTag, Stagger, StaggerChild, StoreButtons, TwoTone } from './tx/TxKit';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -47,13 +47,13 @@ export function WorkflowSection({
           {/* 1 */}
           <StaggerChild className="flex flex-col gap-5" index={0}>
             <motion.div whileHover={{ y: -6 }} className="tx-dots relative flex h-[210px] items-center justify-center overflow-hidden rounded-[36px] sm:h-[360px] border border-slate-100 bg-gradient-to-b from-white to-[#eef5ff]">
-              <div className="relative h-[220px] w-[240px] max-sm:scale-[.62]">
+              <Float y={8} duration={5} className="relative h-[220px] w-[240px] max-sm:scale-[.62]">
                 {cards.map((c, i) => (
                   <motion.div
                     key={c.name}
                     initial={reduce ? false : { opacity: 0, y: 60, rotate: 0, x: 0 }}
                     whileInView={{ opacity: 1, y: 0, rotate: c.rot, x: c.x }}
-                    viewport={{ once: true }}
+                    viewport={{ once: false }}
                     transition={{ duration: 0.9, delay: 0.2 + i * 0.12, ease: EASE }}
                     className={`absolute left-1/2 top-4 h-[190px] w-[130px] -translate-x-1/2 rounded-2xl bg-gradient-to-br p-3 text-white shadow-[0_20px_30px_-14px_rgba(15,23,42,.5)] ring-4 ring-white ${c.color}`}
                   >
@@ -63,9 +63,9 @@ export function WorkflowSection({
                     ) : null}
                   </motion.div>
                 ))}
-              </div>
+              </Float>
             </motion.div>
-            <StepCopy n={1} title="Create your vault" body="Sign in with Google or email OTP and add your first purchase." />
+            <StepCopy n={1} title="Create your vault" body="Sign in with Google or your email and add your first purchase." />
           </StaggerChild>
 
           {/* 2 */}
@@ -118,7 +118,7 @@ export function WorkflowSection({
                     key={n.t}
                     initial={reduce ? false : { opacity: 0, x: 120 }}
                     whileInView={{ opacity: 1, x: i === 1 ? -16 : 0 }}
-                    viewport={{ once: true }}
+                    viewport={{ once: false }}
                     transition={{ duration: 0.9, delay: 0.25 + i * 0.15, ease: EASE }}
                     className="flex items-center gap-3 rounded-full bg-white py-3 pl-3 pr-5 shadow-[0_14px_26px_-16px_rgba(30,64,175,.55)] ring-1 ring-slate-100"
                   >
@@ -133,7 +133,7 @@ export function WorkflowSection({
                 ))}
               </div>
             </motion.div>
-            <StepCopy n={3} title="Track value & get alerts" body="Record asset value over time and get notified 30 days before deadlines." />
+            <StepCopy n={3} title="Track value & get alerts" body="Record asset value over time and get notified when a deadline is within 30 days." />
           </StaggerChild>
         </Stagger>
 

@@ -3,14 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Reveal, StoreButtons, TwoTone } from './tx/TxKit';
-import {
-  AddPurchaseScreen,
-  AssetsScreen,
-  HomeScreen,
-  PhoneFrame,
-  ReferralScreen,
-  WarrantyScreen,
-} from './tx/Phones';
+import { AppShot, PhoneFrame } from './tx/Phones';
 
 const AUDIENCE = [
   'Online Shoppers',
@@ -23,11 +16,11 @@ const AUDIENCE = [
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const SCREENS = [
-  { key: 'home', node: <HomeScreen /> },
-  { key: 'add', node: <AddPurchaseScreen /> },
-  { key: 'warranty', node: <WarrantyScreen /> },
-  { key: 'assets', node: <AssetsScreen /> },
-  { key: 'referral', node: <ReferralScreen /> },
+  { key: 'home', node: <AppShot src="/images/home.jpeg" alt="Ownora home dashboard" /> },
+  { key: 'purchases', node: <AppShot src="/images/purchases.jpeg" alt="Ownora purchase list" /> },
+  { key: 'warranty', node: <AppShot src="/images/warranty.jpeg" alt="Ownora warranty tracking" /> },
+  { key: 'assets', node: <AppShot src="/images/asset.jpeg" alt="Ownora asset list" /> },
+  { key: 'referral', node: <AppShot src="/images/referall.jpeg" alt="Ownora referral rewards" /> },
 ];
 
 function useViewportWidth() {
@@ -62,11 +55,11 @@ function PhoneCarousel() {
 
   const mobile = vw < 640;
   const tablet = vw >= 640 && vw < 1024;
-  const centerScale = mobile ? 0.76 : tablet ? 1.05 : 1.17;
-  const sideScale = mobile ? 0.64 : tablet ? 0.86 : 0.9;
-  const gap = mobile ? 228 : tablet ? 318 : 346;
-  const farGap = mobile ? 420 : tablet ? 590 : 655;
-  const stageH = mobile ? 450 : tablet ? 660 : 740;
+  const centerScale = mobile ? 0.6 : tablet ? 1.05 : 1.17;
+  const sideScale = mobile ? 0.5 : tablet ? 0.86 : 0.9;
+  const gap = mobile ? 182 : tablet ? 318 : 346;
+  const farGap = mobile ? 330 : tablet ? 590 : 655;
+  const stageH = mobile ? 372 : tablet ? 660 : 740;
 
   return (
     <div
@@ -135,8 +128,8 @@ export function ShowcaseSection({
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1250px] overflow-hidden [mask-image:linear-gradient(180deg,transparent_0,#000_18%,#000_82%,transparent_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(228,239,251,.7)_22%,rgba(238,245,252,.85)_55%,rgba(255,255,255,0)_100%)]" />
         <div className="absolute left-1/2 top-[3%] h-64 w-[60rem] -translate-x-1/2 rounded-full bg-[#cfe2f7]/80 blur-3xl" />
-        <div className="absolute left-[2%] top-[24%] h-44 w-[34rem] rounded-full bg-white/90 blur-3xl" />
-        <div className="absolute right-[0%] top-[34%] h-52 w-[38rem] rounded-full bg-white/90 blur-3xl" />
+        <motion.div animate={reduce ? undefined : { x: [0, 60, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} className="absolute left-[2%] top-[24%] h-44 w-[34rem] rounded-full bg-white/90 blur-3xl" />
+        <motion.div animate={reduce ? undefined : { x: [0, -70, 0] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }} className="absolute right-[0%] top-[34%] h-52 w-[38rem] rounded-full bg-white/90 blur-3xl" />
         <div className="absolute left-[25%] top-[64%] h-52 w-[46rem] rounded-full bg-white/95 blur-3xl" />
       </div>
 
@@ -159,7 +152,7 @@ export function ShowcaseSection({
                 whileHover={{ y: -3 }}
                 initial={reduce ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ duration: 0.6, delay: 0.1 + i * 0.07, ease: EASE }}
                 className="tx-chip !text-[17px]"
               >
@@ -177,7 +170,7 @@ export function ShowcaseSection({
           <h3 className="text-[1.5rem] sm:text-[2.5rem]">Track with Purpose, Not Just Price</h3>
           <p className="tx-muted mx-auto mt-4 max-w-[760px] text-[16px] sm:mt-5 sm:text-[20px] leading-[1.6]">
             Stay on top of every purchase with a system that fits your habits.
-            Receipts, asset values and gentle 30-day reminders help you keep
+            Receipts, asset values and gentle deadline reminders help you keep
             proof and never miss a deadline.
           </p>
           <div className="mt-8">

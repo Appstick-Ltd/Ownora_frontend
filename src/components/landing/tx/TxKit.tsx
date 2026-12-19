@@ -34,7 +34,7 @@ export function Reveal({
       className={className}
       initial={reduce ? false : { opacity: 0, y, x, scale, filter: 'blur(8px)' }}
       whileInView={{ opacity: 1, y: 0, x: 0, scale: 1, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+      viewport={{ once: false, margin: '0px 0px -60px 0px' }}
       transition={{ duration: 0.85, delay, ease: EASE }}
       {...rest}
     >
@@ -73,7 +73,7 @@ export function StaggerChild({
       className={className}
       initial={reduce ? false : { opacity: 0, y, scale: 0.97 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+      viewport={{ once: false, margin: '0px 0px -60px 0px' }}
       transition={{ duration: 0.8, delay: Math.min(index, 6) * 0.09, ease: EASE }}
     >
       {children}
@@ -171,5 +171,31 @@ export function StoreButtons({
         Download Android
       </motion.button>
     </div>
+  );
+}
+
+/** Endless gentle float, used to keep demo cards and phones alive between scroll reveals. */
+export function Float({
+  children,
+  y = 10,
+  duration = 5,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  y?: number;
+  duration?: number;
+  delay?: number;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      animate={reduce ? undefined : { y: [0, -y, 0] }}
+      transition={{ duration, repeat: Infinity, ease: 'easeInOut', delay }}
+    >
+      {children}
+    </motion.div>
   );
 }

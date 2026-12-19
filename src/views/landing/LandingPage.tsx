@@ -6,13 +6,11 @@ import { PublicNavbar } from '../../components/PublicNavbar';
 import { useToast } from '../../components/Toast';
 import { DownloadSection } from '../../components/landing/DownloadSection';
 import { FaqSection } from '../../components/landing/FaqSection';
+import { AppGallerySection } from '../../components/landing/AppGallerySection';
 import { FeaturesSection } from '../../components/landing/FeaturesSection';
 import { HeroSection } from '../../components/landing/HeroSection';
 import { ScrollProgressBar } from '../../components/landing/MotionPrimitives';
-import { PersonaSection } from '../../components/landing/PersonaSection';
-import { ScenariosSection } from '../../components/landing/ScenariosSection';
 import { ShowcaseSection } from '../../components/landing/ShowcaseSection';
-import { TipsSection } from '../../components/landing/TipsSection';
 import { SubscriptionsSection } from '../../components/landing/SubscriptionsSection';
 import { WorkflowSection } from '../../components/landing/WorkflowSection';
 import {
@@ -75,8 +73,7 @@ export function LandingPage() {
         <HeroSection onSectionJump={handleInPageJump} />
         <ShowcaseSection onStoreClick={handleStoreClick} />
         <FeaturesSection />
-        <PersonaSection />
-        <ScenariosSection />
+        <AppGallerySection />
         <SubscriptionsSection
           plans={plans}
           isLoading={plansLoading}
@@ -87,7 +84,6 @@ export function LandingPage() {
         />
         <FaqSection />
         <WorkflowSection onStoreClick={handleStoreClick} />
-        <TipsSection />
         <DownloadSection onStoreClick={handleStoreClick} />
       </main>
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { Reveal, StoreButtons } from './tx/TxKit';
-import { HomeScreen, PhoneFrame } from './tx/Phones';
+import { Float, Reveal, StoreButtons } from './tx/TxKit';
+import { AppShot, PhoneFrame } from './tx/Phones';
 
 export function DownloadSection({
   onStoreClick,
@@ -25,7 +25,7 @@ export function DownloadSection({
           </div>
         </Reveal>
 
-        <div className="relative flex h-[210px] justify-center overflow-hidden md:h-[460px] md:self-end">
+        <div className="relative flex h-[190px] justify-center overflow-hidden md:h-[460px] md:self-end">
           <div
             aria-hidden="true"
             className="absolute left-1/2 top-14 h-[560px] w-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(191,219,254,.9),rgba(219,234,254,.5)_60%,transparent)]"
@@ -33,13 +33,13 @@ export function DownloadSection({
           <motion.div
             initial={{ opacity: 0, y: 120 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
+            viewport={{ once: false, margin: '-60px' }}
             transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             className="relative mt-12 md:mt-16"
           >
-            <PhoneFrame>
-              <HomeScreen />
-            </PhoneFrame>
+            <Float y={10} duration={5.5} className="max-md:origin-top max-md:scale-[.78]"><PhoneFrame>
+              <AppShot src="/images/home.jpeg" alt="Ownora home dashboard" />
+            </PhoneFrame></Float>
           </motion.div>
         </div>
       </div>

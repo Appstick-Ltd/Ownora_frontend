@@ -11,6 +11,7 @@ import {
 import {
   ArrowRight,
   BellRing,
+  Camera,
   Coins,
   FileCheck2,
   Gift,
@@ -20,7 +21,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { AppleIcon, PlayIcon } from './tx/TxKit';
-import { AddPurchaseScreen, HomeScreen, PhoneFrame, WarrantyScreen } from './tx/Phones';
+import { AppShot, PhoneFrame } from './tx/Phones';
 
 interface HeroSectionProps {
   onSectionJump: (e: MouseEvent<HTMLAnchorElement>, sectionId: string) => void;
@@ -30,8 +31,10 @@ const MARQUEE = [
   { icon: Receipt, label: 'Receipt Vault' },
   { icon: ShieldCheck, label: 'Warranty Tracking' },
   { icon: TrendingUp, label: 'Asset Value History' },
-  { icon: BellRing, label: '30-day Alerts' },
+  { icon: BellRing, label: 'Deadline Alerts' },
   { icon: Coins, label: 'Tax & Discounts' },
+  { icon: Camera, label: 'Product Photos' },
+  { icon: Coins, label: 'Multi-currency' },
   { icon: FileCheck2, label: 'Claim-ready Proof' },
   { icon: Wallet, label: 'Asset Portfolio' },
   { icon: Gift, label: 'Referral Rewards' },
@@ -172,7 +175,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
               transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut', delay: 2.0 }}
             >
               <PhoneFrame tone="silver" scale={1}>
-              <AddPurchaseScreen />
+              <AppShot src="/images/purchases.jpeg" alt="Ownora purchase list" priority />
             </PhoneFrame>
             </motion.div>
           </div>
@@ -193,7 +196,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
               transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut', delay: 2.8 }}
             >
               <PhoneFrame tone="silver" scale={1}>
-              <WarrantyScreen />
+              <AppShot src="/images/warranty.jpeg" alt="Ownora warranty tracking" priority />
             </PhoneFrame>
             </motion.div>
           </div>
@@ -214,7 +217,7 @@ export function HeroSection({ onSectionJump }: HeroSectionProps) {
               transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: 1.6 }}
             >
               <PhoneFrame scale={1}>
-              <HomeScreen />
+              <AppShot src="/images/home.jpeg" alt="Ownora home dashboard" priority />
             </PhoneFrame>
             </motion.div>
           </div>
