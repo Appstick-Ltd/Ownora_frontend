@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { Reveal, StoreButtons, TwoTone } from './tx/TxKit';
 import { AppShot, PhoneFrame } from './tx/Phones';
 
@@ -39,19 +39,55 @@ function PhoneCarousel() {
   const vw = useViewportWidth();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [grabbing, setGrabbing] = useState(false);
+  const dragX = useMotionValue(0);
   const n = SCREENS.length;
   const prevOffsets = useRef<number[]>([]);
 
   useEffect(() => {
-    if (reduce || paused) return;
+    if (reduce || paused || grabbing) return;
     const id = window.setInterval(() => setActive((a) => (a + 1) % n), 3600);
     return () => window.clearInterval(id);
-  }, [reduce, paused, n]);
+  }, [reduce, paused, grabbing, n]);
 
   const offsets = SCREENS.map((_, i) => ((((i - active + 2) % n) + n) % n) - 2);
   useEffect(() => {
     prevOffsets.current = offsets;
   });
+
+  // Drag / swipe with mouse or touch to change the active screen.
+  // The phones follow the pointer live; on release we snap to the nearest screen.
+  const drag = useRef({ id: -1, startX: 0, moved: false, dragging: false });
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag.current = { id: e.pointerId, startX: e.clientX, moved: false, dragging: true };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setGrabbing(true);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d.dragging || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 6) d.moved = true;
+    // soft resistance so the drag feels weighted, not 1:1 twitchy
+    if (d.moved) dragX.set(dx * 0.9);
+  };
+  const endDrag = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (d.id !== e.pointerId || !d.dragging) return;
+    d.dragging = false;
+    const dx = e.clientX - d.startX;
+    const threshold = mobile ? 40 : 80;
+    if (d.moved && Math.abs(dx) >= threshold) {
+      setActive((a) => (dx < 0 ? (a + 1) % n : (a - 1 + n) % n));
+    }
+    animate(dragX, 0, { type: 'spring', stiffness: 140, damping: 24, mass: 0.9 });
+    setGrabbing(false);
+    // keep `moved` until after the trailing click so it doesn't select a phone
+    window.setTimeout(() => {
+      drag.current.moved = false;
+    }, 0);
+  };
 
   const mobile = vw < 640;
   const tablet = vw >= 640 && vw < 1024;
@@ -67,7 +103,16 @@ function PhoneCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative mx-auto" style={{ height: stageH }}>
+      <div
+        className="relative mx-auto select-none"
+        style={{ height: stageH, touchAction: 'pan-y', cursor: grabbing ? 'grabbing' : 'grab' }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        <motion.div className="absolute inset-0" style={{ x: dragX }}>
         {SCREENS.map((sc, i) => {
           const o = offsets[i];
           // The phone that wraps from one far edge to the other must not fly across the stage.
@@ -81,8 +126,10 @@ function PhoneCarousel() {
               key={sc.key}
               initial={false}
               animate={{ x, scale, opacity, y: 0 }}
-              transition={wrapped ? { duration: 0 } : { duration: 1.1, ease: [0.45, 0, 0.15, 1] }}
-              onClick={() => setActive(i)}
+              transition={wrapped ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 22, mass: 0.9 }}
+              onClick={() => {
+                if (!drag.current.moved) setActive(i);
+              }}
               style={{
                 position: 'absolute',
                 left: '50%',
@@ -91,7 +138,7 @@ function PhoneCarousel() {
                 marginTop: -298,
                 zIndex: 10 - abs,
                 willChange: 'transform, opacity',
-                cursor: o === 0 ? 'default' : 'pointer',
+                cursor: 'inherit',
                 pointerEvents: opacity === 0 ? 'none' : 'auto',
               }}
             >
@@ -99,6 +146,7 @@ function PhoneCarousel() {
             </motion.div>
           );
         })}
+        </motion.div>
       </div>
       <div className="relative z-20 mt-2 flex items-center justify-center gap-2" role="tablist" aria-label="App screens">
         {SCREENS.map((sc, i) => (
