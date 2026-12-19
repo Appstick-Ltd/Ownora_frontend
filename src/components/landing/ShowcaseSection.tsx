@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { Reveal, StoreButtons, TwoTone } from './tx/TxKit';
 import { AppShot, PhoneFrame } from './tx/Phones';
 
@@ -23,9 +23,12 @@ const SCREENS = [
   { key: 'referral', node: <AppShot src="/images/referall.jpeg" alt="Ownora referral rewards" /> },
 ];
 
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 function useViewportWidth() {
   const [w, setW] = useState(1440);
-  useEffect(() => {
+  // layout effect: measure before first paint so phones never fly in from desktop positions
+  useIsoLayoutEffect(() => {
     const on = () => setW(window.innerWidth);
     on();
     window.addEventListener('resize', on, { passive: true });
@@ -40,7 +43,23 @@ function PhoneCarousel() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [grabbing, setGrabbing] = useState(false);
-  const dragX = useMotionValue(0);
+  // Raw pointer offset -> critically-damped spring. Smooths uneven mouse event timing
+  // (the cause of the centre phone "trembling") and gives an overshoot-free return.
+  const dragRaw = useMotionValue(0);
+  const dragX = useSpring(dragRaw, { stiffness: 420, damping: 42, mass: 0.6 });
+  // Paint every phone once at the largest scale first, so the GPU layer is rasterised at
+  // full resolution. Afterwards phones only scale *down* from it, which stays crisp AND smooth.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => setReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+    };
+  }, []);
   const n = SCREENS.length;
   const prevOffsets = useRef<number[]>([]);
 
@@ -70,7 +89,7 @@ function PhoneCarousel() {
     const dx = e.clientX - d.startX;
     if (Math.abs(dx) > 6) d.moved = true;
     // soft resistance so the drag feels weighted, not 1:1 twitchy
-    if (d.moved) dragX.set(Math.max(-gap, Math.min(gap, dx * 0.9)));
+    if (d.moved) dragRaw.set(Math.round(Math.max(-gap, Math.min(gap, dx * 0.9))));
   };
   const endDrag = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -81,7 +100,7 @@ function PhoneCarousel() {
     if (d.moved && Math.abs(dx) >= threshold) {
       setActive((a) => (dx < 0 ? (a + 1) % n : (a - 1 + n) % n));
     }
-    animate(dragX, 0, { duration: 0.6, ease: [0.22, 1, 0.36, 1] });
+    dragRaw.set(0);
     setGrabbing(false);
     // keep `moved` until after the trailing click so it doesn't select a phone
     window.setTimeout(() => {
@@ -91,11 +110,12 @@ function PhoneCarousel() {
 
   const mobile = vw < 640;
   const tablet = vw >= 640 && vw < 1024;
-  const centerScale = mobile ? 0.6 : tablet ? 1.05 : 1.17;
-  const sideScale = mobile ? 0.5 : tablet ? 0.86 : 0.9;
-  const gap = mobile ? 182 : tablet ? 318 : 346;
-  const farGap = mobile ? 330 : tablet ? 590 : 655;
-  const stageH = mobile ? 372 : tablet ? 660 : 740;
+  const small = vw < 380;
+  const centerScale = small ? 0.52 : mobile ? 0.6 : tablet ? 1.05 : 1.17;
+  const sideScale = small ? 0.42 : mobile ? 0.5 : tablet ? 0.86 : 0.9;
+  const gap = small ? 150 : mobile ? 182 : tablet ? 318 : 346;
+  const farGap = small ? 270 : mobile ? 330 : tablet ? 590 : 655;
+  const stageH = small ? 330 : mobile ? 372 : tablet ? 660 : 740;
 
   return (
     <div
@@ -112,7 +132,7 @@ function PhoneCarousel() {
         onPointerCancel={endDrag}
         onDragStart={(e) => e.preventDefault()}
       >
-        <motion.div className="absolute inset-0" style={{ x: dragX }}>
+        <motion.div className="absolute inset-0" style={{ x: dragX, willChange: 'transform' }}>
         {SCREENS.map((sc, i) => {
           const o = offsets[i];
           // The phone that wraps from one far edge to the other must not fly across the stage.
@@ -125,8 +145,8 @@ function PhoneCarousel() {
             <motion.div
               key={sc.key}
               initial={false}
-              animate={{ x, scale, opacity, y: 0 }}
-              transition={wrapped ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              animate={{ x, scale: ready ? scale : centerScale, opacity: ready ? opacity : 0, y: 0 }}
+              transition={wrapped || !ready ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => {
                 if (!drag.current.moved) setActive(i);
               }}
@@ -138,6 +158,8 @@ function PhoneCarousel() {
                 marginTop: -298,
                 zIndex: 10 - abs,
                 cursor: 'inherit',
+                willChange: 'transform',
+                backfaceVisibility: 'hidden',
                 pointerEvents: opacity === 0 ? 'none' : 'auto',
               }}
             >
